@@ -1,0 +1,25 @@
+# Proyek lain yang kebetulan ada di folder ini
+/AGY_Game_Ed/
+/game2/
+/NewGame/
+
+# Gambar dan video mentah (besar). Hasil olahannya di assets/game/ tetap ikut.
+/assets/*
+!/assets/game/
+/karakter_baru/
+/referensi_lari/
+/referensi_idle/
+/referensi_pose/
+
+# Dibuat otomatis oleh tools/make-deploy.js
+/siap_unggah/
+
+# Cadangan dan contoh lama
+/index.backup.html
+/contoh_obrolan_merchant.html
+
+# Rahasia dan pengaturan lokal
+.env*
+.vercel/
+.claude/
+node_modules/
