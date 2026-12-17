@@ -28,7 +28,11 @@ const SHEETS = {
   tendangan: { w: 4098, h: 4098, cols: 3, rows: 3, stand: 1135 },
   finisher: { w: 5440, h: 3060, cols: 5, rows: 3, stand: 800 }
 };
-const VIDEOS = { diam: { stand: 671, foot: 706 }, kalah: { stand: 640, foot: 690 }, terluka: { stand: 632 } };
+// fx = video berisi efek angin atau cahaya semitransparan, latarnya dihapus bertahap
+const VIDEOS = {
+  diam: { stand: 671, foot: 706 }, kalah: { stand: 640, foot: 690 }, terluka: { stand: 632 },
+  pukulan: { stand: 610, foot: 684, fx: true }, finisher: { stand: 548, foot: 664, fx: true }
+};
 
 const loaded = {};
 function sheetCell(name, n) { // n mulai dari 1, kiri ke kanan lalu ke bawah
@@ -40,9 +44,40 @@ function sheetCell(name, n) { // n mulai dari 1, kiri ke kanan lalu ke bawah
   for (let y = 0; y < ch; y++) px.copy(raw, y * cw * 4, ((y0 + y) * s.w + x0) * 4, ((y0 + y) * s.w + x0 + cw) * 4);
   return clean(raw, cw, ch, false);
 }
-function videoFrame(name, t) {
+function videoFrame(name, t, clear) {
   const raw = ff(['-ss', String(t), '-i', find(name, '.mp4'), '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-']);
-  return clean(raw, 1280, 720, true);
+  return VIDEOS[name].fx ? cleanFx(raw, 1280, 720, clear) : clean(raw, 1280, 720, true);
+}
+
+// Seperti clean(), tetapi asap, garis angin, dan cahaya hijau tetap ada sebagai lapisan tembus pandang.
+// Cahaya yang lebih terang dari latar menjadi warna mint karena hijau latarnya dikurangkan.
+function cleanFx(raw, w, h, clear = 0) { // clear = lebar tepi kiri dan kanan yang dikosongkan
+  const bg = [0, 1, 2].map((c) => {
+    const v = [];
+    for (let x = 8; x < w; x += 24) for (const y of [4, 14]) v.push(raw[(y * w + x) * 4 + c]);
+    return v.sort((a, b) => a - b)[v.length >> 1];
+  });
+  const gap = bg[1] - Math.max(bg[0], bg[2]);
+  const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  const im = new Float32Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const p = [raw[i * 4], raw[i * 4 + 1], raw[i * 4 + 2]], m = Math.max(p[0], p[2], 1), spill = p[1] - m;
+    // Badan: warna gelap, dipotong tegas
+    const solid = spill > 26 ? Math.max(0, Math.min(1, (2.25 - p[1] / m) / 0.5)) : 1;
+    // Efek: seberapa banyak latar yang masih terlihat
+    const seen = Math.max(0, Math.min(1, spill / gap)), k = Math.max(ramp(m, 85, 120), ramp(p[1], 145, 172));
+    const light = p.map((v, c) => Math.max(0, v - seen * bg[c]));
+    let fx = Math.max(1 - seen, Math.max(...light) / 255);
+    fx = fx < 0.1 ? 0 : Math.min(1, (fx - 0.1) / 0.8);
+    const a = solid * (1 - k) + fx * k;
+    if (a < 0.04) continue;
+    const x = i % w, y = (i - x) / w, fade = Math.max(0, Math.min(1, (Math.min(x, w - 1 - x) - 12 - clear) / 130, y / 50)); // Efek yang terpotong tepi video dipudarkan
+    const g = spill > 26 ? Math.min(p[1], m + 8) : p[1], body = [p[0] * solid, g * solid, p[2] * solid];
+    for (let c = 0; c < 3; c++) im[i * 4 + c] = Math.min(255 * a, body[c] * (1 - k) + light[c] * k) * fade;
+    im[i * 4 + 3] = a * fade;
+  }
+  dropSpecks(im, w, h, 14);
+  return { im, w, h };
 }
 
 // Hapus latar dan sisa hijau di tepi. Jaket hijau tua aman: hijaunya kurang dari 1,7x warna lain.
@@ -71,7 +106,7 @@ function clean(raw, w, h, keyed) {
 }
 
 // Buang bintik kecil yang terlepas (sisa garis putus-putus dari pemotongan latar)
-function dropSpecks(im, w, h) {
+function dropSpecks(im, w, h, min = 60) {
   const seen = new Uint8Array(w * h), stack = [];
   for (let s = 0; s < w * h; s++) {
     if (seen[s] || im[s * 4 + 3] < 0.06) continue;
@@ -85,7 +120,7 @@ function dropSpecks(im, w, h) {
         seen[j] = 1; stack.push(j);
       }
     }
-    if (part.length < 60) for (const i of part) im.fill(0, i * 4, i * 4 + 4);
+    if (part.length < min) for (const i of part) im.fill(0, i * 4, i * 4 + 4);
   }
 }
 
@@ -133,9 +168,9 @@ function build(name, cols, cell, frames, span = 1) {
   if (only.length && !only.includes(name)) return;
   const rows = Math.ceil(frames.length / cols), outW = cols * cell;
   const out = Buffer.alloc(outW * rows * cell * 4);
-  frames.forEach(([src, n, anchor], f) => {
+  frames.forEach(([src, n, anchor, clear], f) => {
     const video = VIDEOS[src], info = video || SHEETS[src];
-    const pic = video ? videoFrame(src, n) : sheetCell(src, n);
+    const pic = video ? videoFrame(src, n, clear) : sheetCell(src, n);
     const m = measure(pic), scale = info.stand * span / (cell * BODY);
     const px = typeof anchor === 'number' ? anchor : anchor === 'feet' ? m.feet : m.torsoX;
     let py = video && video.foot ? video.foot : m.foot;
@@ -174,7 +209,21 @@ build('f_action', 6, 360, [
   ['finisher', 3, 'feet'],                                                    // 19 menyerbu rendah (slide)
   ['terluka', 1.2, 'feet'], ['terluka', 1.7, 'feet']                          // 20-21 terluka
 ]);
-build('f_finisher', 5, 480, range(1, 15).map((n) => ['finisher', n, 'feet']), 1.5);
+// Pukulan dan finisher dari video 24 gambar per detik; angka = nomor gambar di video
+const shots = (src, x, list) => list.map((n) => [src, +(([].concat(n)[0] + 0.5) / 24).toFixed(4), x, [].concat(n)[1]]);
+build('f_punch', 6, 420, shots('pukulan', 610, [
+  49, 50, 51, 52, 53, 54,                                                     // 0-5 jab
+  74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 86, 88                              // 6-17 pukulan lurus
+]), 1.25);
+build('f_finisher', 8, 440, shots('finisher', 640, [
+  24, 26, 28, 30, 32, 35,                                                     // 0-5 menerjang
+  38, 40, 42, 44, 45, 46, 47, 48, 49, 51, 53, 54, 56, 58, 60, 63,             // 6-21 sapuan kaki berputar
+  68, 70, 71, 72, 73, 74, 76, 79, 84,                                         // 22-30 pukulan ke atas
+  90, 92, 94, 96, 98, 100, 102, 104, 106, 108,                                // 31-40 berputar di udara
+  110, 112, 115, 119, 123, 126,                                               // 41-46 menukik
+  128, 129, 130, 131, 132, 134, 136, 138, 141, 144, 148, 152,                 // 47-58 menghantam tanah
+  [160, 40], [164, 110], [168, 180], [173, 250], [178, 320]                                              // 59-63 bangkit
+]), 1.5);
 build('f_emote', 6, 320, [
   ...range(0, 29).map((i) => ['diam', +(0.25 + i / 7.5).toFixed(3), 640]),    // 0-29 memainkan pensil
   ...[4.9, 5.0, 5.2, 5.4, 6.8, 7.7].map((t) => ['diam', t, 640])              // 30-35 gaya menang

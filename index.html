@@ -956,12 +956,12 @@
         'enemy_small', 'enemy_medium', 'enemy_large', 'enemy_flying',
         'npc_merchant', 'props', 'boss_form1', 'boss_form2', 'boss_form3',
         'hero_run', 'hero_idle', 'hero_action',
-        'f_run', 'f_action', 'f_finisher', 'f_emote', 'f_defeat', // Petarung Kampus, dari tools/build-fighter.js
+        'f_run', 'f_action', 'f_punch', 'f_finisher', 'f_emote', 'f_defeat', // Petarung Kampus, dari tools/build-fighter.js
         'enemy_small_walk', 'enemy_medium_walk', 'enemy_large_walk', 'enemy_flying_fly',
         'boss_form1_walk', 'boss_form2_walk', 'boss_form3_walk',
         'props_campus', 'items', 'fx_fire', 'fx_beam', 'decor_campus', 'platforms', 'tree_divider'
       ];
-      const SHEET_COLS = { hero_run: 4, hero_idle: 4, hero_action: 4, f_run: 4, f_action: 6, f_finisher: 5, f_emote: 6, f_defeat: 4 }; // Sheet lain selalu 3 kolom
+      const SHEET_COLS = { hero_run: 4, hero_idle: 4, hero_action: 4, f_run: 4, f_action: 6, f_punch: 6, f_finisher: 8, f_emote: 6, f_defeat: 4 }; // Sheet lain selalu 3 kolom
       const LAYERS = ['sky', 'mid_campus', 'mid_forest', 'mid_temple', 'ground', 'fg_top', 'fg_bottom'];
 
       // Ukuran sel atlas relatif terhadap drawW/drawH, dan posisi telapak kaki di dalam sel.
@@ -1592,7 +1592,7 @@
         h.attackCooldown = 0.34;
         h.attackPower = 1;
         if (HERO.combo) {
-          h.combo = !h.onGround ? 2 : state.time < h.comboUntil ? (h.combo + 1) % 3 : 0; // Di udara selalu tendangan
+          h.combo = !h.onGround ? 3 : state.time < h.comboUntil && h.combo < 2 ? h.combo + 1 : 0; // Di udara selalu tendangan melayang
           const c = HERO.combo[h.combo];
           h.attackTotal = c.time;
           h.attackCooldown = c.cooldown;
@@ -1704,22 +1704,30 @@
           showcase: (t) => (t % 2.6 < 1.9 ? ['hero_idle', Math.floor(t * 7) % 12] : ['hero_action', Math.min(2, Math.floor((t % 2.6 - 1.9) * 7))])
         },
         fighter: {
-          name: 'Petarung Kampus', info: 'Jab, pukulan, lalu tendangan keras. Lebih cepat, finishernya meledak ke depan.',
+          name: 'Petarung Kampus', info: 'Jab, pukulan, lalu tendangan keras. Lebih cepat, finishernya menghantam tanah.',
           talk: 'f_', speed: 1.06, rgb: '255, 150, 50', defeatTime: 2.4,
           face: ['f_action', [0, 0.506, 0.345, 0.115], [20, 0.585, 0.385, 0.115]],
-          combo: [ // Jab, pukulan lurus, tendangan
-            { time: 0.2, cooldown: 0.28, power: 0.75, frames: [1, 2, 2, 3] },
-            { time: 0.24, cooldown: 0.32, power: 0.95, frames: [4, 5, 5, 6] },
-            { time: 0.34, cooldown: 0.46, power: 1.6, frames: [7, 8, 9, 9, 10, 11] }
+          // Gambar diputar sepanjang cooldown; hit = detik saat kepalan atau kaki sampai; span = lebar sel
+          combo: [
+            { time: 0.21, cooldown: 0.28, power: 0.75, hit: 0.06, sheet: 'f_punch', span: 1.25, frames: [1, 2, 3, 3, 4, 5, 5] },                      // Jab
+            { time: 0.25, cooldown: 0.34, power: 0.95, hit: 0.07, sheet: 'f_punch', span: 1.25, frames: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16] },      // Pukulan lurus
+            { time: 0.38, cooldown: 0.48, power: 1.6, hit: 0.1, sheet: 'f_finisher', span: 1.5, frames: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] }, // Sapuan kaki
+            { time: 0.34, cooldown: 0.46, power: 1.6, hit: 0, sheet: 'f_action', span: 1, frames: [7, 8, 9, 9, 10, 11] }                              // Tendangan di udara
           ],
           skills: {
             wave: { title: 'Tinju Api', cost: 25, time: 0.3, dmg: 42 },
             spin: { title: 'Tendangan Putar', cost: 35, time: 0.64, dmg: 19, hits: 4, radius: 145 },
-            rune: { title: 'Finisher Ledakan', cost: 100, time: 1.3, dmg: 62, hits: 3, at: 0.54, gap: 0.11, heal: 30, reach: 600 } // Kuat, tetapi hanya ke depan
+            // Terjang, sapuan, pukulan ke atas, lalu hantaman tanah: beats = [detik, jangkauan, kekuatan]
+            rune: { title: 'Finisher Ledakan', cost: 100, time: 2.1, dmg: 62, hits: 4, heal: 30, beats: [[0.12, 190, 0.5], [0.45, 190, 0.5], [0.84, 170, 0.5], [1.57, 480, 1.5]] }
           },
           showcase(t) {
-            const k = t % 3.4;
-            return ['f_action', k < 1.6 ? 0 : [1, 2, 2, 3, 4, 5, 5, 6, 7, 8, 9, 9, 10, 11, 12, 0][Math.min(15, Math.floor((k - 1.6) * 10))]];
+            let k = t % 3.2 - 1.4;
+            if (k < 0) return ['f_action', 0];
+            for (const c of this.combo.slice(0, 3)) {
+              if (k < c.cooldown) return [c.sheet, c.frames[Math.floor((k / c.cooldown) * c.frames.length)], c.span];
+              k -= c.cooldown;
+            }
+            return ['f_action', 0];
           }
         }
       };
@@ -1830,8 +1838,8 @@
           if (h.onGround) spawnDust(h.x, h.y, 4, 0, 170, 16);
         }
 
-        if (sk.type === 'rune' && sk.hits < k.hits && sk.t > k.at + sk.hits * k.gap && k.reach) {
-          finisherBlast(k, sk);
+        if (sk.type === 'rune' && k.beats) {
+          if (sk.hits < k.hits && sk.t > k.beats[sk.hits][0]) finisherBeat(k, sk);
         } else if (sk.type === 'rune' && sk.hits < k.hits && sk.t > k.at + sk.hits * k.gap) {
           sk.hits++;
           sfx.rune();
@@ -1857,21 +1865,28 @@
         }
       }
 
-      // Ledakan beruntun yang menjalar di depan petarung
-      function finisherBlast(k, sk) {
+      // Satu pukulan dari rangkaian finisher; yang terakhir adalah hantaman tanah ke dua sisi
+      function finisherBeat(k, sk) {
         const h = state.hero, b = state.boss;
-        sk.hits++;
-        sfx.bossRoar();
-        addShake(5, 0.16);
-        const x = h.x + h.facing * (130 + (sk.hits - 1) * 175);
-        spawnExplosion(x, h.y - 85, 250);
-        state.effects.push({ kind: 'wave', x, y: h.y + 2, color: '#ffb347', size: 150, life: 0.4, maxLife: 0.4 });
-        spawnParticles(x, h.y - 60, '#ffcf5a', 16, 380);
-        const inFront = (tx, w) => { const d = (tx - h.x) * h.facing; return d > -50 && d - w / 2 < k.reach; };
-        const dmg = heroDamage(k.dmg);
-        for (const p of state.props) if (p.hp > 0 && inFront(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, h.facing);
-        for (const e of state.enemies) if (e.state !== 'dead' && inFront(e.x, e.w)) hitEnemy(e, dmg, h.facing, 14);
-        if (bossVulnerable() && inFront(b.x, b.w)) hitBoss(b, dmg, h.facing, b.y - b.h * 0.5);
+        const [, reach, power] = k.beats[sk.hits++];
+        const last = sk.hits === k.hits;
+        if (last) {
+          sfx.bossRoar();
+          addShake(10, 0.35);
+          for (const side of [-1, 1]) {
+            spawnExplosion(h.x + side * 300, h.y - 70, 210);
+            spawnParticles(h.x + side * 120, h.y - 40, '#b9f8ff', 16, 420);
+          }
+          for (const size of [230, 420]) state.effects.push({ kind: 'wave', x: h.x, y: h.y + 2, color: '#d9fff2', size, life: 0.5, maxLife: 0.5 });
+        } else {
+          sfx.slash();
+          addShake(3, 0.1);
+        }
+        const near = (x, w) => Math.abs(x - h.x) - w / 2 < reach;
+        const dmg = heroDamage(k.dmg * power);
+        for (const p of state.props) if (p.hp > 0 && near(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, Math.sign(p.x - h.x) || 1);
+        for (const e of state.enemies) if (e.state !== 'dead' && near(e.x, e.w)) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, last ? 26 : 0);
+        if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, b.y - b.h * 0.5);
       }
 
       function spawnRunePillar(x, y) {
@@ -2157,7 +2172,7 @@
         h.x = Math.max(minX, Math.min(maxX, h.x));
 
         // Hitbox tebasan pedang
-        if (h.attackTimer > 0.05) {
+        if (h.attackTimer > 0.05 && h.attackTotal - h.attackTimer >= (HERO.combo ? HERO.combo[h.combo].hit : 0)) {
           const reach = 108;
           const ax = h.facing === 1 ? h.x + 12 : h.x - reach - 12;
           const ay = h.y - h.h;
@@ -3507,20 +3522,20 @@
         if (state.mode === 'gameover') return ['f_defeat', Math.min(11, Math.floor((state.time - h.defeatAt) * 5.5)), front];
         if (h.skill) {
           const t = h.skill.t;
-          if (h.skill.type === 'wave') return ['f_action', t < 0.07 ? 4 : t < 0.22 ? 5 : 6];
-          if (h.skill.type === 'spin') return ['f_action', 8 + Math.floor(t * 22) % 3, Math.floor(t * 7.3) % 2 ? -1 : 1];
-          return ['f_finisher', Math.min(14, Math.floor((t / SKILLS.rune.time) * 15)), 1, 1.5];
+          const part = Math.min(0.999, t / SKILLS[h.skill.type].time);
+          if (h.skill.type === 'wave') return ['f_punch', 7 + Math.floor(part * 9), 1, 1.25];
+          if (h.skill.type === 'spin') return ['f_finisher', 10 + Math.floor(part * 14), 1, 1.5]; // Sapuan kaki sampai berputar penuh
+          return ['f_finisher', Math.floor(part * 64), 1, 1.5];
         }
         if (h.hurtTimer > 0) return ['f_action', FIGHT.hurt];
-        if (h.attackTimer > 0) {
-          const f = HERO.combo[h.combo].frames;
-          return ['f_action', f[Math.min(f.length - 1, Math.floor((1 - h.attackTimer / h.attackTotal) * f.length))]];
-        }
+        const c = HERO.combo[h.combo], done = Math.min(0.999, Math.max(0, 1 - h.attackCooldown / c.cooldown));
+        const strike = [c.sheet, c.frames[Math.floor(done * c.frames.length)], 1, c.span];
+        if (h.attackTimer > 0) return strike;
         if (h.slideTimer > 0) return ['f_action', FIGHT.slide];
         if (!h.onGround) return ['f_action', h.vy < -330 ? FIGHT.rise : h.vy < 260 ? FIGHT.tuck : FIGHT.fall];
         if (Math.abs(h.vx) > 20) return ['f_run', Math.floor(h.runDist / RUN_STEP) % 8];
         if (state.boss && state.boss.state === 'dead') return ['f_emote', 30 + Math.floor(state.time * 5) % 4, front];
-        if (h.attackCooldown > 0) return ['f_action', HERO.combo[h.combo].frames.at(-1)];
+        if (h.attackCooldown > 0) return strike;
         if (h.landTimer > 0) return ['f_action', FIGHT.land];
         const bored = h.still - PENCIL_AFTER; // Lama menunggu: memainkan pensil
         if (bored > 0 && !(state.boss && state.boss.active)) {
@@ -3561,7 +3576,7 @@
 
         const [sheet, frame, turn = 1, span = 1] = heroPose(h);
         const breath = sheet === 'f_action' && frame === 0 ? 1 + Math.sin(state.time * 4.5) * 0.013 : 1;
-        const lift = !SKILLS.rune.reach && h.skill && h.skill.type === 'rune' ? Math.sin(Math.min(1, h.skill.t / SKILLS.rune.time) * Math.PI) * 26 : 0;
+        const lift = !SKILLS.rune.beats && h.skill && h.skill.type === 'rune' ? Math.sin(Math.min(1, h.skill.t / SKILLS.rune.time) * Math.PI) * 26 : 0;
         if (lift) drawRuneCircle(h, lift / 26);
 
         ctx.save();
@@ -3634,11 +3649,12 @@
       function drawHeroSpin(h) {
         if (!h.skill || h.skill.type !== 'spin') return;
         const t = h.skill.t / SKILLS.spin.time;
-        const fade = Math.min(1, t * 8, (1 - t) * 4);
+        const low = !!HERO.combo; // Sapuan kaki petarung: lebih rendah dan tipis supaya gerakannya terlihat
+        const fade = Math.min(1, t * 8, (1 - t) * 4) * (low ? 0.5 : 1);
         const rgb = h.atkBuffTimer > 0 ? '255, 190, 60' : HERO.rgb;
         ctx.save();
         drawGlow(h.x, h.y - 55, 150, rgb, 0.4 * fade);
-        ctx.translate(h.x, h.y - 52);
+        ctx.translate(h.x, h.y - (low ? 20 : 52));
         ctx.scale(1, 0.36);
         ctx.rotate(h.facing * h.skill.t * 24);
         for (let i = 0; i < 2; i++) {
@@ -3695,33 +3711,19 @@
         ctx.drawImage(sheet, 2 * c, fx.row * c, c, c, -0.6 * size, -size / 2, size, size);
       }
 
-      // Garis kecepatan di sekitar kepalan, atau sapuan kaki untuk tendangan
+      // Sabit sapuan kaki untuk tendangan di udara
       function drawStrike(h, t) {
         const rgb = h.atkBuffTimer > 0 ? '255, 190, 60' : '255, 244, 220';
         ctx.save();
         ctx.translate(h.x, h.y);
         ctx.scale(h.facing, 1);
-        if (h.combo === 2) {
-          const sweep = Math.min(1, Math.max(0, (t - 0.04) * 3.4));
-          if (sweep > 0) {
-            ctx.translate(0, -74);
-            ctx.globalAlpha = t < 0.5 ? 0.7 : Math.max(0, (1 - t) / 0.5) * 0.7;
-            crescentPath(88, 18, 0.9 - sweep * 0.5, 0.9 - sweep * 1.5);
-            ctx.fillStyle = `rgb(${rgb})`;
-            ctx.fill();
-          }
-        } else {
-          const k = Math.sin(Math.min(1, t * 1.25) * Math.PI);
-          const y = h.combo ? -92 : -86, tip = h.combo ? 84 : 72;
-          ctx.globalAlpha = k * 0.85;
+        const sweep = Math.min(1, Math.max(0, (t - 0.04) * 3.4));
+        if (sweep > 0) {
+          ctx.translate(0, -74);
+          ctx.globalAlpha = t < 0.5 ? 0.7 : Math.max(0, (1 - t) / 0.5) * 0.7;
+          crescentPath(88, 18, 0.9 - sweep * 0.5, 0.9 - sweep * 1.5);
           ctx.fillStyle = `rgb(${rgb})`;
-          for (const [dy, len] of [[-13, 34], [0, 46], [13, 30]]) {
-            ctx.beginPath();
-            ctx.moveTo(tip + 14 - Math.abs(dy) * 0.6, y + dy * 0.8);
-            ctx.lineTo(tip - len, y + dy * 1.1 - 2.5);
-            ctx.lineTo(tip - len, y + dy * 1.1 + 2.5);
-            ctx.fill();
-          }
+          ctx.fill();
         }
         ctx.restore();
       }
@@ -3731,7 +3733,7 @@
         const t = (h.attackTotal - h.attackTimer - 0.04) / (h.attackTotal - 0.04);
         if (h.attackTimer <= 0 || t < 0) return;
         if (HERO.combo) {
-          drawStrike(h, t);
+          if (h.combo === 3) drawStrike(h, t); // Serangan lain sudah membawa efek dari videonya
           return;
         }
         const buffed = h.atkBuffTimer > 0;
@@ -4352,7 +4354,7 @@
       function drawCards(now) {
         [...heroCards.children].forEach((card, i) => {
           const canvas = card.firstChild, g = canvas.getContext('2d');
-          const [key, frame] = HEROES[cardKinds[i]].showcase(i === selectedCard ? now / 1000 : 0);
+          const [key, frame, span = 1] = HEROES[cardKinds[i]].showcase(i === selectedCard ? now / 1000 : 0);
           const sheet = assets[key];
           g.clearRect(0, 0, 480, 320);
           g.fillStyle = 'rgba(0, 0, 0, 0.35)';
@@ -4360,7 +4362,7 @@
           g.ellipse(240, 300, 90, 12, 0, 0, Math.PI * 2);
           g.fill();
           if (!sheet) return;
-          const cols = SHEET_COLS[key], cell = sheet.width / cols, size = 415;
+          const cols = SHEET_COLS[key], cell = sheet.width / cols, size = 415 * span;
           g.drawImage(sheet, (frame % cols) * cell, Math.floor(frame / cols) * cell, cell, cell, 240 - size / 2, 302 - size * SPRITE_PIVOT_Y, size, size);
         });
       }
