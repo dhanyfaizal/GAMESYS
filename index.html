@@ -162,6 +162,16 @@
 
     .asset-status.warn { color: #ffd166; }
 
+    /* Layar loading: menutup semuanya sampai semua gambar siap dipakai */
+    #loadScreen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1b2b40, #070b12 70%); color: #dbe8f5; font-family: "Segoe UI", sans-serif; transition: opacity 0.4s ease; }
+    #loadScreen.done { opacity: 0; pointer-events: none; }
+    #loadScreen img { width: 92px; height: 92px; object-fit: contain; }
+    #loadScreen h2 { margin: 0; font-size: clamp(22px, 4vw, 38px); color: #ffd36b; letter-spacing: 0.04em; text-align: center; }
+    .load-bar { width: min(420px, 78vw); height: 14px; border-radius: 999px; background: #0d1622; border: 2px solid #3b5675; overflow: hidden; }
+    .load-fill { width: 0; height: 100%; background: linear-gradient(90deg, #2f9bff, #5ce1ff); transition: width 0.2s ease; }
+    #loadText { font-size: 14px; color: #8fb4d6; font-variant-numeric: tabular-nums; }
+    #loadSkip { margin-top: 6px; }
+
     /* Watermark Logo saat bermain */
     #hud-watermark {
       position: absolute;
@@ -375,34 +385,82 @@
     .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     #continueBtn:not(.hidden) + #restartBtn { background: #2f3d52; color: #fff; box-shadow: none; }
 
-    #actionBar .f, #actionBar.fighter .k { display: none; }
-    #actionBar.fighter .f { display: inline; }
+    #actionBar .f, #actionBar .a, #actionBar.fighter .k, #actionBar.arka .k { display: none; }
+    #actionBar.fighter .f, #actionBar.arka .a { display: inline; }
 
-    /* Pilih karakter: ukuran mengikuti lebar layar game */
-    #selectScreen { background: #101a27; z-index: 30; transition: none; }
-    #selectScreen .game-title { font-size: max(18px, 3.6cqw); margin-bottom: 1.2cqw; }
-    #heroCards { display: flex; gap: 2.4cqw; margin-bottom: 1.6cqw; }
-    .hero-card {
-      width: 31cqw;
-      padding: 1cqw 1.2cqw 1.4cqw;
-      border: 3px solid #4a5a70;
-      border-radius: 14px;
-      background: rgba(24, 34, 48, 0.92);
-      color: #dce8f2;
-      font: inherit;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .hero-card.sel { border-color: #ffcf4d; transform: translateY(-4px); background: rgba(48, 44, 34, 0.95); }
-    .hero-card canvas { width: 100%; height: auto; aspect-ratio: 3 / 2; pointer-events: none; }
-    .hero-card strong { display: block; font-size: max(13px, 2cqw); color: #ffe9b8; }
-    .hero-card p { margin-top: 0.4cqw; font-size: max(11px, 1.25cqw); line-height: 1.35; }
+    /* Pilih karakter: galeri lalu detail. Ukuran mengikuti lebar layar game (cqw); --c = warna khas karakter */
+    #selectScreen { --c: 90, 215, 255; display: block; padding: 0; background: #0d1119; backdrop-filter: none; z-index: 30; transition: none; overflow: hidden; text-align: left; }
+    #selectScreen > div { position: absolute; inset: 0; overflow: hidden; isolation: isolate; } /* Tiap halaman punya lapisan sendiri */
+    #selectScreen .hidden { display: none; }
+    .cs-font { font-family: "Bahnschrift Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+    .cs-gallery { background: linear-gradient(180deg, #eef2f7 0%, #dde3ec 100%); }
+    .cs-band { position: absolute; left: 0; right: 0; top: 0; height: 58%; background: linear-gradient(100deg, rgb(var(--c)) 0%, rgba(var(--c), 0.78) 60%, rgba(var(--c), 0.55) 100%); clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); transition: background 0.4s; }
+    .cs-band::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 14px); }
+    .cs-mark { position: absolute; left: 4%; top: 13%; font-size: 15cqw; line-height: 1; color: rgba(255, 255, 255, 0.13); white-space: nowrap; pointer-events: none; }
+    .cs-badge { position: absolute; left: 2.2%; top: 4%; z-index: 3; display: flex; align-items: center; gap: 0.4cqw; }
+    .cs-badge > * { height: max(30px, 3.9cqw); display: flex; align-items: center; background: #1b1d22; color: #fff; }
+    .cs-badge img, .cs-badge .cs-icon { width: max(30px, 3.9cqw); padding: 0.45cqw; object-fit: contain; justify-content: center; }
+    .cs-badge span:last-child { padding: 0 1.6cqw 0 0.9cqw; font-size: max(11px, 1.45cqw); line-height: 1; }
+    .cs-side { position: absolute; left: 0; top: 37%; z-index: 3; padding: 1.2cqw 0.6cqw; background: #1b1d22; color: #fff; font-size: max(10px, 1.3cqw); writing-mode: vertical-rl; transform: rotate(180deg); }
+    .cs-art { position: absolute; left: 3%; bottom: 0; height: 84%; max-width: 52%; object-fit: contain; object-position: left bottom; z-index: 1; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%), linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%), linear-gradient(180deg, #000 80%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; filter: drop-shadow(0 1cqw 1.4cqw rgba(0, 0, 0, 0.35)); }
+    .cs-pop { animation: csPop 0.35s ease-out; }
+    @keyframes csPop { from { opacity: 0; transform: translateX(-3%); } }
+    .cs-ghost { position: absolute; z-index: 3; padding: 0.7cqw 1.6cqw; border: 2px solid #fff; background: rgba(20, 22, 28, 0.82); color: #fff; font-size: max(11px, 1.3cqw); cursor: pointer; }
+    .cs-ghost:hover { background: rgb(var(--c)); color: #111; }
+    #csDetailBtn { left: 20%; bottom: 6%; }
+    .cs-cards { position: absolute; right: 9%; top: 17%; bottom: 13%; z-index: 2; display: flex; align-items: flex-end; gap: 1.2cqw; }
+    .hero-card { position: relative; width: 15.5cqw; height: 92%; padding: 0; border: 0; background: #262a33; overflow: hidden; cursor: pointer; transition: height 0.2s ease, transform 0.2s ease; box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.3); }
+    .hero-card.sel { height: 100%; background: linear-gradient(180deg, rgb(var(--c)), rgba(var(--c), 0.55)); }
+    .hero-card img { position: absolute; left: 50%; top: 8%; height: 72%; transform: translateX(-50%); pointer-events: none; }
+    .hero-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10, 12, 16, 0.92) 88%); pointer-events: none; }
+    .hero-card.sel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(var(--c), 0.5); mix-blend-mode: color; pointer-events: none; }
+    .hero-card strong { position: absolute; left: 0; right: 0; bottom: 12%; z-index: 2; text-align: center; color: #fff; font-size: max(13px, 2.1cqw); }
+    .hero-card em { position: absolute; left: 50%; bottom: 3%; z-index: 2; transform: translateX(-50%); padding: 0.3cqw 0.9cqw; border: 1.5px solid #fff; color: #fff; font-style: normal; font-size: max(9px, 1cqw); white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+    .hero-card.sel em { opacity: 1; }
+    .cs-arrow { position: absolute; z-index: 3; border: 0; background: none; color: #15171c; font: 700 max(26px, 4.4cqw) / 1 sans-serif; cursor: pointer; }
+    #csPrev { left: 45%; top: 52%; } #csNext { right: 3%; top: 52%; }
+    .cs-actions { position: absolute; right: 9%; bottom: 1.6%; z-index: 3; display: flex; align-items: center; gap: 1cqw; }
+    .cs-actions .btn, .cs-info .btn { padding: 0.75cqw 2.2cqw; font-size: max(12px, 1.4cqw); }
+    .cs-note { position: absolute; left: 50%; top: 4.5%; z-index: 3; max-width: 46%; padding: 0.6cqw 1.2cqw; background: rgba(15, 18, 24, 0.85); color: #9dffc4; font: 700 max(11px, 1.25cqw) "Segoe UI", sans-serif; }
+    .cs-note:empty { display: none; }
+    .cs-detail { background: radial-gradient(ellipse at 45% 45%, rgba(var(--c), 0.22), transparent 60%), linear-gradient(180deg, #1d1f26, #121319); }
+    .cs-glow { position: absolute; left: 25%; top: 24%; width: 50%; height: 36%; filter: drop-shadow(0 0 1.2cqw rgba(var(--c), 0.9)); }
+    .cs-glow i { position: absolute; inset: 0; background: rgba(var(--c), 0.85); clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%, 0 0, 1% 2.5%, 22.8% 96%, 77.2% 96%, 99% 2.5%, 1% 2.5%); }
+    .cs-glow i + i { inset: 34% 22% -8%; background: rgba(var(--c), 0.18); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); }
+    .cs-big { position: absolute; left: 50%; bottom: 0; height: 88%; max-width: 60%; transform: translateX(-56%); object-fit: contain; object-position: center bottom; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%), linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%), linear-gradient(180deg, #000 80%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; filter: drop-shadow(0 0 2cqw rgba(0, 0, 0, 0.6)); }
+    .cs-close { position: absolute; right: 2.4%; top: 4%; z-index: 3; width: max(32px, 3.9cqw); height: max(32px, 3.9cqw); border: 0; background: #2a2c33; color: #fff; font-size: max(16px, 2cqw); cursor: pointer; }
+    .cs-skills { position: absolute; left: 2.7%; top: 33%; z-index: 3; display: flex; flex-direction: column; gap: 1cqw; }
+    .cs-skill { position: relative; width: max(34px, 4.7cqw); height: max(34px, 4.7cqw); padding: 0.8cqw; border: 2px solid transparent; background: #30333b; color: #e8edf5; cursor: pointer; }
+    .cs-skill svg { width: 100%; height: 100%; }
+    .cs-skill .f, .cs-skill .a, .cs-skills.fighter .k, .cs-skills.arka .k { display: none; }
+    .cs-skills.fighter .f, .cs-skills.arka .a { display: inline; }
+    .cs-skill.on { border-color: rgb(var(--c)); color: rgb(var(--c)); }
+    .cs-tip { position: absolute; left: calc(100% + 0.9cqw); top: 50%; width: 18cqw; transform: translateY(-50%); padding: 0.6cqw 0.9cqw; background: rgba(12, 13, 17, 0.92); border-left: 3px solid rgb(var(--c)); color: #cfd6e2; text-align: left; font: 600 max(10px, 1.1cqw) / 1.35 "Segoe UI", sans-serif; display: none; }
+    .cs-tip b { display: block; color: #fff; font-size: max(11px, 1.3cqw); }
+    .cs-skill.on .cs-tip { display: block; }
+    .cs-info { position: absolute; left: 66%; right: 3.5%; top: 15%; bottom: 25%; z-index: 2; display: flex; flex-direction: column; justify-content: center; color: #e9edf3; }
+    .cs-info .btn { align-self: flex-start; }
+    .cs-epithet { font-size: max(14px, 2.4cqw); color: #f2f2f2; }
+    .cs-name { margin: 0.2cqw 0 0.9cqw; font-size: max(24px, 4.6cqw); line-height: 0.95; color: #fff; text-shadow: 0 0 2cqw rgba(var(--c), 0.5); }
+    .cs-info p { margin: 0 0 1cqw; font: 500 max(10px, 1.2cqw) / 1.45 "Segoe UI", sans-serif; color: #d5dbe5; }
+    .cs-stats { display: grid; grid-template-columns: auto 1fr; gap: 0.35cqw 1cqw; align-items: center; margin-bottom: 1.3cqw; font: 700 max(10px, 1.1cqw) "Segoe UI", sans-serif; color: #aeb7c6; }
+    .cs-stats i { height: 0.7cqw; min-height: 5px; background: linear-gradient(90deg, rgb(var(--c)) var(--v), rgba(255, 255, 255, 0.12) var(--v)); }
+    .cs-preview { position: absolute; left: 2.5%; bottom: 3%; z-index: 2; width: 17cqw; text-align: center; color: #8e98a8; font: 700 max(9px, 0.95cqw) "Segoe UI", sans-serif; letter-spacing: 0.08em; }
+    .cs-preview canvas { width: 100%; aspect-ratio: 3 / 2; background: rgba(255, 255, 255, 0.04); clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); }
+    .cs-thumbs { position: absolute; right: 3%; bottom: 3%; z-index: 3; display: flex; align-items: center; gap: 0.6cqw; }
+    #csThumbs { display: flex; align-items: flex-end; gap: 0.6cqw; }
+    #csThumbs button { width: 6cqw; height: 7.5cqw; padding: 0; border: 2px solid transparent; background: #2b2e36 center 12% / 150% auto no-repeat; cursor: pointer; opacity: 0.75; }
+    #csThumbs button.sel { width: 7.5cqw; height: 9.5cqw; border-color: rgb(var(--c)); opacity: 1; }
+    .cs-thumbs .cs-arrow { position: static; color: #fff; font-size: max(20px, 2.6cqw); }
     .btn-second { background: #2f3d52; color: #fff; box-shadow: none; }
+    @container (max-width: 820px) { /* HP: pindah karakter lewat galeri, cerita dipendekkan */
+      .cs-thumbs { display: none; }
+      .cs-info { top: 12%; bottom: 4%; }
+      .cs-tip { width: 24cqw; }
+      .cs-info p { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    }
     @container (max-width: 520px) {
-      .hero-card p { display: none; }
-      .hero-card { width: 34cqw; }
-      #selectScreen .btn { padding: 5px 16px; font-size: 12px; }
+      .cs-info p { -webkit-line-clamp: 4; }
       #endScreen .btn { padding: 8px 14px; font-size: 12px; }
     }
 
@@ -545,6 +603,13 @@
     .live-badge { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; padding: 4px 12px; border-radius: 999px; background: rgba(8, 20, 14, 0.75); color: #7dffad; font: 800 12px "Segoe UI", sans-serif; letter-spacing: 0.08em; pointer-events: none; }
     .live-badge.bad { color: #ffb4a6; background: rgba(40, 10, 8, 0.8); }
     .lomba-badge.hidden, .live-badge.hidden, #joinLeave.hidden { display: none; }
+    .lomba-timer { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 6; padding: 4px 16px; border-radius: 999px; background: rgba(6, 12, 20, 0.8); color: #fff; font: 900 20px "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; pointer-events: none; }
+    .lomba-timer.low { color: #ff7c6b; }
+    .lomba-call { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(4, 8, 14, 0.5); color: #fff; font-family: "Segoe UI", system-ui, sans-serif; text-align: center; pointer-events: none; }
+    .lomba-call b { font-size: clamp(48px, 16vmin, 160px); font-weight: 900; color: #ffd45e; text-shadow: 0 6px 0 #6b3d00; line-height: 1; }
+    .lomba-call span { font-size: clamp(14px, 3vmin, 26px); font-weight: 800; padding: 0 16px; }
+    .lomba-toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 31; max-width: 90%; padding: 12px 20px; border-radius: 12px; background: #3a1410; color: #ffd9d2; font: 700 16px "Segoe UI", sans-serif; text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+    .lomba-timer.hidden, .lomba-call.hidden, .lomba-toast.hidden { display: none; }
 
     /* Layar admin untuk videotron: index.html?tonton */
     body.tonton { background: #060c14; overflow: hidden; }
@@ -552,6 +617,49 @@
     #tontonScreen { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 1.2vh; padding: 1.6vh 1.4vw; color: #eaf3fb; font-family: "Segoe UI", system-ui, sans-serif; background: radial-gradient(circle at 30% 20%, #132639, #060c14 70%); }
     #tontonScreen.hidden { display: none; }
     .tv-head { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+    .tv-phase { text-align: center; line-height: 1; padding: 0.8vh 2vw; border-radius: 12px; background: rgba(9, 18, 29, 0.85); border: 1px solid #23384d; }
+    .tv-phase small { display: block; font-size: 1.6vh; letter-spacing: 0.2em; color: #a9c4da; }
+    .tv-phase strong { font-size: 5vh; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+    .tv-phase strong.low { color: #ff7c6b; animation: tvBlink 1s steps(2) infinite; }
+    @keyframes tvBlink { 50% { opacity: 0.45; } }
+    .tv-join { display: flex; align-items: center; gap: 1vw; }
+    #tvQr { width: 9vh; height: 9vh; border-radius: 6px; image-rendering: pixelated; }
+    #tvQr.hidden { display: none; }
+    .tv-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1vh; }
+    .tv-tickerbox { display: flex; align-items: center; gap: 1vw; height: 5vh; padding: 0 1vw; border-radius: 10px; background: rgba(9, 18, 29, 0.85); border: 1px solid #23384d; overflow: hidden; }
+    .tv-tag { flex: none; padding: 0.3vh 0.7vw; border-radius: 6px; background: #ffd45e; color: #1a1200; font-weight: 900; font-size: 1.5vh; letter-spacing: 0.12em; }
+    .tv-ticker { flex: 1; min-width: 0; font-size: 2.4vh; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-ticker.pop { animation: tvPop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes tvPop { from { transform: translateY(100%); opacity: 0; } }
+    .tv-big { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22vh; font-weight: 900; color: #ffd45e; text-shadow: 0 0.6vh 0 #6b3d00, 0 0 6vh rgba(0, 0, 0, 0.8); background: rgba(4, 8, 14, 0.45); pointer-events: none; }
+    .tv-big.hidden, .tv-podium.hidden, #tvOverall.hidden, #tvBoard.hidden { display: none; }
+    .tv-podium { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3vh; border-radius: 12px; background: radial-gradient(circle at 50% 35%, rgba(70, 52, 10, 0.92), rgba(5, 10, 18, 0.96) 70%); overflow: hidden; }
+    #tvConfetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .tv-podium h2 { position: relative; margin: 0 0 3vh; font-size: 6vh; letter-spacing: 0.1em; color: #ffd45e; text-shadow: 0 0.5vh 0 #6b3d00; }
+    .tv-podium-row { position: relative; display: flex; align-items: flex-end; gap: 2vw; }
+    .tv-place { width: 15vw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .tv-place img { width: 11vh; height: 11vh; object-fit: cover; border-radius: 50%; border: 0.5vh solid #fff; background: #1a2a3c; }
+    .tv-place strong { margin-top: 1vh; font-size: 3.2vh; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tv-flag { color: #ffb35c; font-weight: 800; font-size: 1.8vh; }
+    .tv-place em { font-style: normal; font-size: 2.6vh; color: #ffe9b8; font-weight: 800; }
+    .tv-step { width: 100%; margin-top: 1vh; display: grid; place-items: center; border-radius: 10px 10px 0 0; font-size: 8vh; font-weight: 900; color: rgba(255, 255, 255, 0.9); }
+    .tv-place.p1 .tv-step { height: 24vh; background: linear-gradient(#ffd45e, #b07a00); }
+    .tv-place.p2 .tv-step { height: 17vh; background: linear-gradient(#e3edf5, #8296a8); }
+    .tv-place.p3 .tv-step { height: 12vh; background: linear-gradient(#f0a46a, #8a4a1c); }
+    .tv-place.p1 img { width: 15vh; height: 15vh; border-color: #ffd45e; }
+    .tv-spot { position: relative; margin-bottom: 1.2vh; border-radius: 10px; overflow: hidden; background: #0f1c2a; aspect-ratio: 16 / 9; }
+    #tvSpot { width: 100%; height: 100%; display: block; }
+    .tv-spot-label { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 0.6vw; padding: 0.6vh 0.6vw; background: rgba(6, 12, 20, 0.82); font-size: 1.8vh; font-weight: 800; white-space: nowrap; overflow: hidden; }
+    .tv-spot-label .tv-tag { background: #6dd3ff; }
+    #tvOverall { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 0.6vh; }
+    .tv-orow { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 0.5em; align-items: center; padding: 0.5vh 0.6em; border-radius: 8px; background: #11243a; font-size: 1.9vh; }
+    .tv-orow b { text-align: center; color: #9fd8ff; font-size: 1.2em; }
+    .tv-orow span { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-orow small { display: block; font-weight: 600; font-size: 0.7em; color: #9ab4ca; }
+    .tv-orow strong { color: #ffe9b8; }
+    .tv-orow.top { background: linear-gradient(90deg, #4a3a10, #1a2a3c); }
+    .tv-orow.top b { color: #ffd45e; }
+    .tv-empty { color: #9ab4ca; font-size: 1.8vh; }
     .tv-title { display: flex; align-items: center; gap: 1.2vw; }
     .tv-title img { width: 7vh; height: 7vh; border-radius: 50%; }
     .tv-title h1 { margin: 0; font-size: 3.6vh; letter-spacing: 0.06em; color: #ffd45e; text-shadow: 0 3px 0 #6b3d00; }
@@ -574,6 +682,9 @@
     .tv-row i { grid-column: 4; grid-row: 1 / span 2; font-style: normal; font-size: 0.8em; }
     .tv-row i.up { color: #6dff9c; }
     .tv-row i.down { color: #ff7c6b; }
+    .tv-row i.warn { color: #ffb35c; }
+    .tv-row { cursor: pointer; }
+    .tv-row.flag { box-shadow: inset 0 0 0 2px #ffb35c; }
     .tv-row.top { background: linear-gradient(90deg, #4a3a10, #1a2a3c); }
     .tv-row.top b { color: #ffd45e; }
     .tv-row.lost { opacity: 0.45; }
@@ -581,7 +692,11 @@
     #tvStatus.ok { color: #6dff9c; }
     #tvStatus.warn { color: #ffd27a; }
     #tvStatus.bad { color: #ff8b7a; }
-    .tv-tools { position: fixed; right: 1.4vw; bottom: 1.4vh; display: flex; gap: 8px; transition: opacity 0.4s; }
+    .tv-tools { position: fixed; left: 1.4vw; right: 1.4vw; bottom: 1.4vh; z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(6, 12, 20, 0.92); border: 1px solid #23384d; transition: opacity 0.4s; }
+    .tv-tools label { display: flex; align-items: center; gap: 6px; font: 700 14px "Segoe UI", sans-serif; color: #cfe0ec; }
+    .tv-tools select { font: 700 14px "Segoe UI", sans-serif; padding: 7px 8px; border-radius: 8px; border: 1px solid #3f5a74; background: #13263a; color: #fff; }
+    .tv-tools button.main { background: #ffc94d; color: #1a1200; border-color: #ffc94d; }
+    .tv-tools button:disabled, .tv-tools select:disabled { opacity: 0.4; cursor: default; }
     .tv-tools button { font: 700 14px "Segoe UI", sans-serif; padding: 8px 14px; border-radius: 8px; border: 1px solid #3f5a74; background: #13263a; color: #fff; cursor: pointer; }
     .tv-tools button:hover { border-color: #ffc94d; }
     .tv-tools button:focus-visible { outline: 2px solid #ffc94d; outline-offset: 2px; }
@@ -590,6 +705,13 @@
   </style>
 </head>
 <body>
+  <div id="loadScreen">
+    <img src="assets/game/logo.webp" alt="Logo SYS" onerror="this.style.display='none'" />
+    <h2>Chronicles of STIKOM</h2>
+    <div class="load-bar"><div id="loadFill" class="load-fill"></div></div>
+    <div id="loadText">Memuat gambar...</div>
+    <button id="loadSkip" class="btn hidden">LANJUT SAJA</button>
+  </div>
   <div id="game-wrapper">
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
@@ -642,12 +764,48 @@
       </form>
     </div>
     <div id="liveBadge" class="live-badge hidden"></div>
+    <div id="lombaTimer" class="lomba-timer hidden" aria-live="off"></div>
+    <div id="lombaCall" class="lomba-call hidden" role="status"><b></b><span></span></div>
+    <div id="lombaToast" class="lomba-toast hidden" role="alert"></div>
 
     <!-- Pilih karakter -->
     <div id="selectScreen" class="overlay hidden">
-      <h2 class="game-title">Pilih Karakter</h2>
-      <div id="heroCards"></div>
-      <button id="selectBack" class="btn btn-second">KEMBALI</button>
+      <div class="cs-gallery">
+        <div class="cs-band"></div>
+        <div id="csMark" class="cs-mark cs-font"></div>
+        <div class="cs-badge cs-font"><img src="assets/game/logo.webp" alt="" onerror="this.style.visibility='hidden'" /><span>PILIH<br>KARAKTER</span></div>
+        <div class="cs-side cs-font">CHRONICLES OF STIKOM</div>
+        <div id="csNote" class="cs-note"></div>
+        <img id="csArt" class="cs-art" alt="" />
+        <button id="csDetailBtn" class="cs-ghost cs-font" tabindex="-1">LIHAT DETAIL &#9656;</button>
+        <button id="csPrev" class="cs-arrow" tabindex="-1" aria-label="Sebelumnya">&#10094;</button>
+        <div id="heroCards" class="cs-cards"></div>
+        <button id="csNext" class="cs-arrow" tabindex="-1" aria-label="Berikutnya">&#10095;</button>
+        <div class="cs-actions">
+          <button id="csPick" class="btn btn-primary" tabindex="-1">PILIH</button>
+          <button id="selectBack" class="btn btn-second" tabindex="-1">KEMBALI</button>
+        </div>
+      </div>
+      <div id="csDetail" class="cs-detail hidden">
+        <div class="cs-glow"><i></i><i></i></div>
+        <div class="cs-badge cs-font"><img src="assets/game/logo.webp" alt="" onerror="this.style.visibility='hidden'" /><span id="csRole"></span></div>
+        <button id="csClose" class="cs-close" tabindex="-1" aria-label="Tutup detail">&#10005;</button>
+        <div id="csSkills" class="cs-skills"></div>
+        <img id="csBig" class="cs-big" alt="" />
+        <div class="cs-info">
+          <div id="csEpithet" class="cs-epithet cs-font"></div>
+          <div id="csName" class="cs-name cs-font"></div>
+          <p id="csLore"></p>
+          <div id="csStats" class="cs-stats"></div>
+          <button id="csPick2" class="btn btn-primary" tabindex="-1">PILIH KARAKTER INI</button>
+        </div>
+        <div class="cs-preview"><canvas id="csSprite" width="480" height="320"></canvas>CUPLIKAN GERAKAN</div>
+        <div class="cs-thumbs">
+          <button id="csPrev2" class="cs-arrow" tabindex="-1" aria-label="Sebelumnya">&#10094;</button>
+          <div id="csThumbs"></div>
+          <button id="csNext2" class="cs-arrow" tabindex="-1" aria-label="Berikutnya">&#10095;</button>
+        </div>
+      </div>
     </div>
 
     <!-- End Screen -->
@@ -665,13 +823,13 @@
     <!-- Bar skill dan ramuan -->
     <div id="actionBar" class="hidden">
       <button class="act" data-act="wave" tabindex="-1" title="Gelombang Pedang (Q atau U)" aria-label="Gelombang Pedang">
-        <svg viewBox="-20 -20 40 40" fill="currentColor"><path class="k" d="M1-17A19 19 0 0 1 1 17A30 30 0 0 0 1-17Z"/><path class="f" d="M-15 2C-15-8-4-6-3-18C6-12 4-6 7-4C9-7 8-9 9-11C17-2 16 8 9 14C11 8 7 4 4 1C3 7-4 8-2 15C-10 13-15 9-15 2Z"/><path class="k" d="M-10-12A14 14 0 0 1-10 12A24 24 0 0 0-10-12Z"/></svg><b>Q</b>
+        <svg viewBox="-20 -20 40 40" fill="currentColor"><path class="k" d="M1-17A19 19 0 0 1 1 17A30 30 0 0 0 1-17Z"/><path class="f" d="M-15 2C-15-8-4-6-3-18C6-12 4-6 7-4C9-7 8-9 9-11C17-2 16 8 9 14C11 8 7 4 4 1C3 7-4 8-2 15C-10 13-15 9-15 2Z"/><path class="k" d="M-10-12A14 14 0 0 1-10 12A24 24 0 0 0-10-12Z"/><path class="a" d="M-18-3L-4-9L-3-4L18-12L4 1L3-4Z"/><path class="a" d="M-16 9L-2 3L-1 8L16 2L1 14L0 10Z"/></svg><b>Q</b>
       </button>
       <button class="act" data-act="spin" tabindex="-1" title="Putaran Badai (E atau I)" aria-label="Putaran Badai">
         <svg viewBox="-20 -20 40 40" fill="currentColor"><path d="M17 0A17 17 0 0 1-15 8A20 20 0 0 0 17 0Z"/><path d="M-17 0A17 17 0 0 1 15-8A20 20 0 0 0-17 0Z"/></svg><b>E</b>
       </button>
       <button class="act" data-act="rune" tabindex="-1" title="Hujan Rune (R atau O)" aria-label="Hujan Rune">
-        <svg viewBox="-20 -20 40 40" fill="currentColor"><path class="f" d="M0-19L4-8L14-13L9-3L19 0L9 4L13 14L3 8L0 19L-4 8L-14 13L-9 3L-19 0L-9-4L-13-14L-3-8Z"/><path class="k" d="M4-18L-10 4L-1 4L-5 18L11-4L2-4Z"/></svg><b>R</b>
+        <svg viewBox="-20 -20 40 40" fill="currentColor"><path class="f a" d="M0-19L4-8L14-13L9-3L19 0L9 4L13 14L3 8L0 19L-4 8L-14 13L-9 3L-19 0L-9-4L-13-14L-3-8Z"/><path class="k" d="M4-18L-10 4L-1 4L-5 18L11-4L2-4Z"/></svg><b>R</b>
       </button>
       <button class="act potion" data-act="potion" tabindex="-1" title="Minum ramuan (F atau H)" aria-label="Minum ramuan">
         <i></i><b>F</b><em>0</em>
@@ -721,20 +879,56 @@
         <img src="assets/game/logo.webp" alt="" onerror="this.style.display='none'">
         <div>
           <h1>LOMBA CHRONICLES OF STIKOM</h1>
-          <p>Buka <b id="tvLink"></b> lalu tekan <b>IKUT LOMBA</b></p>
+          <p>Scan QR atau buka <b id="tvLink"></b> lalu tekan <b>IKUT LOMBA</b></p>
         </div>
       </div>
-      <div class="tv-code"><small>KODE RUANG</small><strong id="tvRoom">----</strong></div>
+      <div class="tv-phase"><small id="tvRound">BABAK 1</small><strong id="tvClock">LATIHAN</strong></div>
+      <div class="tv-join">
+        <div class="tv-code"><small>KODE RUANG</small><strong id="tvRoom">----</strong></div>
+        <canvas id="tvQr" class="hidden" aria-label="QR code untuk bergabung"></canvas>
+      </div>
     </header>
     <main class="tv-main">
-      <div class="tv-gridbox"><canvas id="tvGrid" aria-label="Layar para pemain"></canvas></div>
+      <div class="tv-left">
+        <div class="tv-gridbox">
+          <canvas id="tvGrid" aria-label="Layar para pemain"></canvas>
+          <div id="tvBig" class="tv-big hidden" aria-live="assertive"></div>
+          <div id="tvPodium" class="tv-podium hidden">
+            <canvas id="tvConfetti"></canvas>
+            <h2 id="tvPodiumTitle"></h2>
+            <div id="tvPodiumRow" class="tv-podium-row"></div>
+          </div>
+        </div>
+        <div class="tv-tickerbox"><span class="tv-tag">INFO</span><div id="tvTicker" class="tv-ticker" aria-live="polite"></div></div>
+      </div>
       <aside class="tv-side">
-        <h2>HIGHSCORE LIVE</h2>
+        <div class="tv-spot">
+          <canvas id="tvSpot" aria-label="Sorotan pemain"></canvas>
+          <div class="tv-spot-label"><span class="tv-tag">SOROTAN</span><span id="tvSpotLabel"></span></div>
+        </div>
+        <h2 id="tvBoardTitle">HIGHSCORE LIVE</h2>
         <div id="tvBoard" aria-live="off"></div>
+        <div id="tvOverall" class="hidden"></div>
         <footer><span id="tvCount"></span><span id="tvStatus"></span></footer>
       </aside>
     </main>
     <div class="tv-tools">
+      <label>Durasi
+        <select id="tvDur">
+          <option value="3">3 menit</option>
+          <option value="5" selected>5 menit</option>
+          <option value="10">10 menit</option>
+          <option value="15">15 menit</option>
+          <option value="20">20 menit</option>
+        </select>
+      </label>
+      <button id="tvStart" type="button" class="main">Mulai lomba</button>
+      <button id="tvStop" type="button">Hentikan</button>
+      <button id="tvLock" type="button">Kunci ruang</button>
+      <button id="tvNext" type="button">Babak baru</button>
+      <button id="tvPodiumClose" type="button">Tutup podium</button>
+      <button id="tvBoardMode" type="button">Papan: semua babak</button>
+      <button id="tvCsv" type="button">Unduh hasil (CSV)</button>
       <button id="tvNew" type="button">Kode ruang baru</button>
       <button id="tvClean" type="button">Hapus yang terputus</button>
       <button id="tvFull" type="button">Layar penuh</button>
@@ -950,7 +1144,7 @@
           assets: [
             'sky', 'mid_a', 'mid_b', 'mid_c', 'ground', 'fg_top', 'fg_bottom', 'tree_divider', 'platforms', 'decor_campus', 'props', 'fx_beam',
             'enemy_small', 'enemy_small_walk', 'enemy_medium', 'enemy_medium_walk', 'enemy_large', 'enemy_large_walk', 'enemy_flying', 'enemy_flying_fly',
-            'boss_form1', 'boss_form1_walk', 'boss_form2', 'boss_form2_walk', 'boss_form3', 'boss_form3_walk'
+            'boss_form2', 'boss_form2_walk', 'boss_form3', 'boss_form3_walk' // Form 1 memakai animasi b1_* yang sama di kedua stage
           ]
         }
       };
@@ -1072,13 +1266,48 @@
         f_rise: [17, 17, 140, 231, -0.1469, -0.7181, 0.003125],
         f_win: [10, 10, 109, 221, -0.175, -0.6869, 0.003125]
       }/*END*/;
+      // Animasi boss Form 1 dari video, dipakai di kedua stage. Ditulis otomatis oleh: node tools/build-boss-video.js --game
+      const B_MOVES = /*B_MOVES*/{
+        b1_walk: [31, 31, 124, 169, -0.2015, -0.7251, 0.00438],
+        b1_idle: [25, 25, 87, 165, -0.2102, -0.7076, 0.00438],
+        b1_slash: [40, 16, 249, 192, -0.3465, -0.8361, 0.004386],
+        b1_spin: [26, 12, 308, 183, -0.7018, -0.7835, 0.004386],
+        b1_slam: [25, 12, 318, 200, -0.7077, -0.7831, 0.004396],
+        b1_aura: [26, 16, 244, 209, -0.5702, -0.8581, 0.004386],
+        b1_bolt: [28, 11, 340, 194, -0.7051, -0.802, 0.00438],
+        b1_shoot: [37, 16, 236, 192, -0.1976, -0.7926, 0.004392],
+        b1_fall: [38, 10, 396, 220, -0.8389, -0.8497, 0.004392]
+      }/*END_B*/;
+      Object.assign(F_MOVES, B_MOVES); // Digambar dengan cara yang sama seperti animasi petarung
+      // Animasi Arka dari video. Ditulis otomatis oleh: node tools/build-arka-video.js --game
+      const A_MOVES = /*A_MOVES*/{
+        a_idle: [13, 13, 207, 211, -0.1317, -0.6915, 0.003293],
+        a_wait: [41, 16, 238, 212, -0.1313, -0.6902, 0.003283],
+        a_walk: [32, 32, 114, 215, -0.1746, -0.7014, 0.003293],
+        a_run: [24, 24, 143, 219, -0.2703, -0.706, 0.003297],
+        a_jump: [41, 25, 158, 233, -0.2364, -0.7591, 0.003283],
+        a_jab: [10, 10, 203, 210, -0.2697, -0.6797, 0.003289],
+        a_cross: [9, 9, 243, 225, -0.2993, -0.7291, 0.003289],
+        a_hook: [12, 12, 250, 229, -0.2993, -0.7422, 0.003289],
+        a_straight: [14, 14, 243, 230, -0.2993, -0.7455, 0.003289],
+        a_blast: [25, 12, 328, 191, -0.6813, -0.7464, 0.004104],
+        a_front: [16, 16, 190, 208, -0.1645, -0.683, 0.003289],
+        a_side: [14, 11, 343, 211, -0.4172, -0.6935, 0.003285],
+        a_bolt: [27, 16, 249, 185, -0.2855, -0.7751, 0.004392],
+        a_tornado: [33, 17, 234, 199, -0.506, -0.7534, 0.003863],
+        a_finisher: [48, 13, 306, 174, -0.7059, -0.7642, 0.004706],
+        a_hurt: [19, 14, 272, 231, -0.511, -0.7225, 0.003297],
+        a_defeat: [30, 12, 325, 212, -0.5417, -0.6672, 0.003283],
+        a_win: [11, 11, 75, 212, -0.1182, -0.6902, 0.003283]
+      }/*END_A*/;
+      Object.assign(F_MOVES, A_MOVES);
       const SPRITE_SHEETS = [
         'enemy_small', 'enemy_medium', 'enemy_large', 'enemy_flying',
         'npc_merchant', 'props', 'boss_form1', 'boss_form2', 'boss_form3',
         'hero_run', 'hero_idle', 'hero_action',
-        'f_action', ...Object.keys(F_MOVES), // Petarung Kampus, dari tools/build-fighter.js dan build-fighter-video.js
+        'f_action', ...Object.keys(F_MOVES), // Petarung Kampus, boss, dan Arka, dari tools/build-fighter.js dan build-fighter-video.js
         'enemy_small_walk', 'enemy_medium_walk', 'enemy_large_walk', 'enemy_flying_fly',
-        'boss_form1_walk', 'boss_form2_walk', 'boss_form3_walk',
+        'boss_form2_walk', 'boss_form3_walk',
         'props_campus', 'items', 'fx_fire', 'fx_beam', 'decor_campus', 'platforms', 'tree_divider'
       ];
       const SHEET_COLS = { hero_run: 4, hero_idle: 4, hero_action: 4, f_action: 6 }; // Sheet lain selalu 3 kolom
@@ -1096,11 +1325,11 @@
       function loadAsset(key) {
         return new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => {
+          img.onload = () => readyImage(img).then(() => {
             baseAssets[key] = img;
             if (!stageAssets[state.stage + key]) assets[key] = img;
             resolve(true);
-          };
+          });
           img.onerror = () => resolve(false);
           img.src = `assets/game/${key}.webp`;
         });
@@ -1109,19 +1338,39 @@
       const stageLoading = {};
       function loadStageAssets(n) {
         if (!stageLoading[n]) {
-          stageLoading[n] = Promise.all(STAGES[n].assets.map((key) => new Promise((resolve) => {
+          stageLoading[n] = Promise.all(STAGES[n].assets.map((key) => trackLoad(new Promise((resolve) => {
             const img = new Image();
-            img.onload = () => { stageAssets[n + key] = img; resolve(); };
+            img.onload = () => readyImage(img).then(() => { stageAssets[n + key] = img; resolve(); });
             img.onerror = () => resolve(); // Tidak ada: memakai gambar Stage 1
             img.src = `assets/game/s${n}_${key}.webp`;
-          })));
+          }))));
         }
         return stageLoading[n];
       }
 
+      // Gambar dibuka (decode) sejak awal, supaya tidak tersendat saat pertama kali muncul di layar
+      function readyImage(img) {
+        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      const loadCount = { done: 0, total: 0 };
+      function trackLoad(p) {
+        loadCount.total++;
+        showLoad();
+        return p.finally(() => { loadCount.done++; showLoad(); });
+      }
+      function showLoad() {
+        const fill = document.getElementById('loadFill');
+        if (!fill) return;
+        fill.style.width = (100 * loadCount.done / Math.max(1, loadCount.total)).toFixed(1) + '%';
+        document.getElementById('loadText').textContent = `Memuat gambar ${loadCount.done} dari ${loadCount.total}`;
+      }
+
+      // Semua gambar, termasuk semua stage, dimuat sebelum layar judul atau layar tonton dibuka
       async function loadAllAssets() {
         const keysToLoad = [...SPRITE_SHEETS, ...LAYERS];
-        const results = await Promise.all(keysToLoad.map(loadAsset));
+        const stages = [];
+        for (let n = 2; n <= LAST_STAGE; n++) stages.push(loadStageAssets(n));
+        const [results] = await Promise.all([Promise.all(keysToLoad.map((key) => trackLoad(loadAsset(key)))), ...stages]);
         const loaded = results.filter(Boolean).length;
         const complete = loaded === keysToLoad.length;
         assetStatus.className = complete ? 'asset-status' : 'asset-status warn';
@@ -1521,6 +1770,10 @@
           stateTimer: 1.0,
           attackCooldown: 1.4,
           didHit: false,
+          hitAt: 0.28, // Sisa stateTimer saat serangan mengenai
+          anim: '', // Gerakan Form 1 dari video (nama di BOSS1)
+          animLen: 0,
+          windup: 0,
           hitFlash: 0,
           animTimer: 0
         };
@@ -1803,7 +2056,7 @@
 
       function bossVulnerable() {
         const b = state.boss;
-        return b && b.active && b.state !== 'dead' && b.state !== 'transform';
+        return b && b.active && b.state !== 'dead' && b.state !== 'transform' && b.state !== 'fall';
       }
 
       function hitBoss(b, dmg, dir, impactY) {
@@ -1863,16 +2116,47 @@
             rune: { title: 'Finisher Ledakan', cost: 100, time: 2.1, dmg: 62, hits: 4, heal: 30, beats: [[0.12, 190, 0.5], [0.45, 190, 0.5], [0.84, 170, 0.5], [1.57, 480, 1.5]] }
           },
           showcase(t) {
-            let k = t % 3.4 - 1.4;
-            for (const name of this.combo) {
-              const m = this.moves[name];
-              if (k >= 0 && k < m.cooldown) return [m.key, moveFrame(m, k / m.cooldown)];
-              k -= m.cooldown;
-            }
-            return ['f_action', 0];
+            return comboShowcase(this, t);
+          }
+        },
+        arka: {
+          name: 'Arka', info: 'Kombo lima pukulan dengan ledakan di akhir. Sinar listrik menembak jauh ke depan.',
+          talk: 'a_', speed: 1.04, rgb: '70, 170, 255', defeatTime: 2.4,
+          face: ['a_idle', [0, 0.1884, 0.0897, 0.0866], [0, 0.1884, 0.0897, 0.0866]],
+          combo: ['jab', 'cross', 'hook', 'straight', 'blast'],
+          moves: {
+            jab: { key: 'a_jab', first: 1, last: 9, time: 0.22, cooldown: 0.28, hit: 0.09, power: 0.8 },
+            cross: { key: 'a_cross', first: 1, last: 8, time: 0.24, cooldown: 0.3, hit: 0.1, power: 1 },
+            hook: { key: 'a_hook', first: 2, last: 11, time: 0.27, cooldown: 0.34, hit: 0.1, power: 1.1 },
+            straight: { key: 'a_straight', first: 2, last: 13, time: 0.3, cooldown: 0.4, hit: 0.13, power: 1.3 },
+            blast: { key: 'a_blast', first: 1, last: 20, time: 0.5, cooldown: 0.78, hit: 0.17, power: 2.1, reach: 150 }, // Pukulan ledakan
+            dash: { key: 'a_front', first: 3, last: 15, time: 0.32, cooldown: 0.42, hit: 0.14, power: 1.4, reach: 130, push: 430 }, // Tendangan depan sambil lari
+            sweep: { key: 'a_side', first: 2, last: 13, time: 0.38, cooldown: 0.5, hit: 0.15, power: 1.5, reach: 140 }, // Tendangan samping dari slide
+            upper: { key: 'a_front', first: 4, last: 12, time: 0.3, cooldown: 0.4, hit: 0.08, power: 1.3, up: 70 },
+            air: { key: 'a_side', first: 3, last: 11, time: 0.34, cooldown: 0.46, hit: 0.08, power: 1.6 }
+          },
+          skills: {
+            wave: { title: 'Sinar Listrik', cost: 25, time: 0.95, dmg: 44, at: 0.52, bolt: true },
+            spin: { title: 'Tendangan Tornado', cost: 35, time: 1.3, dmg: 19, hits: 4, radius: 160, at: 0.25, gap: 0.22 },
+            // Pukulan, dua tendangan, lalu ledakan bola energi: beats = [detik, jangkauan, kekuatan]
+            rune: { title: 'Finisher Listrik', cost: 100, time: 2.6, dmg: 62, hits: 4, heal: 30, beats: [[0.98, 190, 0.5], [1.35, 190, 0.5], [1.73, 170, 0.5], [2.22, 480, 1.5]] }
+          },
+          showcase(t) {
+            return comboShowcase(this, t);
           }
         }
       };
+      function comboShowcase(hero, t) { // Cuplikan di layar pilih: diam sebentar, lalu kombo
+        const total = hero.combo.reduce((n, name) => n + hero.moves[name].cooldown, 0);
+        let k = t % (total + 1.4) - 1.4;
+        for (const name of hero.combo) {
+          const m = hero.moves[name];
+          if (k >= 0 && k < m.cooldown) return [m.key, moveFrame(m, k / m.cooldown)];
+          k -= m.cooldown;
+        }
+        return hero.combo === HEROES.arka?.combo ? ['a_idle', pingPong(Math.floor(t * 10), F_MOVES.a_idle[0])] : ['f_action', 0];
+      }
+      const pingPong = (i, n) => { const p = i % (2 * n - 2); return p < n ? p : 2 * n - 2 - p; };
       const HERO_KEY = 'stikom-hero';
       function moveFrame(m, k) { // k = 0 sampai 1
         const at = Math.max(0, Math.min(0.999, k));
@@ -1890,6 +2174,7 @@
           btn.setAttribute('aria-label', k.title);
         }
         actionBar.classList.toggle('fighter', kind === 'fighter');
+        actionBar.classList.toggle('arka', kind === 'arka');
         try { localStorage.setItem(HERO_KEY, kind); } catch { /* Penyimpanan diblokir: tidak apa-apa */ }
       }
 
@@ -1964,15 +2249,15 @@
         sk.t += dt;
         const b = state.boss;
 
-        if (sk.type === 'wave' && !sk.hits && sk.t > 0.08) {
+        if (sk.type === 'wave' && !sk.hits && sk.t > (k.at || 0.08)) {
           sk.hits = 1;
           state.heroShots.push({
             x: h.x + h.facing * 40, y: h.y - 58, dir: h.facing,
-            dmg: heroDamage(k.dmg), gold: h.atkBuffTimer > 0, fire: state.heroKind === 'fighter', life: 0.85, maxLife: 0.85, hitIds: new Set()
+            dmg: heroDamage(k.dmg), gold: h.atkBuffTimer > 0, fire: state.heroKind === 'fighter', bolt: k.bolt, life: 0.85, maxLife: 0.85, hitIds: new Set()
           });
         }
 
-        if (sk.type === 'spin' && sk.hits < k.hits && sk.t > 0.05 + sk.hits * 0.15) {
+        if (sk.type === 'spin' && sk.hits < k.hits && sk.t > (k.at || 0.05) + sk.hits * (k.gap || 0.15)) {
           sk.hits++;
           const near = (x, w) => Math.abs(x - h.x) < k.radius + w / 2;
           const dmg = heroDamage(k.dmg);
@@ -2424,7 +2709,7 @@
         }
       };
       const PORTRAITS = {};
-      for (const key of ['hero_smile', 'hero_serious', 'f_smile', 'f_serious', 'npc_smile', 'npc_worry', 'npc_give', 'npc_laugh']) {
+      for (const key of ['hero_smile', 'hero_serious', 'f_smile', 'f_serious', 'a_smile', 'a_serious', 'npc_smile', 'npc_worry', 'npc_give', 'npc_laugh']) {
         PORTRAITS[key] = new Image(); // Dimuat di awal supaya avatar langsung muncul
         PORTRAITS[key].src = `assets/game/talk_${key}.webp`;
       }
@@ -2737,15 +3022,12 @@
           return;
         }
 
-        if (b.phase === 1 && ratio <= 0.66) {
-          b.phase = 2;
-          b.w = 140; b.h = 205; b.drawW = 295; b.drawH = 295;
-          b.state = 'transform';
-          b.stateTimer = 1.45;
-          sfx.bossRoar();
-          addShake(5, 0.35);
-          spawnParticles(b.x, b.y - 110, '#4be2ff', 36, 330);
-          showBanner(STAGE.boss.phase2, 2.2);
+        if (b.phase === 1 && ratio <= 0.66 && b.state !== 'fall') {
+          if (boss1Ready()) { // Terlempar dan jatuh, lalu bangkit sebagai Form 2
+            startBossAnim(b, 'fall');
+            b.state = 'fall';
+            addShake(4, 0.3);
+          } else awakenBoss(b);
         } else if (b.phase === 2 && ratio <= 0.33) {
           b.phase = 3;
           b.w = 175; b.h = 240; b.drawW = 360; b.drawH = 360;
@@ -2755,6 +3037,34 @@
           addShake(6, 0.4);
           spawnParticles(b.x, b.y - 140, '#00e5ff', 50, 400);
           showBanner(STAGE.boss.phase3, 2.4);
+        }
+      }
+
+      function awakenBoss(b) {
+        b.phase = 2;
+        b.anim = '';
+        b.w = 140; b.h = 205; b.drawW = 295; b.drawH = 295;
+        b.state = 'transform';
+        b.stateTimer = 1.45;
+        sfx.bossRoar();
+        addShake(5, 0.35);
+        spawnParticles(b.x, b.y - 110, '#4be2ff', 36, 330);
+        showBanner(STAGE.boss.phase2, 2.2);
+      }
+
+      // Form 1 menembak sinar setelah merapal; hujan api turun bersamaan dengan sinar
+      function castBeam(b, h) {
+        const s = BOSS1.shoot, f = (b.animLen - b.stateTimer - b.windup) * s.fps;
+        if (f < s.beam[0]) return;
+        if (!b.didHit) {
+          b.didHit = true;
+          sfx.beam();
+          castBossSpecial(b);
+        }
+        const ahead = (h.x - b.x) * b.facing;
+        if (!b.beamHit && f <= s.beam[1] && ahead > 30 && ahead < 340 && h.y - h.h < b.y - 100 && h.y > b.y - 190) {
+          b.beamHit = true;
+          damageHero(16, b.facing);
         }
       }
 
@@ -2835,6 +3145,11 @@
           }
           return;
         }
+        if (b.state === 'fall') {
+          b.stateTimer -= dt;
+          if (b.stateTimer <= 0) awakenBoss(b);
+          return;
+        }
 
         const dx = h.x - b.x;
         const dist = Math.abs(dx);
@@ -2844,7 +3159,8 @@
           b.special -= dt;
           if (b.state === 'cast') {
             b.stateTimer -= dt;
-            if (!b.didHit && b.stateTimer < 0.5) {
+            if (b.anim) castBeam(b, h);
+            else if (!b.didHit && b.stateTimer < 0.5) {
               b.didHit = true;
               castBossSpecial(b);
             }
@@ -2858,6 +3174,13 @@
             b.state = 'cast';
             b.stateTimer = 1.1;
             b.didHit = false;
+            b.anim = '';
+            if (b.phase === 1 && boss1Ready()) { // Aura atau petir bergantian, lalu menembak sinar
+              startBossAnim(b, b.casts % 2 ? 'bolt' : 'aura');
+              b.windup = b.animLen;
+              b.stateTimer = b.animLen += animTime(BOSS1.shoot);
+              b.beamHit = false;
+            }
             b.special = 8.5 - b.phase;
             sfx.bossRoar();
             return;
@@ -2866,7 +3189,7 @@
 
         if (b.state === 'slash' || b.state === 'slam' || b.state === 'beam') {
           b.stateTimer -= dt;
-          if (!b.didHit && b.stateTimer < 0.28) {
+          if (!b.didHit && b.stateTimer < b.hitAt) {
             b.didHit = true;
             const baseDmg = b.phase === 1 ? 16 : b.phase === 2 ? 22 : 28;
             if (b.state === 'beam') {
@@ -2890,7 +3213,7 @@
           }
           if (b.stateTimer <= 0) {
             b.state = 'idle';
-            b.attackCooldown = b.phase === 1 ? 1.25 : b.phase === 2 ? 0.95 : 0.78;
+            b.attackCooldown = b.phase === 1 ? (b.anim ? 0.8 : 1.25) : b.phase === 2 ? 0.95 : 0.78;
           }
           return;
         }
@@ -2898,11 +3221,16 @@
         const moveSpd = b.phase === 1 ? 125 : b.phase === 2 ? 155 : 135;
         if (b.attackCooldown <= 0) {
           if (b.phase === 3 && dist > 260 && Math.random() < 0.55) {
-            b.state = 'beam'; b.stateTimer = 0.65; b.didHit = false; return;
+            b.state = 'beam'; b.stateTimer = 0.65; b.hitAt = 0.28; b.didHit = false; b.anim = ''; return;
           }
           if (dist < 190 + b.phase * 15) {
             b.state = Math.random() < 0.5 ? 'slash' : 'slam';
-            b.stateTimer = 0.58; b.didHit = false; return;
+            b.stateTimer = 0.58; b.hitAt = 0.28; b.didHit = false; b.anim = '';
+            if (b.phase === 1 && boss1Ready()) { // Tebasan lengkap, tebasan berputar, atau tancap pedang
+              startBossAnim(b, b.state === 'slam' ? 'slam' : Math.random() < 0.5 ? 'slash' : 'spin');
+              b.hitAt = b.animLen - BOSS1[b.anim].hit / BOSS1[b.anim].fps;
+            }
+            return;
           }
         }
 
@@ -3634,10 +3962,35 @@
 
       const BOSS_WALK_FPS = { 1: 6.5, 2: 6.5, 3: 4.5 };
 
+      // Boss Form 1 dari video (tools/build-boss-video.js --game). hit = gambar ke berapa serangan mengenai
+      const BOSS1 = {
+        walk: { key: 'b1_walk', fps: 22 }, idle: { key: 'b1_idle', fps: 12 },
+        slash: { key: 'b1_slash', fps: 26, hit: 25 }, spin: { key: 'b1_spin', fps: 20, hit: 20 }, slam: { key: 'b1_slam', fps: 22, hit: 14 },
+        aura: { key: 'b1_aura', fps: 24 }, bolt: { key: 'b1_bolt', fps: 24 }, shoot: { key: 'b1_shoot', fps: 24, beam: [8, 24] },
+        fall: { key: 'b1_fall', fps: 20 },
+        face: [0, 0.5517, 0.1282, 0.2276] // Potret di bar nyawa: gambar, tengah x, tengah y, jari-jari
+      };
+      const animTime = (m) => F_MOVES[m.key][0] / m.fps;
+      const boss1Ready = () => Object.keys(B_MOVES).every((k) => assets[k]);
+      function startBossAnim(b, name) {
+        b.anim = name;
+        b.stateTimer = b.animLen = animTime(BOSS1[name]);
+      }
+      function bossAnimFrame(m, t) {
+        return [m.key, Math.max(0, Math.min(F_MOVES[m.key][0] - 1, Math.floor(t * m.fps)))];
+      }
+
       // Mengembalikan [sheet, nomor frame]
       function bossPose(b) {
         const base = 'boss_form' + b.phase;
         const walk = base + '_walk';
+        if (b.phase === 1 && boss1Ready()) {
+          const t = b.animLen - b.stateTimer, m = BOSS1[b.anim];
+          if (b.state === 'cast' && m) return t < b.windup ? bossAnimFrame(m, t) : bossAnimFrame(BOSS1.shoot, t - b.windup);
+          if (m && b.state !== 'walk' && b.state !== 'idle') return bossAnimFrame(m, t);
+          if (b.state === 'walk') return ['b1_walk', Math.floor(b.animTimer * BOSS1.walk.fps) % F_MOVES.b1_walk[0]];
+          if (b.state === 'idle') return ['b1_idle', Math.floor(b.animTimer * BOSS1.idle.fps) % F_MOVES.b1_idle[0]];
+        }
         if (b.state === 'dead') return [base, 7];
         if (b.state === 'transform') return [base, 8];
         if (b.state === 'beam' || b.state === 'cast') return [walk, b.didHit ? 8 : 7];
@@ -3664,7 +4017,10 @@
           ctx.fillRect(b.x - auraR, auraY - auraR, auraR * 2, auraR * 2);
         }
 
+        ctx.save();
+        if (b.hitFlash > 0 && F_MOVES[sheetKey]) ctx.filter = 'brightness(2.1) contrast(1.15)';
         const ok = drawSpriteFrame(sheetKey, frame, b.x, b.y + 6, b.drawW, b.drawH, b.facing, b.hitFlash > 0);
+        ctx.restore();
         if (!ok) {
           ctx.fillStyle = b.phase === 1 ? '#5c7c99' : b.phase === 2 ? '#3e6b8a' : '#244b66';
           ctx.fillRect(b.x - b.w / 2, b.y - b.h, b.w, b.h);
@@ -3710,8 +4066,40 @@
         return ['f_action', FIGHT.stand];
       }
 
+      // Pose Arka: semua dari tools/build-arka-video.js. Nomor gambar lompat: jongkok, naik, melayang, turun, mendarat
+      const ARKA_JUMP = { crouch: 6, rise: 12, tuck: 16, fall: 21, land: 26 };
+      const ARKA_WAIT_AFTER = 6;
+      function arkaPose(h) {
+        const count = (key) => F_MOVES[key][0];
+        if (state.mode === 'gameover') return ['a_defeat', Math.min(count('a_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14))];
+        if (h.skill) {
+          const key = { wave: 'a_bolt', spin: 'a_tornado', rune: 'a_finisher' }[h.skill.type];
+          return [key, Math.floor(Math.min(0.999, h.skill.t / SKILLS[h.skill.type].time) * count(key))];
+        }
+        const idle = h.onGround && Math.abs(h.vx) <= 20;
+        const hurt = 2 + Math.floor((state.time - h.hurtAt) * 22);
+        if (h.hurtTimer > 0) return ['a_hurt', Math.min(count('a_hurt') - 1, hurt)];
+        const strike = h.move && [h.move.key, moveFrame(h.move, 1 - h.attackCooldown / h.move.cooldown)];
+        if (h.attackTimer > 0 && strike) return strike;
+        if (h.slideTimer > 0) return ['a_jump', ARKA_JUMP.crouch];
+        if (h.attackCooldown > 0 && (idle || !h.onGround) && strike) return strike;
+        if (!h.onGround) return ['a_jump', h.vy < -330 ? ARKA_JUMP.rise : h.vy < 260 ? ARKA_JUMP.tuck : ARKA_JUMP.fall];
+        if (!idle) return Math.abs(h.vx) < 230 ? ['a_walk', Math.floor(h.runDist / 8) % count('a_walk')] : ['a_run', Math.floor(h.runDist / 11.6) % count('a_run')];
+        if (state.boss && state.boss.state === 'dead') return ['a_win', pingPong(Math.floor(state.time * 9), count('a_win'))];
+        if (hurt < count('a_hurt')) return ['a_hurt', hurt];
+        if (h.landTimer > 0) return ['a_jump', ARKA_JUMP.land];
+        const bored = h.still - ARKA_WAIT_AFTER; // Lama menunggu: menepuk nyamuk
+        if (bored > 0 && !(state.boss && state.boss.active)) {
+          const f = Math.floor(bored * 12);
+          if (f < count('a_wait')) return ['a_wait', f];
+          h.still = 0;
+        }
+        return ['a_idle', pingPong(Math.floor(state.time * 10), count('a_idle'))];
+      }
+
       function heroPose(h) {
         if (state.heroKind === 'fighter') return fighterPose(h);
+        if (state.heroKind === 'arka') return arkaPose(h);
         if (state.mode === 'gameover') return ['hero_action', ACT.defeat];
         if (h.skill) {
           const t = h.skill.t;
@@ -3775,6 +4163,27 @@
         for (const w of state.heroShots) {
           const k = w.life / w.maxLife;
           const rgb = w.gold ? '255, 190, 60' : '90, 215, 255';
+          if (w.bolt) { // Sinar Listrik: bola listrik dengan kilat bergetar
+            const a = Math.min(1, k * 5), size = w.gold ? 1.2 : 1;
+            ctx.save();
+            drawGlow(w.x, w.y, 110 * size, w.gold ? rgb : '70, 170, 255', 0.75 * a);
+            ctx.globalAlpha = a;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 4; i++) {
+              ctx.strokeStyle = i ? 'rgba(150, 225, 255, 0.85)' : '#ffffff';
+              ctx.lineWidth = i ? 3 : 5;
+              ctx.beginPath();
+              ctx.moveTo(w.x - w.dir * 70 * size, w.y + (Math.random() - 0.5) * 20);
+              for (let j = 1; j <= 5; j++) ctx.lineTo(w.x - w.dir * (70 - j * 26) * size, w.y + (Math.random() - 0.5) * 44 * size);
+              ctx.stroke();
+            }
+            ctx.fillStyle = '#e9fbff';
+            ctx.beginPath();
+            ctx.arc(w.x + w.dir * 50 * size, w.y, 16 * size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            continue;
+          }
           if (w.fire && assets.fx_fire) { // Tinju Api
             const c = assets.fx_fire.width / 3, size = w.gold ? 190 : 160;
             ctx.save();
@@ -3896,7 +4305,7 @@
         const t = (h.attackTotal - h.attackTimer - 0.04) / (h.attackTotal - 0.04);
         if (h.attackTimer <= 0 || t < 0) return;
         if (HERO.moves) {
-          if (h.move === HERO.moves.air) drawStrike(h, t); // Serangan lain sudah membawa efek dari videonya
+          if (h.move === HERO.moves.air && state.heroKind === 'fighter') drawStrike(h, t); // Serangan lain sudah membawa efek dari videonya
           return;
         }
         const buffed = h.atkBuffTimer > 0;
@@ -4251,7 +4660,10 @@
         hudDisc(cx, cy, r, back);
         ctx.clip();
         const sheet = assets[sheetKey];
-        if (sheet) {
+        if (sheet && F_MOVES[sheetKey]) { // Lembar animasi video: ukuran gambar dari F_MOVES
+          const [, cols, w, h] = F_MOVES[sheetKey], [frame, fx, fy, fr] = crop;
+          ctx.drawImage(sheet, (frame % cols + fx) * w - fr * w, (Math.floor(frame / cols) + fy) * h - fr * w, fr * 2 * w, fr * 2 * w, cx - r, cy - r, r * 2, r * 2);
+        } else if (sheet) {
           const cols = SHEET_COLS[sheetKey] || 3;
           const cell = sheet.width / cols;
           const [frame, fx, fy, fr] = crop;
@@ -4342,7 +4754,8 @@
         const info = BOSS_HUD[b.phase];
         const w = 560, x = (W - w) / 2 + (touchMode ? 82 : 24), y = touchMode ? 20 : H - 76; // Di layar sentuh, bawah dipakai tombol
         ctx.drawImage(panelSprite(w + 70, 60, true), x - 50, y);
-        hudPortrait('boss_form' + b.phase, info.face, x - 48, y + 28, 36, '#27405c', '#59dcf5');
+        const face = b.phase === 1 && boss1Ready() ? ['b1_idle', BOSS1.face] : ['boss_form' + b.phase, info.face];
+        hudPortrait(face[0], face[1], x - 48, y + 28, 36, '#27405c', '#59dcf5');
         outlinedText(info.name, x, y + 26, 15, '#c4f5ff');
         // Penanda fase
         for (let i = 1; i <= 3; i++) {
@@ -4479,23 +4892,102 @@
       // ============================================================
       // 7. MAIN LOOP & EVENTS
       // ============================================================
-      // Layar pilih karakter: kartu bergerak, pilih dengan klik, sentuh, atau panah + Enter
+      // Layar pilih karakter: galeri kartu, lalu detail. Pilih dengan klik, sentuh, atau panah + Enter
+      const CHAR_INFO = {
+        knight: {
+          epithet: 'Penjaga Rune', role: 'Ksatria<br>Pedang',
+          lore: 'Penjaga reruntuhan hutan yang membawa pedang berukir rune kuno. Tebasannya stabil dan jangkauannya panjang, cocok untuk pemain yang suka bermain aman. Saat energi penuh, Hujan Rune menghantam semua musuh di layar.',
+          stats: [['Serangan', 3], ['Kecepatan', 3], ['Jangkauan', 4], ['Kemudahan', 5]],
+          skills: { wave: 'Gelombang yang menembus semua musuh di jalurnya.', spin: 'Berputar dan kebal sesaat, sekaligus menangkis bola api.', rune: 'Mengenai semua musuh di layar dan memulihkan nyawa.' }
+        },
+        fighter: {
+          epithet: 'Jagoan Kampus', role: 'Petarung<br>Tangan Kosong',
+          lore: 'Mahasiswa STIKOM yang lebih percaya pada kepalan tangan daripada pedang. Gerakannya cepat dengan kombo empat pukulan, dan bisa menyerang sambil lari, slide, atau melompat. Finisher Ledakan menutup pertarungan dengan hantaman ke tanah.',
+          stats: [['Serangan', 4], ['Kecepatan', 5], ['Jangkauan', 2], ['Kemudahan', 3]],
+          skills: { wave: 'Pukulan api yang meluncur jauh ke depan.', spin: 'Tendangan berputar yang mengenai sekeliling, kebal sesaat.', rune: 'Terjang, sapuan, pukulan ke atas, lalu hantaman tanah.' }
+        },
+        arka: {
+          epithet: 'Si Kilat Kampus', role: 'Petarung<br>Listrik',
+          lore: 'Mahasiswa STIKOM yang tenang dan ramah, sampai ada yang mengganggu kampusnya. Tinjunya membawa percikan listrik: kombo lima pukulan ditutup dengan ledakan. Saat energi penuh, Finisher Listrik merangkai pukulan dan tendangan lalu meledakkan bola energi.',
+          stats: [['Serangan', 4], ['Kecepatan', 4], ['Jangkauan', 4], ['Kemudahan', 3]],
+          skills: { wave: 'Mengumpulkan listrik lalu menembakkan sinar jauh ke depan.', spin: 'Tendangan berputar dengan pusaran angin, kebal sesaat.', rune: 'Pukulan, dua tendangan, lalu ledakan bola energi ke dua sisi.' }
+        }
+      };
       const heroCards = document.getElementById('heroCards');
+      const csDetail = document.getElementById('csDetail');
       const cardKinds = Object.keys(HEROES);
+      const bustOf = (k) => `assets/game/talk_${HEROES[k].talk}smile.webp`;
       let pickedHero = null, selectedCard = 0;
-      heroCards.innerHTML = cardKinds.map((k) => `<button class="hero-card" tabindex="-1"><canvas width="480" height="320"></canvas><strong>${HEROES[k].name}</strong><p>${HEROES[k].info}</p></button>`).join('');
+      heroCards.innerHTML = cardKinds.map((k) => `<button class="hero-card" tabindex="-1"><img src="${bustOf(k)}" alt=""><strong class="cs-font">${HEROES[k].name}</strong><em class="cs-font">Lihat detail &#9656;</em></button>`).join('');
       [...heroCards.children].forEach((card, i) => {
-        card.addEventListener('click', () => pickCard(i));
+        card.addEventListener('click', () => (i === selectedCard ? showDetail(true) : highlightCard(i))); // Ketuk sekali memilih, sekali lagi membuka detail
         card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') highlightCard(i); });
       });
-      document.getElementById('selectBack').addEventListener('click', () => selectScreen.classList.add('hidden'));
-
-      function highlightCard(i) {
-        selectedCard = (i + cardKinds.length) % cardKinds.length;
-        [...heroCards.children].forEach((c, j) => c.classList.toggle('sel', j === selectedCard));
+      document.getElementById('csThumbs').innerHTML = cardKinds.map((k) => `<button tabindex="-1" aria-label="${HEROES[k].name}" style="background-image:url('${bustOf(k)}')"></button>`).join('');
+      [...document.getElementById('csThumbs').children].forEach((b, i) => b.addEventListener('click', () => highlightCard(i)));
+      const skillIcons = ['wave', 'spin', 'rune'].map((act) => {
+        const btn = document.createElement('button');
+        btn.className = 'cs-skill';
+        btn.tabIndex = -1;
+        btn.dataset.act = act;
+        btn.append(document.querySelector(`#actionBar [data-act="${act}"] svg`).cloneNode(true));
+        const tip = document.createElement('span');
+        tip.className = 'cs-tip';
+        btn.append(tip);
+        btn.addEventListener('click', () => showSkill(act));
+        btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') showSkill(act); });
+        document.getElementById('csSkills').append(btn);
+        return btn;
+      });
+      function showSkill(act) {
+        skillIcons.forEach((b) => b.classList.toggle('on', b.dataset.act === act));
       }
-      function openSelect(then) {
+      const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+      on('selectBack', () => selectScreen.classList.add('hidden'));
+      on('csPrev', () => highlightCard(selectedCard - 1));
+      on('csNext', () => highlightCard(selectedCard + 1));
+      on('csPrev2', () => highlightCard(selectedCard - 1));
+      on('csNext2', () => highlightCard(selectedCard + 1));
+      on('csDetailBtn', () => showDetail(true));
+      on('csClose', () => showDetail(false));
+      on('csPick', () => pickCard(selectedCard));
+      on('csPick2', () => pickCard(selectedCard));
+
+      function showDetail(open) {
+        csDetail.classList.toggle('hidden', !open);
+        if (open) showSkill('wave');
+      }
+      function highlightCard(i) {
+        const before = selectedCard;
+        selectedCard = (i + cardKinds.length) % cardKinds.length;
+        const k = cardKinds[selectedCard], hero = HEROES[k], info = CHAR_INFO[k];
+        selectScreen.style.setProperty('--c', hero.rgb);
+        [...heroCards.children].forEach((c, j) => c.classList.toggle('sel', j === selectedCard));
+        [...document.getElementById('csThumbs').children].forEach((c, j) => c.classList.toggle('sel', j === selectedCard));
+        document.getElementById('csMark').textContent = hero.name;
+        document.getElementById('csRole').innerHTML = info.role;
+        document.getElementById('csEpithet').textContent = info.epithet;
+        document.getElementById('csName').textContent = hero.name;
+        document.getElementById('csLore').textContent = info.lore;
+        document.getElementById('csStats').innerHTML = info.stats.map(([n, v]) => `<span>${n}</span><i style="--v:${v * 20}%"></i>`).join('');
+        document.getElementById('csSkills').classList.toggle('fighter', k === 'fighter');
+        document.getElementById('csSkills').classList.toggle('arka', k === 'arka');
+        skillIcons.forEach((b) => {
+          const sk = hero.skills[b.dataset.act], key = { wave: 'Q', spin: 'E', rune: 'R' }[b.dataset.act];
+          b.lastChild.innerHTML = `<b>${sk.title}</b>Tombol ${key} &bull; Energi ${sk.cost}<br>${info.skills[b.dataset.act]}`;
+        });
+        for (const id of ['csArt', 'csBig']) {
+          const img = document.getElementById(id);
+          if (!img.src.endsWith(bustOf(k))) img.src = bustOf(k);
+          if (before !== selectedCard || !img.classList.contains('cs-pop')) { img.classList.remove('cs-pop'); void img.offsetWidth; img.classList.add('cs-pop'); }
+        }
+      }
+      // note: tulisan di atas layar (misalnya saat lomba)
+      function openSelect(then, note = '') {
         pickedHero = then;
+        document.getElementById('csNote').textContent = note;
+        document.getElementById('selectBack').textContent = note ? 'NANTI SAJA' : 'KEMBALI';
+        showDetail(false);
         highlightCard(Math.max(0, cardKinds.indexOf(state.heroKind)));
         selectScreen.classList.remove('hidden');
       }
@@ -4511,37 +5003,41 @@
       function selectKey(code) {
         if (code === 'ArrowLeft' || code === 'KeyA') highlightCard(selectedCard - 1);
         if (code === 'ArrowRight' || code === 'KeyD') highlightCard(selectedCard + 1);
+        if (code === 'ArrowUp' || code === 'ArrowDown' || code === 'Tab') showDetail(csDetail.classList.contains('hidden'));
         if (code === 'Enter' || code === 'Space' || code === 'KeyJ') pickCard(selectedCard);
-        if (code === 'Escape') selectScreen.classList.add('hidden');
+        if (code === 'Escape') {
+          if (!csDetail.classList.contains('hidden')) showDetail(false);
+          else selectScreen.classList.add('hidden');
+        }
       }
+      // Cuplikan gerakan di halaman detail
       function drawCards(now) {
-        [...heroCards.children].forEach((card, i) => {
-          const canvas = card.firstChild, g = canvas.getContext('2d');
-          const [key, frame] = HEROES[cardKinds[i]].showcase(i === selectedCard ? now / 1000 : 0);
-          const sheet = assets[key];
-          g.clearRect(0, 0, 480, 320);
-          g.fillStyle = 'rgba(0, 0, 0, 0.35)';
-          g.beginPath();
-          g.ellipse(240, 300, 90, 12, 0, 0, Math.PI * 2);
-          g.fill();
-          if (!sheet) return;
-          if (F_MOVES[key]) {
-            g.save();
-            g.translate(240, 302);
-            drawMove(g, key, frame, 415);
-            g.restore();
-            return;
-          }
-          const cols = SHEET_COLS[key], cell = sheet.width / cols, size = 415;
-          g.drawImage(sheet, (frame % cols) * cell, Math.floor(frame / cols) * cell, cell, cell, 240 - size / 2, 302 - size * SPRITE_PIVOT_Y, size, size);
-        });
+        if (csDetail.classList.contains('hidden')) return;
+        const canvas = document.getElementById('csSprite'), g = canvas.getContext('2d');
+        const [key, frame] = HEROES[cardKinds[selectedCard]].showcase(now / 1000);
+        const sheet = assets[key];
+        g.clearRect(0, 0, 480, 320);
+        g.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        g.beginPath();
+        g.ellipse(240, 300, 90, 12, 0, 0, Math.PI * 2);
+        g.fill();
+        if (!sheet) return;
+        if (F_MOVES[key]) {
+          g.save();
+          g.translate(240, 302);
+          drawMove(g, key, frame, 415);
+          g.restore();
+          return;
+        }
+        const cols = SHEET_COLS[key], cell = sheet.width / cols, size = 415;
+        g.drawImage(sheet, (frame % cols) * cell, Math.floor(frame / cols) * cell, cell, cell, 240 - size / 2, 302 - size * SPRITE_PIVOT_Y, size, size);
       }
 
       let lastTime = performance.now();
       function loop(now) {
         const dt = Math.min(0.033, (now - lastTime) / 1000);
         lastTime = now;
-        update(dt);
+        if (!lomba.frozen) update(dt); // Waktu lomba habis: game berhenti, layar tetap tergambar
         render();
         lombaTick(now);
         if (!selectScreen.classList.contains('hidden')) drawCards(now);
@@ -4580,52 +5076,64 @@
 
       // ============================================================
       // 8. LOMBA ONLINE
-      // Pemain mengirim keadaan game 10x per detik (dikumpulkan, dikirim tiap 0,4 detik).
-      // Layar admin (index.html?tonton atau tonton.html) menggambar ulang tiap pemain dalam grid 5x3,
-      // ditambah papan skor live. Saluran: Supabase Realtime (online-config.js) atau, bila kosong,
+      // Pemain mengirim keadaan game 10x per detik (dikumpulkan, dikirim tiap 0,5 detik) ke saluran "lomba-KODE".
+      // Layar admin (index.html?tonton atau tonton.html) menggambar ulang tiap pemain dalam grid 5x3, papan skor live,
+      // sorotan, dan pengumuman. Admin mengatur lomba (timer, kunci ruang, keluarkan pemain) lewat saluran
+      // "lomba-KODE-host" yang didengar pemain. Saluran: Supabase Realtime (online-config.js) atau, bila kosong,
       // BroadcastChannel antar-tab di browser yang sama untuk uji coba.
       // ============================================================
       const LOMBA_CFG = window.LOMBA_CONFIG || {};
       const ONLINE = !!(LOMBA_CFG.url && LOMBA_CFG.key);
       const VIEW = new URLSearchParams(location.search).has('tonton');
       const SAMPLE_MS = 100, SEND_MS = 500, DELAY_MS = 1100, LOST_MS = 6000;
+      const COUNT_MS = 5000, GRACE_MS = 3000, BEAT_MS = 3000; // Hitung mundur, waktu tunggu skor akhir, kabar rutin admin
       const LOMBA_KEY = 'stikom-lomba';
       const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const cleanCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       const cleanName = (s) => String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+      const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+      const clock = (ms) => {
+        const t = Math.max(0, Math.ceil(ms / 1000));
+        return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      };
 
-      let supaClient = null;
-      function loadSupabase() {
-        if (!supaClient) {
-          supaClient = new Promise((resolve, reject) => {
+      const scripts = {};
+      function loadScript(src) {
+        if (!scripts[src]) {
+          scripts[src] = new Promise((resolve, reject) => {
             const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-            s.onload = () => resolve(window.supabase.createClient(LOMBA_CFG.url, LOMBA_CFG.key));
-            s.onerror = () => { supaClient = null; reject(new Error('Pustaka Supabase gagal dimuat')); };
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = () => { delete scripts[src]; reject(new Error('Pustaka gagal dimuat, cek internet')); };
             document.head.append(s);
           });
         }
+        return scripts[src];
+      }
+      let supaClient = null;
+      async function loadSupabase() {
+        await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
+        if (!supaClient) supaClient = window.supabase.createClient(LOMBA_CFG.url, LOMBA_CFG.key);
         return supaClient;
       }
 
-      // Buka ruang lomba. listen = fungsi penerima (hanya layar admin); onStatus menerima 'ok' atau pesan galat
-      async function openRoom(code, listen, onStatus = () => {}) {
-        const name = 'lomba-' + code;
+      // Buka ruang lomba. Admin mendengar "lomba-KODE" dan mengirim ke "lomba-KODE-host"; pemain sebaliknya.
+      // Pengiriman lewat REST tanpa ikut mendengarkan saluran tujuan, supaya kuota pesan tidak terbuang.
+      async function openRoom(code, host, listen, onStatus = () => {}) {
+        const base = 'lomba-' + code, inName = host ? base : base + '-host', outName = host ? base + '-host' : base;
         if (!ONLINE) {
-          const bc = new BroadcastChannel(name);
-          if (listen) bc.onmessage = (e) => listen(e.data);
+          const inC = new BroadcastChannel(inName), outC = new BroadcastChannel(outName);
+          inC.onmessage = (e) => listen(e.data);
           onStatus('ok');
-          return { send: async (msg) => bc.postMessage(msg), close: () => bc.close() };
+          return { send: async (msg) => outC.postMessage(msg), close: () => { inC.close(); outC.close(); } };
         }
         const client = await loadSupabase();
-        const ch = client.channel(name, { config: { broadcast: { ack: false, self: false } } });
-        if (listen) {
-          ch.on('broadcast', { event: 'm' }, ({ payload }) => listen(payload));
-          ch.subscribe((status) => onStatus(status === 'SUBSCRIBED' ? 'ok' : status));
-        } else onStatus('ok');
-        // Pemain mengirim lewat REST tanpa ikut mendengarkan, supaya kuota pesan tidak terbuang
-        const send = (msg) => (ch.httpSend ? ch.httpSend('m', msg) : ch.send({ type: 'broadcast', event: 'm', payload: msg }));
-        return { send, close: () => client.removeChannel(ch) };
+        const opts = { config: { broadcast: { ack: false, self: false } } };
+        const inC = client.channel(inName, opts), outC = client.channel(outName, opts);
+        inC.on('broadcast', { event: 'm' }, ({ payload }) => listen(payload));
+        inC.subscribe((status) => onStatus(status === 'SUBSCRIBED' ? 'ok' : status));
+        const send = (msg) => (outC.httpSend ? outC.httpSend('m', msg) : outC.send({ type: 'broadcast', event: 'm', payload: msg }));
+        return { send, close: () => { client.removeChannel(inC); client.removeChannel(outC); } };
       }
 
       // Salinan ringkas: angka dibulatkan, rujukan ke objek lain dibuang
@@ -4660,7 +5168,10 @@
       }
 
       // ---------- Sisi pemain ----------
-      const lomba = { id: '', name: '', room: '', link: null, samples: [], lastSample: 0, lastSend: 0, lastMenu: 0, ok: true };
+      const lomba = {
+        id: '', name: '', room: '', link: null, samples: [], lastSample: 0, lastSend: 0, lastMenu: 0, ok: true,
+        contest: null, run: 0, goAt: 0, endAt: 0, goUntil: 0, frozen: false, starting: false, blocked: false, final: 0, results: null
+      };
       try {
         const saved = JSON.parse(localStorage.getItem(LOMBA_KEY) || 'null');
         if (saved) Object.assign(lomba, { name: cleanName(saved.name), room: cleanCode(saved.room) });
@@ -4679,21 +5190,37 @@
       const joinMsg = document.getElementById('joinMsg');
       const lombaBadge = document.getElementById('lombaBadge');
       const liveBadge = document.getElementById('liveBadge');
+      const lombaTimer = document.getElementById('lombaTimer');
+      const lombaCall = document.getElementById('lombaCall');
+      const lombaToast = document.getElementById('lombaToast');
 
       function showLombaState() {
         const on = !!lomba.link;
         lombaBadge.classList.toggle('hidden', !on);
-        lombaBadge.textContent = on ? `LOMBA ${lomba.room} • ${lomba.name}` : '';
+        lombaBadge.textContent = on ? `LOMBA ${lomba.room} \u2022 ${lomba.name} \u2022 ${HERO.name}` : '';
         document.getElementById('joinBtn').textContent = on ? 'UBAH DATA LOMBA' : 'IKUT LOMBA';
         document.getElementById('joinLeave').classList.toggle('hidden', !on);
+      }
+
+      let toastTimer;
+      function toast(text) {
+        lombaToast.textContent = text;
+        lombaToast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => lombaToast.classList.add('hidden'), 6000);
+      }
+
+      function resetContest() {
+        Object.assign(lomba, { contest: null, run: 0, frozen: false, starting: false, blocked: false, results: null });
       }
 
       async function joinLomba(name, room) {
         if (lomba.link) lomba.link.close();
         lomba.link = null;
+        resetContest();
         Object.assign(lomba, { name, room, samples: [], ok: true });
         try { localStorage.setItem(LOMBA_KEY, JSON.stringify({ name, room })); } catch { /* Tidak apa-apa */ }
-        lomba.link = await openRoom(room, null, () => {});
+        lomba.link = await openRoom(room, false, onHost);
         showLombaState();
       }
 
@@ -4703,27 +5230,120 @@
           lomba.link.close();
         }
         lomba.link = null;
+        resetContest();
         liveBadge.classList.add('hidden');
+        lombaTimer.classList.add('hidden');
+        lombaCall.classList.add('hidden');
         showLombaState();
+      }
+
+      // Pesan dari admin: keadaan lomba
+      function onHost(m) {
+        if (!m || !m.host || m.room !== lomba.room || !lomba.link) return;
+        const now = performance.now();
+        if (m.kicked && m.kicked.includes(lomba.id)) {
+          leaveLomba();
+          toast('Kamu dikeluarkan dari lomba oleh admin.');
+          return;
+        }
+        const blocked = !!(m.locked && m.roster && !m.roster.includes(lomba.id));
+        if (blocked && !lomba.blocked) toast('Ruang lomba sedang dikunci admin. Kamu bisa ikut di babak berikutnya.');
+        lomba.blocked = blocked;
+        lomba.contest = m;
+        if (m.phase === 'countdown') lomba.goAt = now + m.remain;
+        if (m.phase === 'running') {
+          lomba.endAt = now + m.remain;
+          // Baru bergabung saat lomba berjalan (ruang tidak dikunci): langsung ikut dengan sisa waktu
+          if (lomba.run !== m.run && !lomba.blocked && !lomba.starting) startRun(m.run);
+        }
+        if (m.phase === 'ended') {
+          if (lomba.run === m.run && !lomba.frozen) endRun();
+          lomba.results = m.results;
+        }
+        if (m.phase === 'lobby') {
+          lomba.frozen = false;
+          lomba.results = null;
+        }
+      }
+
+      // Lomba dimulai: semua pemain mulai dari Stage 1 dengan skor 0 pada saat yang sama
+      function startRun(run) {
+        lomba.starting = true;
+        lomba.frozen = false;
+        joinScreen.classList.add('hidden');
+        if (state.dialog) closeDialog();
+        if (!selectScreen.classList.contains('hidden')) { // Masih memilih: karakter yang sedang disorot langsung dipakai
+          useHero(cardKinds[selectedCard]);
+          selectScreen.classList.add('hidden');
+        }
+        pickedHero = null;
+        for (const k in keys) keys[k] = false;
+        startStage(1, NEW_GAME).then(() => {
+          lomba.run = run;
+          lomba.starting = false;
+          lomba.goUntil = performance.now() + 1300;
+        }, () => { lomba.starting = false; });
+      }
+
+      // Waktu habis: game berhenti, skor akhir langsung dikirim
+      function endRun() {
+        lomba.frozen = true;
+        lomba.final = state.score;
+        for (const k in keys) keys[k] = false;
+        lomba.samples.push(snapshot());
+        lomba.lastSend = 0;
+      }
+
+      function setCall(big, small) {
+        const key = big + '|' + small;
+        if (lombaCall.dataset.key === key) return;
+        lombaCall.dataset.key = key;
+        lombaCall.classList.toggle('hidden', !big);
+        lombaCall.firstElementChild.textContent = big;
+        lombaCall.lastElementChild.textContent = small;
       }
 
       function lombaTick(now) {
         if (VIEW || !lomba.link) return;
+        const c = lomba.contest, inRun = !!c && lomba.run === c.run && !lomba.blocked;
+        if (c && !lomba.blocked && c.phase === 'countdown' && lomba.run !== c.run && !lomba.starting && now >= lomba.goAt) startRun(c.run);
+        if (inRun && c.phase === 'running' && !lomba.frozen && now >= lomba.endAt) endRun();
+
+        // Tampilan: hitung mundur, MULAI, sisa waktu, waktu habis
+        const timerOn = inRun && c.phase === 'running' && !lomba.frozen;
+        lombaTimer.classList.toggle('hidden', !timerOn);
+        if (timerOn) {
+          const left = lomba.endAt - now;
+          lombaTimer.textContent = '\u23F1 ' + clock(left);
+          lombaTimer.classList.toggle('low', left < 30000);
+        }
+        if (c && !lomba.blocked && c.phase === 'countdown' && lomba.run !== c.run) setCall(String(Math.max(1, Math.ceil((lomba.goAt - now) / 1000))), 'BERSIAP! LOMBA SEGERA DIMULAI');
+        else if (inRun && now < lomba.goUntil) setCall('MULAI!', '');
+        else if (lomba.frozen) {
+          const res = lomba.results || [], i = res.findIndex((r) => r[0] === lomba.id);
+          const rank = i >= 0 ? `Peringkatmu #${i + 1} dari ${res.length} \u2022 Skor ${fmt(res[i][2])}` : `Skor akhirmu: ${fmt(lomba.final)} \u2022 Menunggu hasil...`;
+          setCall('WAKTU HABIS!', rank);
+        } else setCall('', '');
+
+        if (lomba.blocked) {
+          liveBadge.classList.add('hidden');
+          return;
+        }
         const playing = !!state.hero && state.mode !== 'title';
-        if (playing && now - lomba.lastSample >= SAMPLE_MS) {
+        if (playing && !lomba.frozen && now - lomba.lastSample >= SAMPLE_MS) {
           lomba.lastSample = now;
           lomba.samples.push(snapshot());
         }
-        const menu = !playing && now - lomba.lastMenu > 2000; // Di menu: cukup kabar singkat tiap 2 detik
+        const menu = (!playing || lomba.frozen) && now - lomba.lastMenu > 2000; // Di menu: cukup kabar singkat tiap 2 detik
         if ((lomba.samples.length && now - lomba.lastSend >= SEND_MS) || menu) {
           lomba.lastSend = lomba.lastMenu = now;
-          const msg = { id: lomba.id, name: lomba.name, kind: state.heroKind, s: lomba.samples };
+          const msg = { id: lomba.id, name: lomba.name, kind: state.heroKind, run: inRun ? lomba.run : 0, fin: lomba.frozen ? 1 : 0, s: lomba.samples };
           lomba.samples = [];
           lomba.link.send(msg).then(() => { lomba.ok = true; }, () => { lomba.ok = false; });
         }
         liveBadge.classList.toggle('hidden', !playing);
         liveBadge.classList.toggle('bad', !lomba.ok);
-        liveBadge.textContent = lomba.ok ? `● LIVE ${lomba.room}` : 'TERPUTUS, MENCOBA LAGI...';
+        liveBadge.textContent = lomba.ok ? `\u25CF LIVE ${lomba.room}` : 'TERPUTUS, MENCOBA LAGI...';
       }
 
       document.getElementById('joinBtn').addEventListener('click', () => {
@@ -4745,6 +5365,8 @@
           await joinLomba(name, room);
           joinMsg.textContent = '';
           joinScreen.classList.add('hidden');
+          openSelect(() => { selectScreen.classList.add('hidden'); showLombaState(); },
+            'Tersambung ke lomba! Pilih karakter, lalu tunggu admin memulai. Karakter ini langsung dipakai saat lomba dimulai.');
         } catch (err) {
           joinMsg.textContent = 'Gagal tersambung: ' + err.message;
         }
@@ -4752,7 +5374,17 @@
       window.addEventListener('pagehide', () => { if (lomba.link) lomba.link.send({ id: lomba.id, name: lomba.name, bye: true }).catch(() => {}); });
 
       // ---------- Sisi layar admin ----------
-      const view = { room: '', link: null, status: 'menyambung', players: new Map(), order: 0, next: 0, cache: {}, perFrame: 5, lastFrame: 0 };
+      const view = {
+        room: '', link: null, status: 'menyambung', players: new Map(), order: 0, next: 0, cache: {}, perFrame: 5, lastFrame: 0,
+        events: [], tickerUntil: 0, spot: null, spotUntil: 0, spotTurn: 0, frame: 0, leader: null, leaderAt: 0, overall: false, confetti: []
+      };
+      // Keadaan lomba milik admin. Waktu memakai jam layar ini (performance.now)
+      const contest = {
+        round: 1, phase: 'lobby', run: 0, duration: 300000, goAt: 0, endAt: 0, locked: false,
+        kicked: new Set(), roster: new Set(), saved: 0, results: null, lastSend: 0
+      };
+      const RESULTS_KEY = 'stikom-lomba-hasil', CONTEST_KEY = 'stikom-lomba-admin';
+      const tv = (id) => document.getElementById(id);
 
       // Nilai di antara dua sampel; bilangan bulat (hp, skor, nomor area) tidak dicampur
       function lerp(a, b, f) {
@@ -4821,23 +5453,62 @@
         return lerp(a, b, Math.min(1, (at - a.t) / Math.max(1, b.t - a.t)));
       }
 
+      // Gambar satu pemain ke kanvas game (dipakai bergantian oleh grid dan sorotan)
+      function paintPlayer(s, scale) {
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        try {
+          applySnap(s);
+          render();
+          return true;
+        } catch (err) { // Data rusak: lewati satu bingkai, catat sekali di konsol
+          if (!view.warned) { view.warned = true; console.warn('Layar lomba: gagal menggambar pemain', err); }
+          return false;
+        } finally {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+        }
+      }
+
+      // Skor yang dipakai untuk peringkat: saat latihan skor live, saat lomba skor tertinggi di babak ini
+      const rankScore = (p) => (contest.phase === 'lobby' ? p.score : p.run === contest.run ? p.runBest : 0);
+      const inContest = () => contest.phase === 'countdown' || contest.phase === 'running';
+
+      function addEvent(text) {
+        view.events.push(text);
+        if (view.events.length > 6) view.events.shift(); // Antrean pendek: yang terlalu lama dibuang
+      }
+
+      // Cek skor sederhana: lonjakan terlalu besar dalam waktu singkat, atau angka yang tidak mungkin dari game
+      function checkScore(p, s) {
+        p.hist = (p.hist || []).filter(([t]) => s.t - t < 2500);
+        p.hist.push([s.t, s.score]);
+        const low = Math.min(...p.hist.map(([, v]) => v));
+        if (!p.flag && (s.score - low > 4000 || s.score % 10 !== 0 || s.score < 0)) {
+          p.flag = true;
+          addEvent(`Skor ${p.name} perlu dicek admin`);
+        }
+      }
+
       function viewReceive(msg) {
-        if (!msg || !msg.id) return;
+        if (!msg || !msg.id || msg.host) return;
+        if (contest.kicked.has(msg.id)) return;
         const now = performance.now();
         let p = view.players.get(msg.id);
         if (msg.bye) {
           if (p) p.gone = true;
           return;
         }
-        if (p) p.gone = false;
+        if (!p && contest.locked && !contest.roster.has(msg.id)) return; // Ruang dikunci: pemain baru tidak masuk
+        if (!contest.locked) contest.roster.add(msg.id);
+        const fresh = !p;
         if (!p) {
-          p = { id: msg.id, buf: [], offset: null, order: view.order++, rank: 99, shownRank: 99, score: 0, best: 0, dirUntil: 0, dir: 0 };
+          p = { id: msg.id, buf: [], offset: null, order: view.order++, rank: 99, score: 0, runBest: 0, run: 0, dirUntil: 0, dir: 0 };
           view.players.set(msg.id, p);
         }
         Object.assign(p, { name: cleanName(msg.name) || 'Pemain', kind: msg.kind, last: now, gone: false });
+        if (fresh) addEvent(`${p.name} bergabung`);
         const s = msg.s || [];
-        if (!s.length) { // Sedang di menu
-          p.mode = 'menu';
+        if (!s.length) { // Sedang di menu atau game berhenti karena waktu habis
+          if (!msg.fin) p.mode = 'menu';
           return;
         }
         const est = now - s[s.length - 1].t; // Selisih jam pemain dan layar ini, termasuk lama perjalanan
@@ -4845,7 +5516,233 @@
         if (p.buf.length && s[0].t < p.buf[p.buf.length - 1].t) p.buf = []; // Pemain memuat ulang halaman
         p.buf.push(...s);
         const last = s[s.length - 1];
-        Object.assign(p, { score: last.score, best: Math.max(p.best, last.score), stage: last.stage, mode: last.mode, hp: last.hero.hp, maxHp: last.hero.maxHp });
+        // Skor lomba dihitung hanya dari babak yang sedang berjalan, sampai sesaat setelah waktu habis
+        const counting = msg.run && msg.run === contest.run && (contest.phase === 'running' || (contest.phase === 'ended' && now < contest.endAt + GRACE_MS));
+        if (counting) {
+          if (p.run !== contest.run) Object.assign(p, { run: contest.run, runBest: 0, flag: false, hist: [] });
+          for (const x of s) {
+            p.runBest = Math.max(p.runBest, x.score);
+            checkScore(p, x);
+          }
+        }
+        // Kejadian seru untuk pengumuman
+        const boss = !!(last.boss && last.boss.active && last.boss.state !== 'dead');
+        if (p.stage && last.stage > p.stage) addEvent(`${p.name} masuk Stage ${last.stage}!`);
+        if (boss && !p.bossFight) addEvent(`${p.name} mulai melawan Boss!`);
+        if (last.mode === 'victory' && p.mode !== 'victory') addEvent(`${p.name} mengalahkan Boss Stage ${last.stage}!`);
+        if (last.mode === 'gameover' && p.mode === 'playing') addEvent(`${p.name} tumbang!`);
+        Object.assign(p, { score: last.score, stage: last.stage, mode: msg.fin ? 'done' : last.mode, hp: last.hero.hp, maxHp: last.hero.maxHp, bossFight: boss });
+      }
+
+      // ---------- Kendali lomba (admin) ----------
+      function saveContest() {
+        const now = performance.now(), epoch = Date.now();
+        try {
+          localStorage.setItem(CONTEST_KEY, JSON.stringify({
+            room: view.room, round: contest.round, phase: contest.phase, run: contest.run, duration: contest.duration, saved: contest.saved,
+            goEpoch: epoch + contest.goAt - now, endEpoch: epoch + contest.endAt - now, locked: contest.locked,
+            kicked: [...contest.kicked], roster: [...contest.roster], results: contest.results
+          }));
+        } catch { /* Tidak apa-apa */ }
+      }
+      function loadContest(room) {
+        try {
+          const c = JSON.parse(localStorage.getItem(CONTEST_KEY) || 'null');
+          if (!c || c.room !== room) return;
+          const now = performance.now(), epoch = Date.now();
+          Object.assign(contest, {
+            round: c.round, phase: c.phase, run: c.run, duration: c.duration, saved: c.saved, locked: c.locked,
+            goAt: now + c.goEpoch - epoch, endAt: now + c.endEpoch - epoch,
+            kicked: new Set(c.kicked), roster: new Set(c.roster), results: c.results
+          });
+        } catch { /* Data rusak */ }
+      }
+
+      function hostSend() {
+        contest.lastSend = performance.now();
+        saveContest();
+        if (!view.link) return;
+        const now = performance.now();
+        const remain = contest.phase === 'countdown' ? contest.goAt - now : contest.phase === 'running' ? contest.endAt - now : 0;
+        view.link.send({
+          host: 1, room: view.room, round: contest.round, phase: contest.phase, run: contest.run, remain: Math.round(remain),
+          duration: contest.duration, locked: contest.locked, kicked: [...contest.kicked], roster: contest.locked ? [...contest.roster] : null,
+          results: contest.phase === 'ended' ? contest.results : null
+        }).catch(() => {});
+      }
+
+      function clearPlayers() {
+        for (const p of view.players.values()) if (p.row) p.row.remove();
+        view.players.clear();
+        view.spot = null;
+        view.painted = false;
+      }
+
+      function newRound() {
+        Object.assign(contest, { round: contest.round + 1, phase: 'lobby', locked: false, results: null });
+        contest.roster.clear();
+        clearPlayers();
+        showPodium(null);
+        addEvent(`Babak ${contest.round}: silakan bergabung dan berlatih`);
+        hostSend();
+      }
+
+      function startContest() {
+        if (inContest()) return;
+        if (contest.phase === 'ended') newRound();
+        const now = performance.now();
+        contest.run = Date.now() % 1e9; // Nomor unik tiap mulai, juga setelah layar admin dimuat ulang
+        contest.phase = 'countdown';
+        contest.goAt = now + COUNT_MS;
+        contest.endAt = contest.goAt + contest.duration;
+        contest.locked = true; // Lomba dimulai: pemain baru tidak bisa masuk
+        contest.roster = new Set([...view.players.values()].filter((p) => !p.lost).map((p) => p.id));
+        for (const p of view.players.values()) Object.assign(p, { runBest: 0, flag: false, hist: [] });
+        addEvent(`Babak ${contest.round} dimulai dalam ${COUNT_MS / 1000} detik!`);
+        hostSend();
+      }
+
+      function stopContest() {
+        if (contest.phase === 'countdown') { // Dibatalkan sebelum mulai
+          contest.phase = 'lobby';
+          contest.locked = false;
+          addEvent('Hitung mundur dibatalkan');
+        } else if (contest.phase === 'running') {
+          contest.phase = 'ended';
+          contest.endAt = performance.now();
+          addEvent('Lomba dihentikan admin');
+        }
+        hostSend();
+      }
+
+      function tickContest(now) {
+        if (contest.phase === 'countdown' && now >= contest.goAt) {
+          contest.phase = 'running';
+          addEvent('MULAI! Kumpulkan skor sebanyak-banyaknya!');
+          hostSend();
+        }
+        if (contest.phase === 'running' && now >= contest.endAt) {
+          contest.phase = 'ended';
+          addEvent('Waktu habis!');
+          hostSend();
+        }
+        if (contest.phase === 'ended' && contest.saved !== contest.run && now >= contest.endAt + GRACE_MS) finishRound();
+        if (now - contest.lastSend > BEAT_MS) hostSend(); // Kabar rutin untuk pemain yang baru bergabung
+      }
+
+      // Babak selesai: urutkan skor, simpan, tampilkan juara
+      function finishRound() {
+        contest.saved = contest.run;
+        const rows = [...view.players.values()].filter((p) => p.run === contest.run).sort((a, b) => b.runBest - a.runBest);
+        contest.results = rows.slice(0, 15).map((p) => [p.id, p.name, p.runBest]);
+        const at = new Date().toISOString();
+        const saved = rows.map((p, i) => ({
+          ruang: view.room, babak: contest.round, peringkat: i + 1, nama: p.name, karakter: HEROES[p.kind] ? HEROES[p.kind].name : '',
+          skor: p.runBest, stage: p.stage || 1, ditandai: !!p.flag, waktu: at
+        }));
+        const all = loadResults().filter((r) => !(r.ruang === view.room && r.babak === contest.round)).concat(saved);
+        try { localStorage.setItem(RESULTS_KEY, JSON.stringify(all)); } catch { /* Tidak apa-apa */ }
+        uploadResults(saved);
+        showPodium(rows.slice(0, 3));
+        if (rows[0]) addEvent(`Juara babak ${contest.round}: ${rows[0].name} dengan skor ${fmt(rows[0].runBest)}!`);
+        renderOverall();
+        hostSend();
+      }
+
+      function loadResults() {
+        try { return JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]'); } catch { return []; }
+      }
+
+      // Simpan ke tabel Supabase "lomba_hasil" (buat tabelnya dengan tools/supabase-lomba.sql)
+      async function uploadResults(rows) {
+        if (!ONLINE || !rows.length) return;
+        try {
+          const client = await loadSupabase();
+          const { error } = await client.from('lomba_hasil').insert(rows.map(({ waktu, ...r }) => r));
+          if (error) throw error;
+          addEvent('Hasil babak tersimpan di Supabase');
+        } catch (err) {
+          const missing = /lomba_hasil|does not exist|schema cache/i.test(err.message || '');
+          addEvent(missing ? 'Tabel lomba_hasil belum dibuat: hasil hanya tersimpan di komputer ini' : 'Hasil belum tersimpan ke Supabase, tetap bisa diunduh CSV');
+          console.warn('Simpan hasil lomba gagal', err);
+        }
+      }
+
+      function downloadCSV() {
+        const rows = loadResults();
+        if (!rows.length) { addEvent('Belum ada hasil babak untuk diunduh'); return; }
+        const head = ['Waktu', 'Ruang', 'Babak', 'Peringkat', 'Nama', 'Karakter', 'Skor', 'Stage', 'Ditandai'];
+        const cell = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const lines = rows.map((r) => [new Date(r.waktu).toLocaleString('id-ID'), r.ruang, r.babak, r.peringkat, r.nama, r.karakter, r.skor, r.stage, r.ditandai ? 'Ya' : ''].map(cell).join(';'));
+        const blob = new Blob(['\uFEFF' + [head.join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `hasil-lomba-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      // Papan keseluruhan: skor terbaik tiap nama dari semua babak di ruang ini
+      function renderOverall() {
+        const best = new Map();
+        for (const r of loadResults()) {
+          if (r.ruang !== view.room) continue;
+          const k = r.nama.toLowerCase(), old = best.get(k);
+          if (!old || r.skor > old.skor) best.set(k, r);
+        }
+        const list = [...best.values()].sort((a, b) => b.skor - a.skor).slice(0, 20);
+        tv('tvOverall').innerHTML = list.length
+          ? list.map((r, i) => `<div class="tv-orow${i < 3 ? ' top' : ''}"><b>${i + 1}</b><span>${r.nama}<small>Babak ${r.babak} \u2022 ${r.karakter}</small></span><strong>${fmt(r.skor)}</strong></div>`).join('')
+          : '<p class="tv-empty">Belum ada babak yang selesai.</p>';
+      }
+
+      function showPodium(top) {
+        const box = tv('tvPodium');
+        box.classList.toggle('hidden', !top);
+        view.confetti = [];
+        if (!top) return;
+        const order = [1, 0, 2];
+        tv('tvPodiumTitle').textContent = `JUARA BABAK ${contest.round}`;
+        tv('tvPodiumRow').innerHTML = order.map((i) => {
+          const p = top[i];
+          if (!p) return '<div class="tv-place empty"></div>';
+          const face = `assets/game/talk_${(HEROES[p.kind] || HEROES.knight).talk}smile.webp`;
+          return `<div class="tv-place p${i + 1}"><img src="${face}" alt=""><strong>${p.name}</strong><em>${fmt(p.runBest)}</em>${p.flag ? '<small class="tv-flag">\u26A0 skor perlu dicek</small>' : ''}<div class="tv-step">${i + 1}</div></div>`;
+        }).join('');
+        for (let i = 0; i < 160; i++) {
+          view.confetti.push({ x: Math.random(), y: -Math.random() * 0.6, vx: (Math.random() - 0.5) * 0.08, vy: 0.12 + Math.random() * 0.16, r: Math.random() * 6.28, c: ['#ffd45e', '#ff6b6b', '#6dd3ff', '#7dff9b', '#ffffff'][i % 5] });
+        }
+      }
+
+      function drawConfetti(dt) {
+        const cv = tv('tvConfetti');
+        if (tv('tvPodium').classList.contains('hidden') || !view.confetti.length) return;
+        const r = cv.getBoundingClientRect();
+        if (cv.width !== Math.round(r.width)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); }
+        const g = cv.getContext('2d');
+        g.clearRect(0, 0, cv.width, cv.height);
+        for (const c of view.confetti) {
+          c.x += c.vx * dt; c.y += c.vy * dt; c.r += dt * 6;
+          if (c.y > 1.05) { c.y = -0.05; c.x = Math.random(); }
+          g.save();
+          g.translate(c.x * cv.width, c.y * cv.height);
+          g.rotate(c.r);
+          g.fillStyle = c.c;
+          g.fillRect(-5, -3, 10, 6);
+          g.restore();
+        }
+      }
+
+      function kickPlayer(id) {
+        const p = view.players.get(id);
+        if (!p || !confirm(`Keluarkan ${p.name} dari lomba?`)) return;
+        contest.kicked.add(id);
+        contest.roster.delete(id);
+        if (p.row) p.row.remove();
+        view.players.delete(id);
+        view.painted = false;
+        addEvent(`${p.name} dikeluarkan admin`);
+        hostSend();
       }
 
       function newRoomCode() {
@@ -4854,28 +5751,65 @@
         return c;
       }
 
-      async function startView(code) {
+      async function startView(code, fresh) {
         if (view.link) view.link.close();
         view.room = code;
-        view.players.clear();
+        clearPlayers();
+        Object.assign(contest, { round: 1, phase: 'lobby', run: 0, saved: 0, locked: false, results: null, kicked: new Set(), roster: new Set() });
+        if (!fresh) loadContest(code); // Layar admin dimuat ulang: lanjutkan lomba yang sedang berjalan
+        showPodium(null);
         try { localStorage.setItem('stikom-tonton', code); } catch { /* Tidak apa-apa */ }
-        document.getElementById('tvRoom').textContent = code;
+        tv('tvRoom').textContent = code;
+        const link = location.origin + location.pathname.replace(/[^/]*$/, '') + '?ruang=' + code;
+        tv('tvLink').textContent = link.replace(/^https?:\/\//, '');
+        drawQR(link);
+        renderOverall();
         view.status = 'menyambung';
         try {
-          view.link = await openRoom(code, viewReceive, (s) => { view.status = s; });
+          view.link = await openRoom(code, true, viewReceive, (s) => { view.status = s; });
+          hostSend();
         } catch (err) {
           view.status = err.message;
         }
       }
 
-      const STATUS_TEXT = { menu: 'DI MENU', gameover: 'KALAH', victory: 'MENANG' };
-      const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+      // QR code menuju game dengan kode ruang terisi
+      async function drawQR(text) {
+        const cv = tv('tvQr');
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const n = qr.getModuleCount(), cell = Math.max(3, Math.floor(240 / (n + 4))), size = cell * (n + 4);
+          cv.width = cv.height = size;
+          const g = cv.getContext('2d');
+          g.fillStyle = '#ffffff';
+          g.fillRect(0, 0, size, size);
+          g.fillStyle = '#000000';
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + 2) * cell, (r + 2) * cell, cell, cell);
+          cv.classList.remove('hidden');
+        } catch {
+          cv.classList.add('hidden');
+        }
+      }
+
+      const STATUS_TEXT = { menu: 'DI MENU', gameover: 'KALAH', victory: 'MENANG', done: 'SELESAI' };
 
       function viewBoard(now) {
         const list = [...view.players.values()];
-        for (const p of list) p.lost = p.gone || now - p.last > LOST_MS;
-        list.sort((a, b) => (a.lost - b.lost) || (b.score - a.score) || (a.order - b.order));
-        const board = document.getElementById('tvBoard'), rowH = Math.min(64, board.clientHeight / Math.max(8, list.length));
+        for (const p of list) {
+          p.lost = p.gone || now - p.last > LOST_MS;
+          p.rs = rankScore(p);
+        }
+        list.sort((a, b) => (a.lost - b.lost) || (b.rs - a.rs) || (a.order - b.order));
+        const lead = list[0];
+        if (contest.phase === 'running' && lead && !lead.lost && lead.rs > 0 && view.leader !== lead.id && now - view.leaderAt > 4000) {
+          if (view.leader) addEvent(`${lead.name} memimpin!`);
+          view.leader = lead.id;
+          view.leaderAt = now;
+        }
+        const board = tv('tvBoard'), rowH = Math.min(64, board.clientHeight / Math.max(8, list.length));
         list.forEach((p, i) => {
           if (p.rank !== 99 && i !== p.rank) { p.dir = i < p.rank ? 1 : -1; p.dirUntil = now + 3000; }
           p.rank = i;
@@ -4883,6 +5817,8 @@
           if (!row) {
             row = p.row = document.createElement('div');
             row.className = 'tv-row';
+            row.dataset.id = p.id;
+            row.title = 'Klik untuk mengeluarkan pemain ini';
             row.innerHTML = '<b></b><span class="tv-name"></span><span class="tv-info"></span><strong></strong><i></i>';
             row.style.transform = `translateY(${board.clientHeight}px)`;
             board.append(row);
@@ -4893,48 +5829,52 @@
           row.style.zIndex = 100 - i;
           row.classList.toggle('lost', p.lost);
           row.classList.toggle('top', i < 3 && !p.lost);
-          const status = p.lost ? 'TERPUTUS' : STATUS_TEXT[p.mode] || `STAGE ${p.stage || 1} • HP ${p.hp ?? '-'}`;
-          const arrow = now < p.dirUntil ? (p.dir > 0 ? '▲' : '▼') : '';
+          row.classList.toggle('flag', !!p.flag);
+          const status = p.lost ? 'TERPUTUS' : STATUS_TEXT[p.mode] || `STAGE ${p.stage || 1} \u2022 HP ${p.hp ?? '-'}`;
+          const arrow = p.flag ? '\u26A0' : now < p.dirUntil ? (p.dir > 0 ? '\u25B2' : '\u25BC') : '';
           const cells = row.children;
           cells[0].textContent = i + 1;
           cells[1].textContent = p.name;
-          cells[2].textContent = `${HEROES[p.kind] ? HEROES[p.kind].name : ''} • ${status}`;
-          p.shown = p.shown === undefined ? p.score : p.shown + (p.score - p.shown) * 0.15; // Angka skor naik pelan
-          cells[3].textContent = fmt(Math.abs(p.score - p.shown) < 1 ? p.score : p.shown);
+          cells[2].textContent = `${HEROES[p.kind] ? HEROES[p.kind].name : ''} \u2022 ${status}`;
+          p.shown = p.shown === undefined ? p.rs : p.shown + (p.rs - p.shown) * 0.15; // Angka skor naik pelan
+          cells[3].textContent = fmt(Math.abs(p.rs - p.shown) < 1 ? p.rs : p.shown);
           cells[4].textContent = arrow;
-          cells[4].className = p.dir > 0 ? 'up' : 'down';
+          cells[4].className = p.flag ? 'warn' : p.dir > 0 ? 'up' : 'down';
         });
-        document.getElementById('tvCount').textContent = `${list.filter((p) => !p.lost).length} pemain`;
+        tv('tvCount').textContent = `${list.filter((p) => !p.lost).length} pemain${contest.locked ? ' \u2022 ruang dikunci' : ''}`;
         const ok = view.status === 'ok';
-        const st = document.getElementById('tvStatus');
+        const st = tv('tvStatus');
         st.textContent = ok ? (ONLINE ? 'Tersambung' : 'Mode uji (tanpa Supabase)') : view.status === 'menyambung' ? 'Menyambung...' : 'Gangguan: ' + view.status;
         st.className = ok ? (ONLINE ? 'ok' : 'warn') : 'bad';
         return list;
       }
 
-      // Grid 5x3: urutan tetap sesuai waktu bergabung; bila lebih dari 15, yang tampil 15 skor teratas
+      // Grid menyesuaikan jumlah pemain (1, 2x2, 3x3, paling banyak 4x4), tiap layar utuh 16:9.
+      // Urutan tetap sesuai waktu bergabung; bila lebih dari 16 pemain, yang tampil 16 skor teratas.
+      const GRID_MAX = 4;
       function viewGrid(now, list) {
-        const grid = document.getElementById('tvGrid'), g = grid.getContext('2d');
+        const grid = tv('tvGrid'), g = grid.getContext('2d');
         const box = grid.parentElement.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
         if (grid.width !== Math.round(box.width * dpr) || grid.height !== Math.round(box.height * dpr)) {
           grid.width = Math.round(box.width * dpr);
           grid.height = Math.round(box.height * dpr);
         }
-        // Petak mengisi ruang: bentuknya antara persegi dan 16:9, gambar dipotong di sekitar karakter
-        const gap = 10 * dpr, cw = (grid.width - gap * 4) / 5, ch = (grid.height - gap * 2) / 3;
-        const aspect = Math.max(1, Math.min(16 / 9, cw / ch)), tw = Math.min(cw, ch * aspect), th = tw / aspect;
-        const ox = (grid.width - tw * 5 - gap * 4) / 2, oy = (grid.height - th * 3 - gap * 2) / 2;
-        const shown = list.filter((p) => !p.lost || p.buf.length).slice(0, 15).sort((a, b) => a.order - b.order);
+        const shown = list.filter((p) => !p.lost || p.buf.length).slice(0, GRID_MAX * GRID_MAX).sort((a, b) => a.order - b.order);
+        const n = Math.max(1, shown.length), cols = Math.min(GRID_MAX, Math.ceil(Math.sqrt(n))), rows = Math.ceil(n / cols), slots = cols * rows;
+        if (view.layout !== slots) { view.layout = slots; view.painted = false; view.next = 0; } // Susunan berubah: bersihkan layar
+        const gap = 10 * dpr, cw = (grid.width - gap * (cols - 1)) / cols, ch = (grid.height - gap * (rows - 1)) / rows;
+        const tw = Math.min(cw, ch * 16 / 9), th = tw * 9 / 16;
+        const ox = (grid.width - tw * cols - gap * (cols - 1)) / 2, oy = (grid.height - th * rows - gap * (rows - 1)) / 2;
         // Resolusi gambar: secukupnya untuk ukuran kotak
         const rh = Math.min(H, Math.max(270, Math.round(th * 1.15))), rw = Math.round(rh * 16 / 9);
         if (canvas.width !== rw) { canvas.width = rw; canvas.height = rh; }
-        const scale = rw / W, start = performance.now(), sw = rh * aspect;
+        const scale = rw / W, start = performance.now();
         if (!view.painted) { g.fillStyle = '#081019'; g.fillRect(0, 0, grid.width, grid.height); view.painted = true; }
         // Kotak pemain digambar bergiliran mulai dari giliran berikutnya, selama waktu bingkai masih cukup
         let last = view.next, count = 0;
-        for (let k = 0; k < 15; k++) {
-          const slot = (view.next + k) % 15;
-          const x = ox + (slot % 5) * (tw + gap), y = oy + Math.floor(slot / 5) * (th + gap), p = shown[slot];
+        for (let k = 0; k < slots; k++) {
+          const slot = (view.next + k) % slots;
+          const x = ox + (slot % cols) * (tw + gap), y = oy + Math.floor(slot / cols) * (th + gap), p = shown[slot];
           if (p && k && (count >= view.perFrame || performance.now() - start > 11)) continue;
           if (p) { last = slot; count++; }
           if (!p) {
@@ -4947,22 +5887,11 @@
             continue;
           }
           const s = p.buf.length && p.mode !== 'menu' ? viewSample(p, now) : null;
-          if (s) {
-            ctx.setTransform(scale, 0, 0, scale, 0, 0);
-            try {
-              applySnap(s);
-              render();
-            } catch (err) { // Data rusak: lewati satu bingkai, catat sekali di konsol
-              if (!view.warned) { view.warned = true; console.warn('Layar lomba: gagal menggambar pemain', err); }
-            }
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            const sx = Math.max(0, Math.min(rw - sw, (s.hero.x - s.cameraX) * scale - sw / 2));
-            g.drawImage(canvas, sx, 0, sw, rh, x, y, tw, th);
-          } else if (!p.buf.length || p.mode === 'menu') {
+          if (s && paintPlayer(s, scale)) g.drawImage(canvas, 0, 0, rw, rh, x, y, tw, th); else if (!p.buf.length || p.mode === 'menu') {
             g.fillStyle = '#13263a';
             g.fillRect(x, y, tw, th);
           }
-          const label = STATUS_TEXT[p.mode] && p.mode !== 'menu' ? STATUS_TEXT[p.mode] : p.lost ? 'TERPUTUS' : p.mode === 'menu' ? 'DI MENU' : '';
+          const label = p.lost ? 'TERPUTUS' : STATUS_TEXT[p.mode] || '';
           if (label) {
             g.fillStyle = 'rgba(5, 10, 18, 0.55)';
             g.fillRect(x, y, tw, th);
@@ -4972,7 +5901,7 @@
             g.fillText(label, x + tw / 2, y + th * 0.52);
           }
           // Nama dan skor di bawah kotak
-          const bar = Math.round(Math.min(th * 0.13, tw * 0.09));
+          const bar = Math.round(Math.min(th * 0.12, tw * 0.06, 54 * dpr));
           g.fillStyle = 'rgba(6, 12, 20, 0.82)';
           g.fillRect(x, y + th - bar, tw, bar);
           if (p.maxHp && !p.lost) { // Bar HP tipis di atas nama
@@ -4989,51 +5918,149 @@
           g.fillStyle = '#ffffff';
           g.fillText(p.name, x + bar * 1.7, y + th - bar * 0.28, tw * 0.55);
           g.textAlign = 'right';
-          g.fillStyle = '#ffe9b8';
-          g.fillText(fmt(p.score), x + tw - bar * 0.35, y + th - bar * 0.28);
-          g.strokeStyle = p.rank === 0 && !p.lost ? '#ffd45e' : 'rgba(255, 255, 255, 0.14)';
-          g.lineWidth = p.rank === 0 ? 3 * dpr : dpr;
+          g.fillStyle = p.flag ? '#ffb35c' : '#ffe9b8';
+          g.fillText((p.flag ? '\u26A0 ' : '') + fmt(p.rs), x + tw - bar * 0.35, y + th - bar * 0.28);
+          g.strokeStyle = p.rank === 0 && !p.lost ? '#ffd45e' : view.spot === p.id ? '#6dd3ff' : 'rgba(255, 255, 255, 0.14)';
+          g.lineWidth = p.rank === 0 || view.spot === p.id ? 3 * dpr : dpr;
           g.strokeRect(x + 0.5, y + 0.5, tw - 1, th - 1);
         }
-        view.next = (last + 1) % 15;
+        view.next = (last + 1) % slots;
+        return scale;
+      }
+
+      // Sorotan: layar besar bergantian untuk pemain yang melawan boss, lalu tiga teratas
+      function viewSpot(now, list, scale) {
+        const live = list.filter((p) => !p.lost && p.buf.length && p.mode === 'playing');
+        const cur = view.players.get(view.spot);
+        if (now > view.spotUntil || !cur || !live.includes(cur)) {
+          const boss = live.filter((p) => p.bossFight), pool = boss.length ? boss : live.slice(0, 3);
+          const p = pool.length ? pool[view.spotTurn++ % pool.length] : null;
+          view.spot = p ? p.id : null;
+          view.spotUntil = now + 10000;
+          view.spotWhy = !p ? '' : p.bossFight ? 'MELAWAN BOSS' : p.rank === 0 ? 'PEMIMPIN' : `PERINGKAT ${p.rank + 1}`;
+        }
+        const p = view.players.get(view.spot), cv = tv('tvSpot'), label = tv('tvSpotLabel');
+        const text = p ? `${p.name} \u2022 ${view.spotWhy}` : 'Menunggu pemain...';
+        if (label.textContent !== text) label.textContent = text;
+        if (!p && view.spotDrawn) { cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); view.spotDrawn = false; }
+        if (!p || view.frame % 2) return;
+        const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+        const s = viewSample(p, now);
+        if (s && paintPlayer(s, scale)) {
+          cv.getContext('2d').drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, cv.width, cv.height);
+          view.spotDrawn = true;
+        }
+      }
+
+      // Pengumuman berjalan di bawah grid
+      function viewTicker(now) {
+        if (now < view.tickerUntil) return;
+        const el = tv('tvTicker');
+        let text = view.events.shift();
+        if (!text) {
+          if (now < view.tickerUntil + 4000) return; // Pengumuman terakhir tetap tampil sebentar
+          text = contest.phase === 'lobby' ? `Scan QR atau buka ${tv('tvLink').textContent} \u2022 Kode ruang ${view.room}` : '';
+          if (!text || el.textContent === text) return;
+        }
+        el.textContent = text;
+        el.classList.remove('pop');
+        void el.offsetWidth; // Ulang animasi masuk
+        el.classList.add('pop');
+        view.tickerUntil = now + 3500;
+      }
+
+      // Judul fase, hitung mundur besar, dan tombol yang aktif
+      function viewPhase(now) {
+        const c = contest;
+        const clockText = c.phase === 'countdown' ? 'BERSIAP' : c.phase === 'running' ? clock(c.endAt - now) : c.phase === 'ended' ? 'SELESAI' : 'LATIHAN';
+        const set = (id, v) => { const el = tv(id); if (el.textContent !== v) el.textContent = v; };
+        set('tvRound', `BABAK ${c.round}`);
+        set('tvClock', clockText);
+        tv('tvClock').classList.toggle('low', c.phase === 'running' && c.endAt - now < 30000);
+        const big = c.phase === 'countdown' ? String(Math.max(1, Math.ceil((c.goAt - now) / 1000)))
+          : c.phase === 'running' && now - c.goAt < 1300 ? 'MULAI!'
+            : c.phase === 'ended' && now - c.endAt < GRACE_MS ? 'WAKTU HABIS!' : '';
+        set('tvBig', big);
+        tv('tvBig').classList.toggle('hidden', !big);
+        set('tvStart', c.phase === 'ended' ? 'Mulai babak baru' : 'Mulai lomba');
+        tv('tvStart').disabled = inContest();
+        set('tvStop', c.phase === 'countdown' ? 'Batalkan' : 'Hentikan');
+        tv('tvStop').disabled = !inContest();
+        set('tvLock', c.locked ? 'Buka kunci ruang' : 'Kunci ruang');
+        tv('tvNext').disabled = inContest();
+        tv('tvDur').disabled = inContest();
       }
 
       function viewLoop(now) {
         // Jumlah petak per bingkai menyesuaikan kekuatan komputer: turun bila layar tersendat
         const dt = now - view.lastFrame;
         view.lastFrame = now;
+        view.frame++;
         if (dt > 24 && dt < 1000) view.perFrame = Math.max(2, view.perFrame - 1);
         else if (dt < 18) view.perFrame = Math.min(8, view.perFrame + 0.05);
-        viewGrid(now, viewBoard(now));
+        tickContest(now);
+        const list = viewBoard(now);
+        const scale = viewGrid(now, list);
+        viewSpot(now, list, scale);
+        viewTicker(now);
+        viewPhase(now);
+        drawConfetti(Math.min(0.05, dt / 1000));
         requestAnimationFrame(viewLoop);
       }
 
       function setupView() {
         document.body.classList.add('tonton');
-        document.getElementById('tontonScreen').classList.remove('hidden');
-        document.getElementById('tvLink').textContent = location.origin + location.pathname.replace(/[^/]*$/, '');
-        document.getElementById('tvNew').addEventListener('click', () => startView(newRoomCode()));
-        document.getElementById('tvClean').addEventListener('click', () => {
-          for (const [id, p] of view.players) if (p.lost) { p.row && p.row.remove(); view.players.delete(id); }
+        tv('tontonScreen').classList.remove('hidden');
+        const on = (id, fn) => tv(id).addEventListener('click', fn);
+        on('tvNew', () => { if (!inContest() || confirm('Lomba sedang berjalan. Tetap buat kode ruang baru?')) startView(newRoomCode(), true); });
+        on('tvClean', () => {
+          for (const [id, p] of view.players) if (p.lost) { if (p.row) p.row.remove(); view.players.delete(id); }
           view.painted = false;
         });
-        document.getElementById('tvFull').addEventListener('click', () => {
+        on('tvFull', () => {
           if (document.fullscreenElement) document.exitFullscreen();
           else document.documentElement.requestFullscreen().catch(() => {});
         });
+        on('tvStart', startContest);
+        on('tvStop', () => { if (contest.phase === 'countdown' || confirm('Hentikan lomba sekarang? Skor saat ini menjadi skor akhir.')) stopContest(); });
+        on('tvLock', () => {
+          contest.locked = !contest.locked;
+          if (contest.locked) contest.roster = new Set([...view.players.values()].filter((p) => !p.lost).map((p) => p.id));
+          addEvent(contest.locked ? 'Ruang dikunci: pemain baru tidak bisa masuk' : 'Ruang dibuka: pemain baru boleh bergabung');
+          hostSend();
+        });
+        on('tvNext', newRound);
+        on('tvPodiumClose', () => showPodium(null));
+        on('tvCsv', downloadCSV);
+        on('tvBoardMode', () => {
+          view.overall = !view.overall;
+          tv('tvBoard').classList.toggle('hidden', view.overall);
+          tv('tvOverall').classList.toggle('hidden', !view.overall);
+          tv('tvBoardTitle').textContent = view.overall ? 'SKOR TERBAIK SEMUA BABAK' : 'HIGHSCORE LIVE';
+          tv('tvBoardMode').textContent = view.overall ? 'Papan: babak ini' : 'Papan: semua babak';
+          renderOverall();
+        });
+        tv('tvBoard').addEventListener('click', (e) => {
+          const row = e.target.closest('.tv-row');
+          if (row) kickPlayer(row.dataset.id);
+        });
+        const dur = tv('tvDur');
+        dur.addEventListener('change', () => { contest.duration = Number(dur.value) * 60000; saveContest(); });
         let idle; // Tombol admin hilang sendiri supaya layar besar bersih
         const wake = () => {
           document.body.classList.remove('tv-idle');
           clearTimeout(idle);
-          idle = setTimeout(() => document.body.classList.add('tv-idle'), 3000);
+          idle = setTimeout(() => { if (!document.querySelector('.tv-tools:hover')) document.body.classList.add('tv-idle'); else wake(); }, 4000);
         };
         window.addEventListener('pointermove', wake);
+        window.addEventListener('keydown', wake);
         wake();
         window.addEventListener('resize', () => { view.painted = false; });
         let code = '';
         try { code = cleanCode(localStorage.getItem('stikom-tonton')); } catch { /* Tidak apa-apa */ }
         loadStageAssets(2);
-        startView(code.length >= 4 ? code : newRoomCode());
+        startView(code.length >= 4 ? code : newRoomCode(), false).then(() => { dur.value = String(contest.duration / 60000); });
         requestAnimationFrame(viewLoop);
       }
 
@@ -5041,16 +6068,27 @@
       try { savedHero = localStorage.getItem(HERO_KEY); } catch { /* Penyimpanan diblokir */ }
       useHero(HEROES[savedHero] ? savedHero : 'knight');
       useStage(1);
-      loadAllAssets();
-      if (VIEW) setupView();
-      else {
-        refreshStageButton();
-        showLombaState();
-        // Muat ulang halaman: langsung tersambung lagi ke lomba yang sama. Tautan ?ruang=KODE lain membuka isian lomba.
-        if (lomba.name && lomba.room && (!urlRoom || urlRoom === lomba.room)) joinLomba(lomba.name, lomba.room).catch(() => {});
-        else if (urlRoom) document.getElementById('joinBtn').click();
-        requestAnimationFrame(loop);
+      let booted = false;
+      function boot() { // Dijalankan sekali, setelah gambar siap atau tombol LANJUT SAJA ditekan
+        if (booted) return;
+        booted = true;
+        const screen = document.getElementById('loadScreen');
+        screen.classList.add('done');
+        setTimeout(() => screen.remove(), 500);
+        if (VIEW) setupView();
+        else {
+          refreshStageButton();
+          showLombaState();
+          // Muat ulang halaman: langsung tersambung lagi ke lomba yang sama. Tautan ?ruang=KODE lain membuka isian lomba.
+          if (lomba.name && lomba.room && (!urlRoom || urlRoom === lomba.room)) joinLomba(lomba.name, lomba.room).catch(() => {});
+          else if (urlRoom) document.getElementById('joinBtn').click();
+          requestAnimationFrame(loop);
+        }
       }
+      loadAllAssets().then(boot);
+      const skip = document.getElementById('loadSkip'); // Jaringan lambat: boleh mulai dulu, gambar yang belum ada menyusul
+      skip.addEventListener('click', boot);
+      setTimeout(() => skip.classList.remove('hidden'), 20000);
     })();
   </script>
 </body>
