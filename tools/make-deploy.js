@@ -7,13 +7,13 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'siap_unggah');
 
 fs.mkdirSync(path.join(OUT, 'assets', 'game'), { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(OUT, 'index.html'));
+for (const f of ['index.html', 'tonton.html', 'online-config.js']) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 
-let bytes = fs.statSync(path.join(ROOT, 'index.html')).size;
+let bytes = ['index.html', 'tonton.html', 'online-config.js'].reduce((n, f) => n + fs.statSync(path.join(ROOT, f)).size, 0);
 const files = fs.readdirSync(path.join(ROOT, 'assets', 'game')).filter((f) => f.endsWith('.webp'));
 for (const f of files) {
   const from = path.join(ROOT, 'assets', 'game', f);
   fs.copyFileSync(from, path.join(OUT, 'assets', 'game', f));
   bytes += fs.statSync(from).size;
 }
-console.log(`${files.length + 1} file, ${(bytes / 1e6).toFixed(1)} MB -> ${OUT}`);
+console.log(`${files.length + 3} file, ${(bytes / 1e6).toFixed(1)} MB -> ${OUT}`);

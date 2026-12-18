@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau Animasi Petarung Kampus</title>
+<style>
+  :root { --bg: #14201b; --panel: #1d2d26; --line: #34493f; --text: #eef3ea; --soft: #a9bcb0; --mark: #f2c14e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 24px 24px 8px; }
+  h1 { margin: 0 0 4px; font-size: 24px; text-wrap: balance; }
+  p { margin: 0; color: var(--soft); max-width: 70ch; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+  button, select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--soft); }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; padding: 16px 24px 40px; }
+  article { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  article.picked { border-color: var(--mark); }
+  canvas { width: 100%; aspect-ratio: 4 / 3; display: block; }
+  .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  h2 { margin: 0; font-size: 17px; }
+  .info p { font-size: 14px; }
+  .meta { font-variant-numeric: tabular-nums; }
+  .info label { margin-top: auto; padding-top: 8px; }
+  input { accent-color: var(--mark); width: 17px; height: 17px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pratinjau Animasi Petarung Kampus</h1>
+  <p>Semua potongan ini dari video Anda dan belum dipasang di game. Centang yang disukai, lalu salin pilihannya ke obrolan.</p>
+</header>
+<div class="bar">
+  <label>Kecepatan <select id="speed"><option value="1">Normal</option><option value="0.5">Setengah</option><option value="0.2">Sangat lambat</option></select></label>
+  <label>Latar <select id="back"><option value="#7d93a6">Terang</option><option value="#2a2438">Gelap</option><option value="#b5532e">Merah bara</option></select></label>
+  <button id="pause">Jeda</button>
+  <button id="copy">Salin pilihan</button>
+  <span id="status" role="status"></span>
+</div>
+<main id="list"></main>
+<script>
+const ANIMS = /*DATA*/[];
+const list = document.getElementById('list'), status = document.getElementById('status');
+const speed = document.getElementById('speed'), back = document.getElementById('back'), pause = document.getElementById('pause');
+let time = 0, last = performance.now(), paused = false;
+for (const a of ANIMS) {
+  const el = document.createElement('article');
+  el.innerHTML = `<canvas width="640" height="480"></canvas><div class="info"><h2></h2><p class="note"></p><p class="meta"></p><label><input type="checkbox"> Pakai ini</label></div>`;
+  el.querySelector('canvas').setAttribute('aria-label', 'Animasi ' + a.title);
+  el.querySelector('h2').textContent = a.title;
+  el.querySelector('.note').textContent = a.note;
+  el.querySelector('.meta').textContent = `${a.seq.length} gambar, ${(a.seq.length / a.fps).toFixed(1).replace('.', ',')} detik, ${a.bag ? 'memakai tas' : 'tanpa tas'}`;
+  a.box = el.querySelector('input');
+  a.box.addEventListener('change', () => el.classList.toggle('picked', a.box.checked));
+  a.g = el.querySelector('canvas').getContext('2d');
+  a.img = new Image(); a.img.src = a.src;
+  list.append(el);
+}
+function draw(now) {
+  if (!paused) time += Math.min(0.1, (now - last) / 1000) * speed.value;
+  last = now;
+  for (const a of ANIMS) {
+    const g = a.g, n = a.seq.length, rest = a.loop ? 0 : 0.5; // Serangan berhenti sebentar sebelum diulang
+    const t = time % (n / a.fps + rest), f = a.seq[Math.min(n - 1, Math.floor(t * a.fps))];
+    g.fillStyle = back.value; g.fillRect(0, 0, 640, 480);
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 436, 640, 44);
+    const size = 460 * a.span; // Skala badan sama di semua kartu
+    if (a.img.complete) g.drawImage(a.img, (f % a.cols) * a.cell, Math.floor(f / a.cols) * a.cell, a.cell, a.cell, 320 - size / 2, 444 - size * 0.94, size, size);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Putar' : 'Jeda'; });
+document.getElementById('copy').addEventListener('click', async () => {
+  const picked = ANIMS.filter((a) => a.box.checked).map((a) => a.title);
+  if (!picked.length) { status.textContent = 'Belum ada yang dicentang.'; return; }
+  const text = 'Pakai: ' + picked.join(', ');
+  try { await navigator.clipboard.writeText(text); status.textContent = 'Pilihan sudah disalin.'; } catch { status.textContent = text; }
+});
+</script>
+</body>
+</html>

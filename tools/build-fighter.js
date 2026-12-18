@@ -165,7 +165,7 @@ function portrait(name, src, n, x, y, w, h) {
 }
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-build('f_run', 4, 360, range(1, 8).map((n) => ['lari', n, 'torso']));
+// Lari, serangan, finisher, dan ekspresi kini dari video: lihat tools/build-fighter-video.js
 build('f_action', 6, 360, [
   ['tendangan', 1, 'feet'],                                                   // 0 kuda-kuda
   ...range(1, 6).map((n) => ['pukulan', n, 'feet']),                          // 1-6 jab lalu pukulan lurus
@@ -174,11 +174,5 @@ build('f_action', 6, 360, [
   ['finisher', 3, 'feet'],                                                    // 19 menyerbu rendah (slide)
   ['terluka', 1.2, 'feet'], ['terluka', 1.7, 'feet']                          // 20-21 terluka
 ]);
-build('f_finisher', 5, 480, range(1, 15).map((n) => ['finisher', n, 'feet']), 1.5);
-build('f_emote', 6, 320, [
-  ...range(0, 29).map((i) => ['diam', +(0.25 + i / 7.5).toFixed(3), 640]),    // 0-29 memainkan pensil
-  ...[4.9, 5.0, 5.2, 5.4, 6.8, 7.7].map((t) => ['diam', t, 640])              // 30-35 gaya menang
-]);
-build('f_defeat', 4, 320, [1.6, 2.1, 2.5, 3.6, 4.5, 5.0, 5.33, 5.5, 5.67, 5.83, 6.3, 6.7].map((t) => ['kalah', t, 640]));
 portrait('talk_f_serious', 'lompat', 1, 500, 235, 340, 340);
 portrait('talk_f_smile', 'lari', 6, 520, 60, 520, 520);
