@@ -625,6 +625,13 @@
     .tv-join { display: flex; align-items: center; gap: 1vw; }
     #tvQr { width: 9vh; height: 9vh; border-radius: 6px; image-rendering: pixelated; }
     #tvQr.hidden { display: none; }
+    /* Sebelum lomba dimulai: QR besar di bawah sorotan supaya mudah dipindai, QR kecil di atas disembunyikan */
+    .tv-qrbig { display: none; flex-direction: column; align-items: center; gap: 0.8vh; margin-bottom: 1.4vh; padding: 1.4vh 0; border-radius: 10px; background: #f4f8fc; color: #0d1b2a; }
+    .tv-qrbig canvas { width: min(100%, 36vh); aspect-ratio: 1; image-rendering: pixelated; }
+    .tv-qrbig strong { font-size: 2.4vh; letter-spacing: 0.14em; }
+    .tv-qrbig small { font-size: 1.7vh; font-weight: 700; color: #3b5068; }
+    #tontonScreen.qr-big .tv-qrbig { display: flex; }
+    #tontonScreen.qr-big #tvQr { display: none; }
     .tv-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1vh; }
     .tv-tickerbox { display: flex; align-items: center; gap: 1vw; height: 5vh; padding: 0 1vw; border-radius: 10px; background: rgba(9, 18, 29, 0.85); border: 1px solid #23384d; overflow: hidden; }
     .tv-tag { flex: none; padding: 0.3vh 0.7vw; border-radius: 6px; background: #ffd45e; color: #1a1200; font-weight: 900; font-size: 1.5vh; letter-spacing: 0.12em; }
@@ -906,6 +913,7 @@
           <canvas id="tvSpot" aria-label="Sorotan pemain"></canvas>
           <div class="tv-spot-label"><span class="tv-tag">SOROTAN</span><span id="tvSpotLabel"></span></div>
         </div>
+        <div class="tv-qrbig"><strong>SCAN UNTUK IKUT</strong><canvas id="tvQrBig" aria-label="QR code besar untuk bergabung"></canvas><small id="tvQrRoom"></small></div>
         <h2 id="tvBoardTitle">HIGHSCORE LIVE</h2>
         <div id="tvBoard" aria-live="off"></div>
         <div id="tvOverall" class="hidden"></div>
@@ -5760,6 +5768,7 @@
         showPodium(null);
         try { localStorage.setItem('stikom-tonton', code); } catch { /* Tidak apa-apa */ }
         tv('tvRoom').textContent = code;
+        tv('tvQrRoom').textContent = 'Kode ruang ' + code;
         const link = location.origin + location.pathname.replace(/[^/]*$/, '') + '?ruang=' + code;
         tv('tvLink').textContent = link.replace(/^https?:\/\//, '');
         drawQR(link);
@@ -5789,6 +5798,9 @@
           g.fillStyle = '#000000';
           for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + 2) * cell, (r + 2) * cell, cell, cell);
           cv.classList.remove('hidden');
+          const big = tv('tvQrBig');
+          big.width = big.height = size;
+          big.getContext('2d').drawImage(cv, 0, 0);
         } catch {
           cv.classList.add('hidden');
         }
@@ -5955,6 +5967,7 @@
 
       // Pengumuman berjalan di bawah grid
       function viewTicker(now) {
+        tv('tontonScreen').classList.toggle('qr-big', contest.phase === 'lobby' && !tv('tvQr').classList.contains('hidden'));
         if (now < view.tickerUntil) return;
         const el = tv('tvTicker');
         let text = view.events.shift();
