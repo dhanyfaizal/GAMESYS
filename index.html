@@ -727,6 +727,85 @@
 
     html:not(.duel) [data-key="block"], .duel #actionBar .potion, .duel .touch-right .potion { display: none; }
 
+    /* Turnamen */
+    .cup #duelShare, .cup #duelShareWatch, .cup.duel #heroBtn, .cup-host #sysButtons, .cup-host #endScreen .btn-row, .cup-host #duelScreen { display: none; }
+    .cup #duelRoomCode { font-size: clamp(22px, 4vw, 38px); letter-spacing: 0.06em; margin: 0; }
+    .cup-host #game-wrapper { width: min(100vw, 177.78vh); border-radius: 0; }
+    #cupScreen { z-index: 21; justify-content: flex-start; overflow-y: auto; touch-action: pan-y; }
+    .cup-box { width: min(860px, 100%); margin: auto; }
+    .cup-head { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: left; margin-bottom: 12px; }
+    #cupStatus { color: #ffd27a; font-size: clamp(15px, 2vw, 20px); font-weight: 700; min-height: 1.4em; }
+    .cup-face { display: grid; justify-items: center; text-align: center; }
+    .cup-face img { width: 84px; height: 84px; object-fit: cover; object-position: top; border-radius: 14px; border: 3px solid #f5c542; background: #1a2a3c; }
+    .cup-face strong { font-size: 16px; margin-top: 4px; }
+    .cup-face span { font-size: 13px; color: #a9c4da; }
+    #cupMyTree { margin-top: 12px; }
+    .cup-bracket { display: block; width: 100%; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; }
+    .cb-box { fill: #122131; stroke: #3f5a74; stroke-width: 2; }
+    .cb-match[role] { cursor: pointer; }
+    .cb-match[role]:hover .cb-box, .cb-match[role]:focus-visible .cb-box { stroke: #fff; }
+    .cb-match.ready .cb-box { stroke: #6fb3dd; }
+    .cb-match.final .cb-box, .cb-match.live .cb-box { stroke: #f5c542; stroke-width: 3; }
+    .cb-split { stroke: #33485e; stroke-width: 1; }
+    .cb-line { fill: none; stroke: #33485e; stroke-width: 3; }
+    .cb-line.on { stroke: #f5b938; }
+    .cb-win { fill: #f5b938; }
+    .cb-name { fill: #fff; font-weight: 700; }
+    .cb-name.win { fill: #1d1305; font-weight: 800; }
+    .cb-name.lose { fill: #7f93a6; }
+    .cb-name.none { fill: #5d7185; font-weight: 600; }
+    .cb-name.me:not(.win) { fill: #7dffad; }
+    .cb-label { fill: #a9c4da; font-weight: 800; letter-spacing: 0.06em; }
+    .cb-label.gold { fill: #ffd45e; }
+
+    #cupHost { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; background: linear-gradient(rgba(8, 10, 18, 0.82), rgba(14, 8, 10, 0.9)), url('assets/game/s2_mid_c.webp') center / cover, #0d1119; }
+    #cupHost.hidden, #cupHost section { display: none; }
+    #cupHost[data-view="live"] { background: none; pointer-events: none; }
+    #cupHost[data-view="live"] header, #cupHost[data-view="live"] main { display: none; }
+    #cupHost header { display: flex; align-items: center; justify-content: space-between; gap: 2vw; padding: 2vh 2.4vw 0; }
+    #cupHost header small { color: #a9c4da; font-size: 1.5vh; font-weight: 800; letter-spacing: 0.2em; }
+    #cupHost h1 { font-size: 4.2vh; line-height: 1; color: #ffd45e; letter-spacing: 0.04em; }
+    #cupHost h2 { font-size: 4vh; line-height: 1; letter-spacing: 0.06em; }
+    #cupHost header img { width: 7vh; height: 7vh; border-radius: 50%; border: 2px solid #f5c542; object-fit: cover; background: #fff; }
+    #cupHost main { flex: 1; min-height: 0; padding: 2vh 2.4vw 9vh; }
+    #cupHost[data-view="daftar"] [data-for="daftar"], #cupHost[data-view="lawan"] [data-for="lawan"], #cupHost[data-view="juara"] [data-for="juara"] { display: flex; height: 100%; }
+    #cupHost[data-view="bagan"] [data-for="bagan"] { display: block; height: 100%; }
+    .cup-join { gap: 3vw; align-items: stretch; }
+    .cup-code { width: 27vw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6vh; padding: 2vh 1.5vw; border-radius: 2vh; background: rgba(8, 16, 26, 0.82); text-align: center; }
+    .cup-code small { color: #cfe0ec; font-size: 2vh; }
+    .cup-code b { font-size: min(2.4vh, 1.5vw); overflow-wrap: anywhere; }
+    .cup-code strong { color: #ffd45e; font-size: min(8vh, 5.4vw); line-height: 1.1; letter-spacing: 0.12em; margin-right: -0.12em; }
+    #cupQr { width: min(38vh, 22vw); margin-bottom: 1.5vh; border-radius: 1vh; overflow: hidden; background: #fff; }
+    #cupQr svg { display: block; width: 100%; height: auto; }
+    #cupPeople { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.4vh; }
+    .cup-person { display: flex; align-items: center; gap: 0.8vw; min-width: 0; padding: 1vh 0.8vw; border: 2px solid #4f7fa3; border-radius: 1.4vh; background: rgba(13, 24, 36, 0.88); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+    .cup-person.empty { border: 2px dashed rgba(120, 150, 180, 0.35); background: rgba(13, 24, 36, 0.35); cursor: default; }
+    .cup-person.off { opacity: 0.55; }
+    .cup-person img { height: 100%; max-height: 10vh; aspect-ratio: 1; flex: none; object-fit: cover; object-position: top; border-radius: 1vh; background: #1a2a3c; }
+    .cup-person strong { min-width: 0; font-size: min(2.2vh, 1.3vw); line-height: 1.15; overflow-wrap: break-word; }
+    #cupVersus { align-items: center; justify-content: center; gap: 6vw; }
+    #cupVersus > div { width: 30vw; display: grid; justify-items: center; gap: 1.4vh; }
+    #cupVersus b { font-size: 13vh; color: #ffd45e; font-style: italic; text-shadow: 0 0.6vh 0 #7a3b08; }
+    #cupVersus img { width: 40vh; height: 40vh; border-width: 0.6vh; border-radius: 3vh; }
+    #cupVersus strong { font-size: 5vh; line-height: 1.1; margin-top: 1.4vh; }
+    #cupVersus span { font-size: 2.6vh; }
+    #cupVersus em { font-style: normal; font-weight: 800; font-size: 2.6vh; padding: 0.6vh 2vw; border-radius: 99px; background: #24384c; }
+    #cupVersus em.ok { background: #2f8f45; }
+    #cupPodium { align-items: flex-end; justify-content: center; gap: 2vw; }
+    .cup-step { width: 24vw; }
+    .cup-step img { width: 24vh; height: 24vh; border-width: 0.5vh; }
+    .cup-step strong { font-size: 3.6vh; line-height: 1.1; }
+    .cup-step span { font-size: 2vh; margin-bottom: 1.2vh; }
+    .cup-step b { display: grid; place-items: center; font-size: 10vh; line-height: 1; color: rgba(20, 12, 4, 0.75); border-radius: 1.5vh 1.5vh 0 0; }
+    .cup-step.p1 b { height: 32vh; background: linear-gradient(#ffe07a, #d8921c); }
+    .cup-step.p2 b { height: 23vh; background: linear-gradient(#e8eef4, #8c9cab); }
+    .cup-step.p3 b { height: 15vh; background: linear-gradient(#e9a871, #8f5426); }
+    #cupTools { position: absolute; left: 1.4vw; right: 1.4vw; bottom: 1.4vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(6, 12, 20, 0.92); border: 1px solid #23384d; transition: opacity 0.4s; pointer-events: auto; }
+    #cupTools span { flex: 1; min-width: 200px; color: #ffd27a; font-weight: 700; font-size: 16px; }
+    #cupTools .btn { padding: 9px 14px; font-size: 13px; }
+    #cupTools .btn:disabled { opacity: 0.45; cursor: default; }
+    #cupHost.idle:not(.attention) #cupTools:not(:hover):not(:focus-within) { opacity: 0; }
+
     /* Layar admin untuk videotron: index.html?tonton */
     body.tonton { background: #060c14; overflow: hidden; }
     body.tonton #game-wrapper, body.tonton #touch-controls, body.tonton #sysButtons, body.tonton #rotateHint { display: none !important; }
@@ -901,12 +980,13 @@
           <label>Nama pemain <input id="duelName" maxlength="16" autocomplete="nickname"></label>
           <div class="duel-cols">
             <div><b>Room baru</b><button id="duelMake" class="btn btn-primary" type="button">BUAT ROOM</button></div>
-            <div><b>Punya kode room</b><span><input id="duelCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode room" placeholder="KODE"><button id="duelJoin" class="btn btn-primary" type="submit">MASUK</button><button id="duelWatch" class="btn btn-second" type="button">TONTON</button></span></div>
+            <div><b>Punya kode room</b><span><input id="duelCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode room" placeholder="KODE"><button id="duelJoin" class="btn btn-primary" type="submit">MASUK</button><button id="duelWatch" class="btn btn-second" type="button">TONTON</button></span></div>
           </div>
           <p id="duelMsg" role="status"></p>
           <div class="duel-cpu">
             <select id="duelLevel" aria-label="Tingkat lawan komputer"><option value="1">Mudah</option><option value="2" selected>Sedang</option><option value="3">Sulit</option></select>
             <button id="duelCpu" class="btn btn-second" type="button">LATIHAN LAWAN KOMPUTER</button>
+            <button id="cupMake" class="btn btn-second" type="button">BUAT TURNAMEN</button>
             <button id="duelBack" class="btn btn-second" type="button">KEMBALI</button>
           </div>
         </form>
@@ -914,7 +994,7 @@
         <p class="duel-tip touch-tip">Tahan tombol TANGKIS untuk menahan pukulan. Menang dua ronde untuk menang duel.</p>
       </div>
       <div id="duelRoom" class="duel-box hidden">
-        <div class="duel-code"><div><small>KODE ROOM</small><strong id="duelRoomCode"></strong><button id="duelShare" class="btn btn-second" type="button">BAGIKAN TAUTAN</button> <button id="duelShareWatch" class="btn btn-second" type="button">TAUTAN NONTON</button></div><div id="duelQr"></div></div>
+        <div class="duel-code"><div><small id="duelRoomLabel">KODE ROOM</small><strong id="duelRoomCode"></strong><button id="duelShare" class="btn btn-second" type="button">BAGIKAN TAUTAN</button> <button id="duelShareWatch" class="btn btn-second" type="button">TAUTAN NONTON</button></div><div id="duelQr"></div></div>
         <div class="duel-cards">
           <div id="duelMe" class="duel-card"><img alt=""><strong></strong><span></span><em></em></div>
           <b>VS</b>
@@ -934,6 +1014,18 @@
       <div class="btn-row">
         <button id="duelResume" class="btn btn-primary" type="button">LANJUT BERTARUNG</button>
         <button id="duelQuit" class="btn btn-second" type="button">KELUAR DUEL</button>
+      </div>
+    </div>
+    <!-- Turnamen: layar HP peserta -->
+    <div id="cupScreen" class="overlay hidden">
+      <div class="cup-box">
+        <div class="cup-head"><div id="cupMe"></div><div><h2 class="game-title">Turnamen <span id="cupMyCode"></span></h2><p id="cupStatus" role="status"></p></div></div>
+        <div class="btn-row">
+          <button id="cupGo" class="btn btn-primary hidden" type="button">MASUK ROOM</button>
+          <button id="cupPick" class="btn btn-second" type="button">GANTI KARAKTER</button>
+          <button id="cupLeave" class="btn btn-second" type="button">KELUAR TURNAMEN</button>
+        </div>
+        <div id="cupMyTree"></div>
       </div>
     </div>
     <div id="liveBadge" class="live-badge hidden"></div>
@@ -1115,6 +1207,20 @@
   </div>
   <div id="rotateHint">Putar HP supaya layar game lebih besar</div>
 
+  <!-- Turnamen: layar besar dan kendali admin (index.html?layar-turnamen) -->
+  <div id="cupHost" class="hidden">
+    <header><div><small>CHRONICLES OF STIKOM</small><h1>TURNAMEN DUEL</h1></div><h2 id="cupTitle"></h2><img src="assets/game/logo.webp" alt=""></header>
+    <main>
+      <section data-for="daftar" class="cup-join">
+        <div class="cup-code"><div id="cupQr"></div><small>Pindai QR, atau buka</small><b id="cupAddress"></b><small>lalu pilih DUEL dan masukkan kode</small><strong id="cupCode"></strong></div>
+        <div id="cupPeople"></div>
+      </section>
+      <section data-for="bagan" id="cupTree"></section>
+      <section data-for="lawan" id="cupVersus"></section>
+      <section data-for="juara" id="cupPodium"></section>
+    </main>
+    <footer id="cupTools"></footer>
+  </div>
   <script>
     (() => {
       const canvas = document.getElementById('gameCanvas');
@@ -7283,7 +7389,7 @@
         const d = state.duel;
         d.timer = Math.max(0, d.timer - dt);
         if (d.phase === 'fight') d.left = Math.max(0, d.left - dt);
-        if (d.phase === 'over' && d.timer <= 0 && (Math.max(...d.wins) >= DUEL_WINS || d.round >= DUEL_MAX_ROUNDS)) return enterPhase('done');
+        if (d.phase === 'over' && d.timer <= 0 && (Math.max(...d.wins) >= DUEL_WINS || (d.round >= DUEL_MAX_ROUNDS && !(room && room.cup && d.wins[0] === d.wins[1])))) return enterPhase('done'); // Turnamen harus ada pemenangnya
         if (!holdsClock()) return;
         if (d.phase === 'ready' && d.timer <= 0) enterPhase('fight');
         else if (d.phase === 'over' && d.timer <= 0) nextRound();
@@ -7311,7 +7417,9 @@
         endTitle.textContent = win < 0 ? (note ? 'DUEL BERHENTI' : 'SERI!') : d.me < 0 ? `${d.fighters[win].name} MENANG!` : mine ? 'KAMU MENANG!' : 'KAMU KALAH';
         endSubtitle.textContent = note || `${a.name} ${d.wins[0]} - ${d.wins[1]} ${b.name}`;
         showEndButtons(d.me < 0 || (!d.cpu && !(room && room.foe)) ? '' : 'TANDING LAGI', duelAgain, d.me < 0 ? 'BERHENTI MENONTON' : 'KELUAR DUEL');
+        if (room && room.cup) showEndButtons('', duelAgain, 'KEMBALI KE TURNAMEN');
         endScreen.classList.remove('hidden');
+        cupDuelDone(win, note);
       }
       function duelAgain() {
         if (state.duel.cpu) return startPractice(state.duel.cpu);
@@ -7341,10 +7449,11 @@
         document.documentElement.classList.remove('duel', 'watching');
         for (const el of [endScreen, duelMenu, duelScreen, selectScreen]) el.classList.add('hidden');
         titleScreen.classList.remove('hidden');
+        cupBack();
       }
       function toggleDuelMenu(on) {
         const d = state.duel;
-        if (!d || d.phase === 'done') return;
+        if (!d || d.phase === 'done' || (cup && cup.role === 'host')) return;
         d.menu = on;
         state.paused = on && !!d.cpu; // Duel online tidak bisa dijeda
         duelEl('duelMenuNote').textContent = d.cpu ? 'Permainan dijeda.' : 'Duel tetap berjalan selama menu ini terbuka!';
@@ -7514,11 +7623,11 @@
         } catch { /* Tetap lewat server */ }
       }
       // Pembuat room: terima penonton dan buka jalur langsung ke perangkatnya
-      async function addViewer(r, id) {
+      async function addViewer(r, id, vip) { // vip = layar besar turnamen, selalu diterima
         const old = r.viewers.get(id);
         if (old) { old.seen = performance.now(); return; }
-        if (r.viewers.size >= WATCH_MAX) return post({ t: 'full', to: id });
-        const v = { seen: performance.now(), since: performance.now(), wire: null, pc: null };
+        if (r.viewers.size >= WATCH_MAX && !vip) return post({ t: 'full', to: id });
+        const v = { vip, seen: performance.now(), since: performance.now(), wire: null, pc: null };
         r.viewers.set(id, v);
         tellRoom();
         showRoomState();
@@ -7545,7 +7654,7 @@
         for (const [id, v] of r.viewers) {
           if (v.wire) continue;
           if (now - v.seen > 13000) dropViewer(r, id);
-          else if (now - v.since > 8000 && ++server > WATCH_SERVER) {
+          else if (!v.vip && now - v.since > 8000 && ++server > WATCH_SERVER) {
             post({ t: 'full', to: id });
             dropViewer(r, id);
           }
@@ -7601,9 +7710,10 @@
         post(msg);
       }
       async function enterRoom(code, host, name, watch = false) {
+        const match = room && room.code === code ? room.cup : null; // Pertandingan turnamen, bila ada
         closeRoom();
         const r = room = {
-          code, host, watch, viewers: new Map(), watchers: 0, hostId: '', hostInfo: null, lastWatch: 0, lastTv: 0, lastTvSlow: 0, foeMsg: null, foe: null, fast: null, pc: null, link: null, match: 0, seen: 0, stateSeen: performance.now(), lastSend: 0, ping: 0, theirClock: null, full: false, note: '', since: performance.now(),
+          code, host, watch, cup: match, viewers: new Map(), watchers: 0, hostId: '', hostInfo: null, lastWatch: 0, lastTv: 0, lastTvSlow: 0, foeMsg: null, foe: null, fast: null, pc: null, link: null, match: 0, seen: 0, stateSeen: performance.now(), lastSend: 0, ping: 0, theirClock: null, full: false, note: '', since: performance.now(),
           me: { id: Math.random().toString(36).slice(2, 10), name, kind: state.heroKind, ready: false, loaded: 0 }
         };
         try { if (name) localStorage.setItem('stikom-duel-nama', name); } catch { /* Tidak apa-apa */ }
@@ -7622,7 +7732,7 @@
           if (r.foe && (!state.duel || state.duel.phase === 'done') && performance.now() - r.seen > 9000) foeLeft('Lawan terputus dari room.');
           showRoomState();
         }, 1000);
-        if (watch) post({ t: 'watch' });
+        if (watch) post({ t: 'watch', vip: !!r.cup });
         showRoom();
       }
       function closeRoom() {
@@ -7638,10 +7748,11 @@
         if (r.pc) r.pc.close();
         Object.assign(r, { foe: null, fast: null, pc: null, note: text });
         r.me.ready = false;
-        if (d && d.phase !== 'done') {
+        if (d && d.phase !== 'done' && Math.max(...d.wins) >= DUEL_WINS) enterPhase('done');
+        else if (d && d.phase !== 'done') {
           d.wins[d.me] = Math.max(DUEL_WINS, d.wins[d.me]);
           finishDuel(d.me, text);
-        } else if (d && !endScreen.classList.contains('hidden')) showEndButtons('', duelAgain, 'KELUAR DUEL');
+        } else if (d && !r.cup && !endScreen.classList.contains('hidden')) showEndButtons('', duelAgain, 'KELUAR DUEL');
         tellRoom(); // Penonton ikut tahu
         showRoomState();
       }
@@ -7655,7 +7766,7 @@
         }
         if (r.link && now - r.lastWatch > 4800) {
           r.lastWatch = now;
-          post({ t: 'watch' });
+          post({ t: 'watch', vip: !!r.cup });
         }
         if (r.hostInfo && now - r.seen > 9000 && (!d || d.phase === 'done')) Object.assign(r, { hostInfo: null, foe: null, since: 0 });
         if (d && d.phase === 'done' && now - d.doneAt > 8000 && !endScreen.classList.contains('hidden')) { // Kembali ke room, menunggu duel berikutnya
@@ -7684,7 +7795,8 @@
         }
         if (m.from !== r.hostId) return;
         if (m.t === 'bye') {
-          if (running) finishDuel(1, `${d.fighters[0].name} meninggalkan duel.`);
+          if (running && Math.max(...d.wins) >= DUEL_WINS) enterPhase('done');
+          else if (running) finishDuel(1, `${d.fighters[0].name} meninggalkan duel.`);
           Object.assign(r, { hostInfo: null, foe: null, watchers: 0, note: 'Room ditutup oleh pembuatnya.' });
           showRoomState();
         }
@@ -7710,7 +7822,7 @@
         const r = room, now = performance.now();
         if (!r || !m || m.from === r.me.id) return;
         if (r.watch) return onWatchMessage(r, m, now);
-        if (r.host && m.t === 'watch') return void addViewer(r, m.from);
+        if (r.host && m.t === 'watch') return void addViewer(r, m.from, m.vip);
         if (r.host && r.viewers.has(m.from)) {
           if (m.t === 'sdp' && m.to === r.me.id) onSdp(r, m.sdp, m.from);
           if (m.t === 'bye' && !r.viewers.get(m.from).wire) dropViewer(r, m.from);
@@ -7719,7 +7831,7 @@
         const known = !!r.foe && r.foe.id === m.from;
         if (m.t === 'room') {
           if (m.host === r.host) { // Kode yang sama kebetulan dipakai room lain
-            if (r.host && !r.foe && r.me.id > m.from) enterRoom(duelCode(), true, r.me.name).catch(() => {});
+            if (r.host && !r.foe && !r.cup && r.me.id > m.from) enterRoom(duelCode(), true, r.me.name).catch(() => {});
             return;
           }
           if (!r.host && m.to && m.to !== r.me.id) { r.full = !r.foe; return showRoomState(); }
@@ -7858,7 +7970,11 @@
         ensureAudio();
         const name = cleanName(duelEl('duelName').value), code = host ? duelCode() : cleanCode(duelEl('duelCode').value);
         if (!name && !watch) { duelMessage('Isi nama dulu.'); return duelEl('duelName').focus(); }
-        if (!host && code.length !== 4) { duelMessage('Kode room terdiri dari 4 huruf atau angka.'); return duelEl('duelCode').focus(); }
+        if (!host && !watch && code.length === 5) { // Kode turnamen
+          duelMessage('');
+          return openSelect(() => cupJoin(code, name), 'Turnamen: pilih karaktermu.');
+        }
+        if (!host && code.length !== 4) { duelMessage('Kode room 4 huruf, kode turnamen 5 huruf.'); return duelEl('duelCode').focus(); }
         duelMessage('Menyambung...');
         const buttons = ['duelMake', 'duelJoin', 'duelWatch', 'duelCpu', 'duelBack'].map(duelEl);
         buttons.forEach((b) => { b.disabled = true; });
@@ -7875,25 +7991,18 @@
         duelEl('duelHome').classList.add('hidden');
         duelEl('duelRoom').classList.remove('hidden');
         duelScreen.classList.remove('hidden');
-        duelEl('duelRoomCode').textContent = room.code;
+        duelEl('duelRoomCode').textContent = room.cup ? (room.cup.title === 'JUARA 3' ? 'PEREBUTAN JUARA 3' : room.cup.title) : room.code;
+        duelEl('duelRoomLabel').textContent = room.cup ? 'PERTANDINGAN TURNAMEN' : 'KODE ROOM';
         if (!room.watch) room.me.kind = state.heroKind;
         duelEl('duelRoom').classList.toggle('watch', room.watch);
         tellRoom();
         showRoomState();
         drawDuelQr();
       }
-      async function drawDuelQr() {
+      function drawDuelQr() {
         const r = room, box = duelEl('duelQr');
         box.innerHTML = '';
-        if (!r.host || !ONLINE) return;
-        try {
-          await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
-          if (room !== r) return;
-          const qr = window.qrcode(0, 'M');
-          qr.addData(duelUrl());
-          qr.make();
-          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-        } catch { /* Kode room tetap bisa diketik */ }
+        if (r.host && ONLINE && !r.cup) drawQr(box, duelUrl());
       }
       function showRoomState() {
         const r = room;
@@ -7914,6 +8023,7 @@
         const lost = !r.foe && !r.host && !r.hostInfo && performance.now() - r.since > 5000;
         let text = r.fast ? 'Tersambung langsung antar-perangkat.' : 'Tersambung lewat server.';
         if (r.full) text = r.watch ? 'Penonton room ini sudah penuh.' : 'Room ini sudah berisi dua pemain. Kamu bisa menonton duelnya.';
+        else if (!r.foe && r.cup) text = `Menunggu ${r.cup.foe} masuk...`;
         else if (!r.foe && r.note) text = r.note;
         else if (!r.foe) text = r.host ? 'Minta temanmu memilih DUEL, lalu memasukkan kode ini.' : r.watch && r.hostInfo ? 'Menunggu pemain kedua masuk.' : lost ? 'Room belum ditemukan. Periksa kodenya, atau minta temanmu membuka room itu.' : 'Mencari room...';
         else if (r.watch) text = 'Kamu menonton. Duel tampil otomatis saat kedua pemain siap.';
@@ -7956,7 +8066,10 @@
         selectScreen.classList.add('hidden');
         if (room) showRoom();
       }, 'Pilih karakter untuk duel.'));
-      on('duelLeave', leaveDuel);
+      on('duelLeave', () => {
+        if (cup) cup.left = true; // Jangan langsung masuk lagi
+        leaveDuel();
+      });
       const shareRoom = async (url, text) => {
         try {
           if (navigator.share && coarsePointer) await navigator.share({ title: 'Duel Chronicles of STIKOM', text, url });
@@ -7971,7 +8084,10 @@
       on('duelShare', () => shareRoom(duelUrl(), `Ayo duel di Chronicles of STIKOM! Kode room: ${room.code}`));
       on('duelShareWatch', () => shareRoom(duelUrl('tonton-duel'), 'Tonton duel di Chronicles of STIKOM!'));
       on('duelResume', () => toggleDuelMenu(false));
-      on('duelQuit', leaveDuel);
+      on('duelQuit', () => {
+        if (cup) cup.left = true;
+        leaveDuel();
+      });
       window.addEventListener('pagehide', () => { if (room) post({ t: 'bye' }); });
 
       // ---------- Tampilan ----------
@@ -8030,11 +8146,515 @@
         ctx.drawImage(panelSprite(104, 74, true), W / 2 - 52, 18);
         const ping = room && !d.cpu ? Math.round(room.ping) : 0;
         outlinedText(String(Math.ceil(d.left)), W / 2, 63, 36, d.phase === 'fight' && d.left <= 10 ? '#ff8c78' : '#ffffff', 'center');
-        outlinedText(d.cpu ? 'LATIHAN' : d.me < 0 ? 'NONTON' : ping ? `${ping} ms` : 'DUEL', W / 2, 82, 11, ping > 220 ? '#ff9c8c' : '#9beeff', 'center');
-        if (room && !d.cpu && room.watchers) outlinedText(`${room.watchers} penonton`, W / 2, 110, 13, '#ffe9b8', 'center');
+        outlinedText(d.cpu ? 'LATIHAN' : d.me < 0 ? (room && room.cup ? room.cup.title : 'NONTON') : ping ? `${ping} ms` : 'DUEL', W / 2, 82, room && room.cup && d.me < 0 && room.cup.title.length > 10 ? 9 : 11, ping > 220 ? '#ff9c8c' : '#9beeff', 'center');
+        if (room && !d.cpu && !room.cup && room.watchers) outlinedText(`${room.watchers} penonton`, W / 2, 110, 13, '#ffe9b8', 'center');
         if (state.bannerTimer > 0) drawBanner();
         ctx.restore();
       }
+
+      // ============================================================
+      // 10. TURNAMEN DUEL: sistem gugur 4-16 pemain, satu duel bergantian, juara 1-3
+      // Layar besar (index.html?layar-turnamen) memegang daftar pemain, bagan, dan hasil; semuanya tersimpan di browsernya.
+      // Saat admin memulai pertandingan, HP kedua pemain masuk ke room duel yang sama secara otomatis dan layar besar menontonnya.
+      // Hasil dikirim oleh kedua HP dan oleh siaran di layar besar; yang datang pertama dicatat. Duel yang terputus diputuskan admin.
+      // Saluran: "lomba-CUP-KODE" (peserta ke layar besar) dan "lomba-CUP-KODE-host" (layar besar ke peserta).
+      // ============================================================
+      const CUP_MIN = 4, CUP_MAX = 16, CUP_RESULT = 6500; // CUP_RESULT = lama layar pemenang sebelum kembali ke bagan
+      const CUP_HOST_KEY = 'stikom-turnamen', CUP_ME_KEY = 'stikom-turnamen-peserta';
+      const cupScreen = duelEl('cupScreen'), cupHost = duelEl('cupHost');
+      let cup = null; // { role: 'host' | 'player', code, link, ... }
+
+      // ---------- Bagan ----------
+      // order = nomor pemain di babak pertama (null = kosong, lawannya langsung lolos). Isi babak berikutnya selalu dihitung ulang
+      // dari hasil, jadi membetulkan satu hasil otomatis membatalkan pertandingan sesudahnya yang pesertanya berubah.
+      function cupSeeds(n) {
+        let seeds = [1], size = 1;
+        while (size < n) {
+          size *= 2;
+          seeds = seeds.flatMap((s) => [s, size + 1 - s]);
+        }
+        const list = Array.from({ length: n }, (_, i) => i);
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        return seeds.map((s) => (s <= n ? list[s - 1] : null));
+      }
+      function cupTree(order, res) { // -1 = belum diketahui
+        const total = Math.log2(order.length), rounds = [];
+        const settle = (m) => {
+          const { a, b } = m, r = res[m.id];
+          m.bye = a === null || b === null;
+          m.w = m.bye ? (a === null ? b : a) : r && r.a === a && r.b === b && (r.w === a || r.w === b) ? r.w : -1;
+          m.l = m.w < 0 || m.bye ? -1 : m.w === a ? b : a;
+          m.s = m.w >= 0 && !m.bye ? r.s : null;
+          m.ready = !m.bye && a >= 0 && b >= 0 && m.w < 0;
+          return m;
+        };
+        let slots = order;
+        for (let r = 0; r < total; r++) {
+          const left = 2 ** (total - r), title = left === 2 ? 'FINAL' : left === 4 ? 'SEMIFINAL' : left === 8 ? 'PEREMPAT FINAL' : `${left} BESAR`;
+          const list = [];
+          for (let i = 0; i < slots.length / 2; i++) list.push(settle({ id: `${r}-${i}`, r, i, title, a: slots[2 * i], b: slots[2 * i + 1] }));
+          rounds.push(list);
+          slots = list.map((m) => m.w);
+        }
+        const final = rounds[total - 1][0], semi = rounds[total - 2];
+        const third = settle({ id: 't', r: total - 1, i: 1, title: 'JUARA 3', a: semi[0].l, b: semi[1].l });
+        const list = [...rounds.slice(0, -1).flat(), third, final]; // Urutan bermain
+        return { rounds, third, final, list, next: list.find((m) => m.ready) || null, done: final.w >= 0 && third.w >= 0 };
+      }
+      const cupMatch = (tree, id) => tree.list.find((m) => m.id === id);
+
+      // Gambar bagan dua sisi: babak awal di kiri dan kanan, final di tengah
+      const cupText = (s) => String(s).replace(/[<>&"]/g, '');
+      function cupSvg(tree, players, { callId = '', me = -1, admin = false } = {}) {
+        const R = tree.rounds.length, cols = 2 * R - 1, step = 1264 / cols, bw = Math.min(250, step - 20), bh = 56, top = 20, height = 600;
+        const pos = (m) => {
+          if (m.id === 't') return [640, top + height / 2 + 150];
+          if (m === tree.final) return [640, top + height / 2];
+          const half = tree.rounds[m.r].length / 2, right = m.i >= half, i = m.i % half;
+          return [640 + (right ? 1 : -1) * step * (R - 1 - m.r), top + height * (i + 0.5) / half];
+        };
+        let lines = '', boxes = '';
+        const label = (x, y, text, size = 15, cls = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" class="cb-label ${cls}">${text}</text>`;
+        for (const m of tree.list) {
+          const [x, y] = pos(m), dir = x < 640 ? 1 : -1;
+          if (m.id !== 't' && m !== tree.final) {
+            const to = tree.rounds[m.r + 1][m.i >> 1], [tx, ty] = pos(to), x1 = x + dir * bw / 2, x2 = tx - dir * bw / 2, mid = (x1 + x2) / 2;
+            lines += `<path d="M${x1} ${y}H${mid}V${ty}H${x2}" class="cb-line${m.w >= 0 ? ' on' : ''}"/>`;
+          }
+          const cls = `cb-match${m.id === callId ? ' live' : ''}${m.ready ? ' ready' : ''}${m === tree.final ? ' final' : ''}`;
+          boxes += `<g class="${cls}" data-id="${m.id}" transform="translate(${x - bw / 2} ${y - bh / 2})"${admin && !m.bye && m.a >= 0 && m.b >= 0 ? ' role="button" tabindex="0"' : ''}><rect width="${bw}" height="${bh}" rx="8" class="cb-box"/>`;
+          [m.a, m.b].forEach((p, i) => {
+            const known = p !== null && p >= 0, win = known && m.w === p && !m.bye, py = i * bh / 2;
+            const name = known ? cupText(players[p].n) : p === null ? 'langsung lolos' : '\u2014';
+            if (win) boxes += `<rect x="2" y="${py + 2}" width="${bw - 4}" height="${bh / 2 - 4}" rx="6" class="cb-win"/>`;
+            boxes += `<text x="10" y="${py + 20}" font-size="15" class="cb-name${win ? ' win' : known && m.w >= 0 && !m.bye ? ' lose' : known ? '' : ' none'}${p === me && known ? ' me' : ''}"${name.length * 8.6 > bw - 40 ? ` textLength="${bw - 40}" lengthAdjust="spacingAndGlyphs"` : ''}>${name}</text>`;
+            if (m.s) boxes += `<text x="${bw - 10}" y="${py + 20}" font-size="15" text-anchor="end" class="cb-name${win ? ' win' : ' lose'}">${m.s[i]}</text>`;
+            else if (win) boxes += `<text x="${bw - 10}" y="${py + 20}" font-size="15" text-anchor="end" class="cb-name win">\u2713</text>`;
+          });
+          boxes += `<path d="M6 ${bh / 2}H${bw - 6}" class="cb-split"/></g>`;
+        }
+        const heads = tree.rounds.slice(0, -1).map((list, r) => [-1, 1].map((d) => label(640 + d * step * (R - 1 - r), 12, list[0].title, 14)).join('')).join('');
+        const champion = tree.final.w >= 0 ? label(640, top + 205, cupText(players[tree.final.w].n), 26, 'gold') : '';
+        return `<svg viewBox="0 0 1280 630" class="cup-bracket">${heads}${lines}${boxes}${label(640, top + height / 2 - 42, 'FINAL', 22, 'gold')}${champion}${champion && label(640, top + 170, 'JUARA 1', 15)}${label(640, top + height / 2 + 110, 'PEREBUTAN JUARA 3', 14)}</svg>`;
+      }
+
+      // ---------- Layar besar ----------
+      const cupSave = () => {
+        const { code, phase, players, order, res, call } = cup;
+        try { localStorage.setItem(CUP_HOST_KEY, JSON.stringify({ code, phase, players: players.map(({ d, n, k }) => ({ d, n, k })), order, res, call })); } catch { /* Bagan tetap ada selama halaman terbuka */ }
+      };
+      async function cupOpenHost(fresh = false) {
+        if (lomba.link) return toast('Kamu sedang ikut lomba. Keluar dari lomba dulu.');
+        cupClose();
+        if (room || state.duel) leaveDuel();
+        let saved = null;
+        if (!fresh) try { saved = JSON.parse(localStorage.getItem(CUP_HOST_KEY) || 'null'); } catch { /* Mulai baru */ }
+        const c = cup = { role: 'host', code: duelCode() + duelCode()[0], phase: 'daftar', players: [], order: [], res: {}, call: null, link: null, sentAt: 0, tried: 0, pick: '', error: '', podium: false, ...(saved || {}) };
+        c.players.forEach((p) => { p.seen = 0; });
+        if (c.call && c.call.done) c.call = null;
+        c.podium = c.phase === 'selesai';
+        history.replaceState(null, '', location.pathname + (location.search.includes('layar-turnamen') ? location.search : '?layar-turnamen'));
+        document.documentElement.classList.add('cup', 'cup-host');
+        cupSave();
+        cupDraw();
+        c.beat = setInterval(cupHostBeat, 500);
+        await cupConnect(c, (m) => cupFromPlayer(m));
+        cupQr();
+      }
+      async function cupConnect(c, listen) {
+        try {
+          const link = await openRoom('CUP-' + c.code, c.role === 'host', (m) => { if (cup === c) listen(m); }, (s) => { c.status = s; });
+          if (cup !== c) return link.close();
+          c.link = link;
+          c.error = '';
+          if (c.role === 'host') cupSend();
+          else cupSendMe();
+        } catch (err) {
+          c.error = 'Gagal tersambung: ' + err.message;
+          setTimeout(() => { if (cup === c) cupConnect(c, listen); }, 4000);
+        }
+        if (cup === c && c.role === 'player') cupDrawPlayer();
+      }
+      function cupClose() {
+        const c = cup;
+        if (!c) return;
+        clearInterval(c.beat);
+        if (c.link) c.link.close();
+        cup = null;
+        document.documentElement.classList.remove('cup', 'cup-host', 'cup-live');
+        cupHost.classList.add('hidden');
+        cupScreen.classList.add('hidden');
+      }
+      const cupPost = (msg) => {
+        if (cup && cup.link) Promise.resolve(cup.link.send(msg)).catch(() => {}); // Dikirim ulang oleh detak berikutnya
+      };
+      function cupSend() {
+        const { phase, players, order, res, call } = cup;
+        cup.sentAt = performance.now();
+        cupPost({ t: 'cup', phase, ps: players.map(({ d, n, k }) => [d, n, k]), order, res, call: call && { room: call.room, id: call.id, a: call.a, b: call.b, title: call.title } });
+      }
+      function cupChanged() {
+        if (cup.order.length) cup.phase = cupTree(cup.order, cup.res).done ? 'selesai' : 'main';
+        cupSave();
+        cupSend();
+        cupDraw();
+      }
+      const cupOnline = (p) => performance.now() - p.seen < 13000 && p.seen > 0;
+
+      function cupFromPlayer(m) {
+        if (!m || !m.id) return;
+        const c = cup, now = performance.now();
+        let p = c.players.find((q) => q.d === m.id);
+        if (m.t === 'keluar') {
+          if (p && c.phase === 'daftar') {
+            c.players.splice(c.players.indexOf(p), 1);
+            cupChanged();
+          } else if (p) p.seen = 0;
+          return;
+        }
+        if (m.t !== 'aku') return;
+        const name = cleanName(m.name), kind = HEROES[m.kind] ? m.kind : 'knight';
+        if (c.banned && c.banned.includes(m.id)) return;
+        if (!p && c.phase === 'daftar' && name && c.players.length < CUP_MAX) {
+          let n = name;
+          for (let i = 2; c.players.some((q) => q.n.toLowerCase() === n.toLowerCase()); i++) n = `${name.slice(0, 13)} ${i}`;
+          p = { d: m.id, n, k: kind, seen: now };
+          c.players.push(p);
+          sfx.powerup();
+          cupChanged();
+        } else if (!p) { // Ganti HP atau browser di tengah turnamen: kenali dari namanya, selama perangkat lamanya sudah tidak aktif
+          p = c.players.find((q) => q.n.toLowerCase() === name.toLowerCase() && !cupOnline(q));
+          if (!p || c.phase === 'daftar') return;
+          p.d = m.id;
+          p.seen = now;
+          cupChanged();
+        }
+        p.seen = now;
+        if (p.k !== kind) {
+          p.k = kind;
+          cupChanged();
+        }
+        if (m.res && c.call && m.res.room === c.call.room && !c.call.done) {
+          if (m.res.ok) cupRecord(m.res.room, m.res.w, m.res.s);
+          else if (!c.call.trouble) {
+            c.call.trouble = `Duel terputus, dilaporkan dari HP ${p.n}.`;
+            cupDraw();
+          }
+        }
+      }
+
+      function cupLock() {
+        const c = cup;
+        if (c.players.length < CUP_MIN) return;
+        c.order = cupSeeds(c.players.length);
+        c.res = {};
+        sfx.victory();
+        cupChanged();
+      }
+      function cupStart(id) { // Mulai atau ulangi pertandingan
+        const c = cup, m = cupMatch(cupTree(c.order, c.res), id);
+        if (!m || m.bye || m.a < 0 || m.b < 0) return;
+        if (c.call) cupEndCall(true);
+        delete c.res[id];
+        c.call = { room: duelCode(), id, a: m.a, b: m.b, title: m.title };
+        c.podium = false;
+        c.pick = '';
+        c.tried = 0;
+        cupChanged();
+        cupHostBeat();
+      }
+      function cupRecord(code, side, score) { // side: 0 = pemain a, 1 = pemain b
+        const c = cup, call = c.call;
+        if (!call || call.done || call.room !== code || (side !== 0 && side !== 1)) return;
+        c.res[call.id] = { a: call.a, b: call.b, w: side ? call.b : call.a, s: Array.isArray(score) ? score.slice(0, 2).map(Number) : null };
+        call.done = true;
+        call.trouble = '';
+        call.doneAt = performance.now();
+        cupChanged();
+      }
+      function cupSetWinner(id, pid) { // Keputusan admin. pid < 0 = hapus hasil
+        const c = cup, m = cupMatch(cupTree(c.order, c.res), id);
+        if (!m) return;
+        if (pid < 0) delete c.res[id];
+        else c.res[id] = { a: m.a, b: m.b, w: pid, s: null };
+        c.pick = '';
+        if (c.call && (c.call.id === id || !cupMatch(cupTree(c.order, c.res), c.call.id).ready)) return cupEndCall();
+        cupChanged();
+        c.podium = c.phase === 'selesai' && pid >= 0;
+        cupDraw();
+      }
+      function cupEndCall(quiet = false) {
+        cup.call = null;
+        if (room || state.duel) leaveDuel();
+        if (quiet) return;
+        cupChanged();
+        if (cup.phase === 'selesai') {
+          cup.podium = true;
+          sfx.victory();
+          cupDraw();
+        }
+      }
+      function cupHostBeat() {
+        const c = cup, now = performance.now(), call = c.call;
+        if (now - c.sentAt > 3000) cupSend();
+        if (call && call.done && now - call.doneAt > CUP_RESULT) return cupEndCall();
+        if (call && !call.done && (!room || room.code !== call.room) && now - c.tried > 3000) {
+          c.tried = now;
+          const joined = enterRoom(call.room, false, '', true);
+          if (room) room.cup = call;
+          joined.catch(() => {});
+        }
+        cupDraw();
+      }
+
+      // Semua gambar layar besar dibuat dari keadaan; hanya diganti bila isinya berubah
+      const cupHtml = (id, html) => {
+        const el = duelEl(id);
+        if (el.dataset.html === html) return;
+        el.dataset.html = html;
+        el.innerHTML = html;
+      };
+      const cupFace = (p, extra = '') => `<div class="cup-face ${extra}"><img src="${bustOf(p.k)}" alt=""><strong>${cupText(p.n)}</strong><span>${HEROES[p.k].name}</span></div>`;
+      function cupDraw() {
+        const c = cup;
+        if (!c || c.role !== 'host') return;
+        const d = state.duel, call = c.call, tree = c.order.length ? cupTree(c.order, c.res) : null;
+        const live = !!call && !!d && d.phase !== 'wait' && (d.phase !== 'done' || call.done || performance.now() - d.doneAt < 4000);
+        document.documentElement.classList.toggle('cup-live', live);
+        cupHost.classList.remove('hidden');
+        const view = live ? 'live' : c.phase === 'daftar' ? 'daftar' : call && !call.done ? 'lawan' : c.podium && tree.done ? 'juara' : 'bagan';
+        cupHost.dataset.view = view;
+        duelEl('cupCode').textContent = c.code;
+        duelEl('cupAddress').textContent = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
+        const titles = { daftar: `PESERTA ${c.players.length}/${CUP_MAX}`, lawan: call && call.title, juara: 'PARA JUARA', bagan: 'BAGAN PERTANDINGAN', live: '' };
+        duelEl('cupTitle').textContent = titles[view] === 'JUARA 3' ? 'PEREBUTAN JUARA 3' : titles[view];
+        if (view === 'daftar') {
+          cupHtml('cupPeople', Array.from({ length: CUP_MAX }, (_, i) => {
+            const p = c.players[i];
+            return p ? `<button class="cup-person${cupOnline(p) ? '' : ' off'}" data-d="${cupText(p.d)}" title="Klik untuk mengeluarkan"><img src="${bustOf(p.k)}" alt=""><strong>${cupText(p.n)}</strong></button>` : '<div class="cup-person empty"></div>';
+          }).join(''));
+        }
+        if (view === 'bagan') cupHtml('cupTree', cupSvg(tree, c.players, { admin: true }));
+        if (view === 'lawan') {
+          const status = (info, p) => `<em class="${info && info.ready ? 'ok' : ''}">${info ? (info.ready ? 'SIAP' : 'Sudah di room') : cupOnline(p) ? 'Sedang masuk room' : 'HP belum tersambung'}</em>`;
+          const A = c.players[call.a], B = c.players[call.b], r = room && room.code === call.room ? room : {};
+          cupHtml('cupVersus', `<div>${cupFace(A)}${status(r.hostInfo, A)}</div><b>VS</b><div>${cupFace(B)}${status(r.foe, B)}</div>`);
+        }
+        if (view === 'juara') {
+          const place = [[tree.final.l, 2], [tree.final.w, 1], [tree.third.w, 3]];
+          cupHtml('cupPodium', place.map(([p, n]) => `<div class="cup-step p${n}">${cupFace(c.players[p])}<b>${n}</b></div>`).join(''));
+        }
+        // Tombol admin
+        const pick = c.pick && tree ? cupMatch(tree, c.pick) : null, btn = (act, text, main, extra = '') => `<button class="btn ${main ? 'btn-primary' : 'btn-second'}" data-act="${act}" ${extra}>${text}</button>`;
+        const pid = (m) => [m.a, m.b].map((p) => btn('win', `Menang: ${cupText(c.players[p].n)}`, false, `data-id="${m.id}" data-p="${p}"`)).join('');
+        const note = [], tools = [];
+        if (c.error || (ONLINE && c.status && c.status !== 'ok')) note.push(c.error || 'Sambungan ke server terputus, mencoba lagi...');
+        if (pick) {
+          note.push(`${pick.title}: ${cupText(c.players[pick.a].n)} lawan ${cupText(c.players[pick.b].n)}`);
+          tools.push(btn('start', pick.w >= 0 ? 'Ulangi duel' : 'Mulai duel ini', true, `data-id="${pick.id}"`), pid(pick));
+          if (pick.w >= 0) tools.push(btn('win', 'Hapus hasil', false, `data-id="${pick.id}" data-p="-1"`));
+          tools.push(btn('close', 'Tutup'));
+        } else if (c.phase === 'daftar') {
+          if (c.players.length < CUP_MIN) note.push(`Butuh minimal ${CUP_MIN} peserta.`);
+          tools.push(btn('lock', 'TUTUP PENDAFTARAN DAN ACAK BAGAN', true, c.players.length < CUP_MIN ? 'disabled' : ''));
+        } else if (call && !call.done) {
+          if (call.trouble) note.push(call.trouble);
+          tools.push(btn('start', 'Ulangi duel', !!call.trouble, `data-id="${call.id}"`), pid(call), btn('cancel', 'Kembali ke bagan'));
+        } else if (!call && tree.next) {
+          const m = tree.next, off = [m.a, m.b].filter((p) => !cupOnline(c.players[p])).map((p) => cupText(c.players[p].n));
+          note.push(`Berikutnya, ${m.title}: ${cupText(c.players[m.a].n)} lawan ${cupText(c.players[m.b].n)}${off.length ? `. Belum tersambung: ${off.join(', ')}` : ''}`);
+          tools.push(btn('start', 'MULAI PERTANDINGAN', true, `data-id="${m.id}"`));
+        } else if (!call && tree.done) tools.push(btn('podium', c.podium ? 'Lihat bagan' : 'Lihat juara', true));
+        if (!call) tools.push(btn('new', 'Turnamen baru'));
+        tools.push(btn('full', 'Layar penuh'));
+        cupHtml('cupTools', `<span>${note.join(' ')}</span>${tools.join('')}`);
+        cupHost.classList.toggle('attention', !!pick || !!(call && call.trouble));
+      }
+      async function drawQr(box, url) {
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+          const qr = window.qrcode(0, 'M');
+          qr.addData(url);
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        } catch { /* Kode tetap bisa diketik */ }
+      }
+      const cupQr = () => drawQr(duelEl('cupQr'), `${location.origin}${location.pathname}?turnamen=${cup.code}`);
+
+      cupHost.addEventListener('click', (e) => {
+        ensureAudio();
+        const el = e.target.closest('[data-act], .cup-person[data-d], .cb-match[role]');
+        if (!el || !cup) return;
+        const { act, id, p, d } = el.dataset;
+        if (d) {
+          const who = cup.players.find((q) => q.d === d);
+          if (who && confirm(`Keluarkan ${who.n} dari turnamen?`)) {
+            cup.players.splice(cup.players.indexOf(who), 1);
+            cup.banned = [...(cup.banned || []), d];
+            cupChanged();
+          }
+          return;
+        }
+        if (!act) cup.pick = cup.call ? '' : id;
+        if (act === 'lock') return cupLock();
+        if (act === 'start') return cupStart(id);
+        if (act === 'win') return cupSetWinner(id, Number(p));
+        if (act === 'cancel') return cupEndCall();
+        if (act === 'close') cup.pick = '';
+        if (act === 'podium') cup.podium = !cup.podium;
+        if (act === 'full') {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen().catch(() => {});
+        }
+        if (act === 'new' && (!cup.players.length || confirm('Buat turnamen baru? Peserta dan bagan yang sekarang dihapus.'))) return void cupOpenHost(true);
+        cupDraw();
+      });
+      let cupIdle; // Tombol admin hilang sendiri supaya layar besar bersih
+      for (const type of ['pointermove', 'click']) window.addEventListener(type, () => {
+        if (!cup || cup.role !== 'host') return;
+        cupHost.classList.remove('idle');
+        clearTimeout(cupIdle);
+        cupIdle = setTimeout(() => cupHost.classList.add('idle'), 4000);
+      });
+
+      // ---------- HP peserta ----------
+      function cupJoin(code, name, id = '') {
+        if (lomba.link) return toast('Kamu sedang ikut lomba. Keluar dari lomba dulu.');
+        cupClose();
+        const c = cup = { role: 'player', code, name, id: id || Math.random().toString(36).slice(2, 12), link: null, data: null, seen: 0, since: performance.now(), lastRoom: '', tried: 0, res: null };
+        try {
+          localStorage.setItem(CUP_ME_KEY, JSON.stringify({ code, name, id: c.id, at: Date.now() }));
+          localStorage.setItem('stikom-duel-nama', name);
+        } catch { /* Tidak apa-apa */ }
+        document.documentElement.classList.add('cup');
+        for (const el of [duelScreen, selectScreen]) el.classList.add('hidden');
+        cupScreen.classList.remove('hidden');
+        c.beat = setInterval(cupPlayerBeat, 1000);
+        cupAwake();
+        cupDrawPlayer();
+        cupConnect(c, cupFromHost);
+      }
+      function cupAwake() { // Layar HP jangan mati selama menunggu giliran
+        if (cup && cup.role === 'player' && navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {});
+      }
+      document.addEventListener('visibilitychange', () => {
+        cupAwake();
+        if (cup && cup.role === 'player' && document.visibilityState === 'visible') cupSendMe();
+      });
+      function cupSendMe() {
+        cup.sentAt = performance.now();
+        cupPost({ t: 'aku', id: cup.id, name: cup.name, kind: state.heroKind, res: cup.res });
+      }
+      function cupQuit() {
+        cupPost({ t: 'keluar', id: cup.id });
+        try { localStorage.removeItem(CUP_ME_KEY); } catch { /* Tidak apa-apa */ }
+        const c = cup, link = c.link;
+        c.link = null; // Ditutup setelah pesan pamit sempat terkirim
+        setTimeout(() => { if (link) link.close(); }, 1500);
+        cupClose();
+        leaveDuel();
+      }
+      const cupMyCall = () => {
+        const c = cup, call = c && c.data && c.data.call;
+        return call && c.pid >= 0 && (call.a === c.pid || call.b === c.pid) && !(c.res && c.res.room === call.room) ? call : null;
+      };
+      function cupFromHost(m) {
+        if (!m || m.t !== 'cup' || !Array.isArray(m.ps)) return;
+        const c = cup;
+        c.seen = performance.now();
+        c.data = { ...m, ps: m.ps.map(([d, n, k]) => ({ d, n: cleanName(n), k: HEROES[k] ? k : 'knight' })) };
+        c.pid = c.data.ps.findIndex((p) => p.d === c.id);
+        if (c.pid >= 0) c.joined = true;
+        const call = cupMyCall();
+        if (room && room.cup && (!m.call || room.cup.room !== m.call.room)) leaveDuel(); // Pertandingan ditutup atau diulang admin
+        if (call && call.room !== c.lastRoom) cupEnter(call);
+        cupDrawPlayer();
+      }
+      async function cupEnter(call) {
+        const c = cup, host = call.a === c.pid, foe = c.data.ps[host ? call.b : call.a];
+        c.lastRoom = call.room;
+        c.left = false;
+        c.tried = performance.now();
+        pickedHero = null;
+        if (room || state.duel) leaveDuel();
+        selectScreen.classList.add('hidden');
+        cupScreen.classList.add('hidden');
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        sfx.victory();
+        const joined = enterRoom(call.room, host, c.data.ps[c.pid].n);
+        room.cup = { ...call, foe: foe.n };
+        try { await joined; } catch { /* Dicoba lagi oleh cupPlayerBeat */ }
+      }
+      function cupPlayerBeat() {
+        const c = cup, now = performance.now(), call = cupMyCall();
+        if (now - (c.sentAt || 0) > (c.joined ? 5000 : 2500)) cupSendMe();
+        if (call && call.room === c.lastRoom && !room && !c.left && now - c.tried > 4000) cupEnter(call);
+        cupDrawPlayer();
+      }
+      // Dipanggil finishDuel. note kosong = duel selesai normal
+      function cupDuelDone(win, note) {
+        if (!cup || !room || !room.cup) return;
+        const s = [...state.duel.wins];
+        if (cup.role === 'host') {
+          if (!note) return cupRecord(room.cup.room, win, s);
+          endTitle.textContent = 'DUEL TERPUTUS';
+          endSubtitle.textContent = note;
+          return;
+        }
+        cup.res = { room: room.cup.room, w: win, s, ok: !note };
+        cupSendMe();
+        if (note) {
+          endTitle.textContent = 'DUEL TERPUTUS';
+          endSubtitle.textContent = `${note.split('.')[0]}. Tunggu keputusan admin.`;
+        }
+      }
+      function cupStatus() {
+        const c = cup, D = c.data, now = performance.now();
+        if (!D) return c.error || (now - c.since > 8000 ? 'Turnamen belum ditemukan. Periksa kodenya, dan pastikan layar besarnya terbuka.' : 'Mencari turnamen...');
+        if (now - c.seen > 12000) return 'Layar besar terputus, mencoba lagi...';
+        if (c.pid < 0 && c.joined) return 'Kamu dikeluarkan dari turnamen oleh admin.';
+        if (c.pid < 0) return D.phase !== 'daftar' ? 'Pendaftaran sudah ditutup.' : D.ps.length >= CUP_MAX ? 'Peserta sudah penuh.' : 'Mendaftar...';
+        if (D.phase === 'daftar') return `Kamu terdaftar! Peserta: ${D.ps.length}. Tunggu bagan diacak.`;
+        const tree = cupTree(D.order, D.res), mine = tree.list.filter((m) => m.a === c.pid || m.b === c.pid), play = mine.find((m) => m.w < 0);
+        const name = (m) => (m.id === 't' ? 'perebutan juara 3' : m.title.toLowerCase());
+        if (play) {
+          const foe = play.a === c.pid ? play.b : play.a, before = tree.list.filter((m) => m.ready && tree.list.indexOf(m) < tree.list.indexOf(play)).length;
+          if (D.call && D.call.id === play.id) return `Giliranmu! Lawan ${D.ps[foe].n} di ${name(play)}.`;
+          return foe >= 0 ? `Berikutnya ${name(play)}, lawan ${D.ps[foe].n}. ${before ? `${before} pertandingan lagi.` : 'Bersiap, sebentar lagi!'}` : `Kamu maju ke ${name(play)}! Menunggu lawan.`;
+        }
+        if (tree.final.w === c.pid) return 'SELAMAT, KAMU JUARA 1!';
+        if (tree.final.l === c.pid) return 'Selamat, kamu juara 2!';
+        if (tree.third.w === c.pid) return 'Selamat, kamu juara 3!';
+        const semi = tree.rounds[tree.rounds.length - 2].some((m) => m.l === c.pid);
+        return semi && tree.third.w < 0 ? 'Kamu lanjut ke perebutan juara 3. Menunggu lawan.' : `Kamu berhenti di ${name(mine[mine.length - 1])}. Terima kasih sudah bertanding!`;
+      }
+      function cupDrawPlayer() {
+        const c = cup;
+        if (!c || c.role !== 'player' || cupScreen.classList.contains('hidden')) return;
+        const D = c.data, p = D && D.ps[c.pid];
+        duelEl('cupMyCode').textContent = c.code;
+        cupHtml('cupMe', cupFace({ n: p ? p.n : c.name, k: state.heroKind }));
+        duelEl('cupStatus').textContent = cupStatus();
+        duelEl('cupGo').classList.toggle('hidden', !cupMyCall());
+        cupHtml('cupMyTree', D && D.order.length ? cupSvg(cupTree(D.order, D.res), D.ps, { callId: D.call ? D.call.id : '', me: c.pid }) : '');
+      }
+      function cupBack() { // Setelah keluar dari duel
+        if (!cup) return;
+        if (cup.role === 'host') return cupDraw();
+        cupScreen.classList.remove('hidden');
+        cupDrawPlayer();
+      }
+      on('cupPick', () => openSelect(() => {
+        selectScreen.classList.add('hidden');
+        if (cup) cupSendMe();
+        cupDrawPlayer();
+      }, 'Pilih karakter untuk turnamen.'));
+      on('cupGo', () => { ensureAudio(); if (coarsePointer) enterFullscreen(); if (cupMyCall()) { cup.left = false; cupEnter(cupMyCall()); } });
+      on('cupLeave', () => { if (!cup.data || cup.pid < 0 || cup.data.phase === 'selesai' || confirm('Keluar dari turnamen?')) cupQuit(); });
+      on('cupMake', () => { ensureAudio(); duelScreen.classList.add('hidden'); cupOpenHost(); });
 
       let savedHero = null;
       try { savedHero = localStorage.getItem(HERO_KEY); } catch { /* Penyimpanan diblokir */ }
@@ -8050,6 +8670,17 @@
           else if (urlRoom) document.getElementById('joinBtn').click();
           const urlDuel = cleanCode(new URLSearchParams(location.search).get('duel')); // Tautan room duel
           if (urlDuel && !urlRoom) openDuelScreen(urlDuel);
+          // Turnamen: ?layar-turnamen = layar besar, ?turnamen=KODE = peserta. HP peserta yang dimuat ulang langsung tersambung lagi.
+          const query = new URLSearchParams(location.search), urlCup = cleanCode(query.get('turnamen'));
+          let mine = null;
+          try { mine = JSON.parse(localStorage.getItem(CUP_ME_KEY) || 'null'); } catch { /* Daftar lagi */ }
+          if (mine && Date.now() - mine.at > 12 * 3600e3) mine = null;
+          if (query.has('layar-turnamen')) cupOpenHost();
+          else if (!urlRoom && !urlDuel && mine && (!urlCup || urlCup === mine.code)) cupJoin(mine.code, cleanName(mine.name), mine.id);
+          else if (urlCup && !urlRoom) {
+            openDuelScreen(urlCup);
+            duelMessage('Isi nama, lalu tekan MASUK untuk ikut turnamen.');
+          }
           const urlWatch = new URLSearchParams(location.search).get('tonton-duel'); // Layar penonton: ?tonton-duel=KODE
           if (urlWatch !== null && !urlRoom && !urlDuel) {
             openDuelScreen(cleanCode(urlWatch));
