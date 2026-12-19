@@ -677,13 +677,15 @@
     .duel-box.hidden { display: none; }
     .duel-box .btn:disabled { opacity: 0.45; cursor: default; }
     .duel-box .join-form { width: 100%; margin: 0; }
-    .duel-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .duel-cols { display: grid; grid-template-columns: 2fr 3fr; gap: 18px; }
     .duel-cols > div { display: grid; gap: 8px; align-content: start; }
     .duel-cols b { color: #cfe0ec; font-size: 15px; }
     .duel-cols span { display: flex; gap: 8px; }
     .duel-cols input { width: 5.2em; min-width: 0; flex: 1; text-transform: uppercase; letter-spacing: 0.12em; }
     .duel-cpu { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid #33485e; }
     .duel-cpu select { font: 700 16px "Segoe UI", system-ui, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid #3f5a74; background: #0d1824; color: #fff; }
+    .duel-cols span .btn { padding-left: 14px; padding-right: 14px; }
+    .watch #duelShare, .watch #duelReady, .watch #duelPick, .watching #heroBtn { display: none; }
     #duelMsg { margin: 0; min-height: 1.3em; color: #ffd27a; font-weight: 700; }
     #duelState { margin: 12px 0 14px; min-height: 1.4em; color: #cfe0ec; font-weight: 700; }
     #duelMenuNote { color: #ffd27a; font-weight: 700; margin: 4px 0 16px; }
@@ -899,7 +901,7 @@
           <label>Nama pemain <input id="duelName" maxlength="16" autocomplete="nickname"></label>
           <div class="duel-cols">
             <div><b>Room baru</b><button id="duelMake" class="btn btn-primary" type="button">BUAT ROOM</button></div>
-            <div><b>Punya kode room</b><span><input id="duelCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode room" placeholder="KODE"><button id="duelJoin" class="btn btn-primary" type="submit">MASUK</button></span></div>
+            <div><b>Punya kode room</b><span><input id="duelCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode room" placeholder="KODE"><button id="duelJoin" class="btn btn-primary" type="submit">MASUK</button><button id="duelWatch" class="btn btn-second" type="button">TONTON</button></span></div>
           </div>
           <p id="duelMsg" role="status"></p>
           <div class="duel-cpu">
@@ -912,7 +914,7 @@
         <p class="duel-tip touch-tip">Tahan tombol TANGKIS untuk menahan pukulan. Menang dua ronde untuk menang duel.</p>
       </div>
       <div id="duelRoom" class="duel-box hidden">
-        <div class="duel-code"><div><small>KODE ROOM</small><strong id="duelRoomCode"></strong><button id="duelShare" class="btn btn-second" type="button">BAGIKAN TAUTAN</button></div><div id="duelQr"></div></div>
+        <div class="duel-code"><div><small>KODE ROOM</small><strong id="duelRoomCode"></strong><button id="duelShare" class="btn btn-second" type="button">BAGIKAN TAUTAN</button> <button id="duelShareWatch" class="btn btn-second" type="button">TAUTAN NONTON</button></div><div id="duelQr"></div></div>
         <div class="duel-cards">
           <div id="duelMe" class="duel-card"><img alt=""><strong></strong><span></span><em></em></div>
           <b>VS</b>
@@ -2330,7 +2332,7 @@
         state.coins = 0;
         state.bonus = stage === BONUS ? newBonus() : null;
         state.duel = null;
-        document.documentElement.classList.remove('duel');
+        document.documentElement.classList.remove('duel', 'watching');
         state.mode = 'playing';
         state.paused = false;
         state.time = 0;
@@ -5666,7 +5668,7 @@
         set('paused', state.paused, (v) => {
           pauseBtn.querySelector('path').setAttribute('d', v ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z');
         });
-        set('hidden', !h || state.mode !== 'playing' || state.paused || !!state.dialog || duelBusy(), (v) => {
+        set('hidden', !h || state.mode !== 'playing' || state.paused || !!state.dialog || duelBusy() || watching(), (v) => {
           actionBar.classList.toggle('hidden', v);
           touchUI.classList.toggle('off', v);
           if (v) releaseTouch();
@@ -7083,6 +7085,9 @@
       const GUARD_MAX = 100;
       const DUEL_X = [380, 900], DUEL_COLOR = ['#ffce54', '#ff6e60'];
       const NET_FAST = 33, NET_SLOW = 80, NET_QUIET = 1500, NET_LOST = 12000; // Milidetik
+      // Penonton menerima siaran langsung dari perangkat pembuat room. Supabase paket gratis hanya 100 pesan per detik untuk
+      // semua mode, jadi jalur server hanya cadangan untuk sedikit penonton.
+      const WATCH_MAX = 8, WATCH_SERVER = 2, WATCH_FAST = 50, WATCH_SLOW = 220;
       const blankKeys = () => ({ left: false, right: false, jump: false, attack: false, slide: false, block: false, wave: false, spin: false, rune: false, potion: false });
 
       const duelEl = (id) => document.getElementById(id);
@@ -7107,6 +7112,7 @@
         if (state.duel) [...state.duel.fighters].sort((a, b) => a.hitNo - b.hitNo).forEach((f) => asFighter(f, fn)); // Penyerang terakhir di depan
         else if (state.hero) fn(state.hero);
       };
+      const watching = () => !!state.duel && state.duel.me < 0; // Perangkat ini hanya menonton
       const duelBusy = () => !!state.duel && (state.duel.phase === 'done' || state.duel.menu);
 
       function resetFighter(f) {
@@ -7126,14 +7132,15 @@
           me, cpu, phase: 'wait', round: 0, timer: 0, left: DUEL_TIME, wins: [0, 0], win: -1, ko: 0, menu: false, frozen: false, shot: false, out: [], sent: 0, hitNo: 0,
           fighters: [0, 1].map((i) => ({
             kind: kinds[i], name: names[i], side: i, keys: i === me ? keys : blankKeys(), remote: i !== me && !cpu, hitNo: 0, seenEvent: 0,
-            lastSkill: 0, lastAttack: 0, skillNo: 0, attackNo: 0, tint: same && i !== me ? 'sepia(0.55) saturate(1.5) brightness(0.9)' : ''
+            lastSkill: 0, lastAttack: 0, skillNo: 0, attackNo: 0, tint: same && i !== Math.max(me, 0) ? 'sepia(0.55) saturate(1.5) brightness(0.9)' : ''
           }))
         };
         state.duel.fighters.forEach(resetFighter);
-        state.hero = state.duel.fighters[me];
+        state.hero = state.duel.fighters[Math.max(me, 0)];
         state.bannerTimer = 0;
         duelMenu.classList.add('hidden');
         document.documentElement.classList.add('duel');
+        document.documentElement.classList.toggle('watching', me < 0);
       }
 
       const dodging = (f) => f.down || f.invulnTimer > 0 || f.slideTimer > 0 || (!!f.skill && f.skill.type !== 'wave');
@@ -7297,13 +7304,13 @@
 
       function finishDuel(win, note = '') {
         const d = state.duel, mine = win === d.me, [a, b] = d.fighters;
-        Object.assign(d, { phase: 'done', frozen: false, menu: false });
+        Object.assign(d, { phase: 'done', frozen: false, menu: false, doneAt: performance.now() });
         setCall('', '');
         duelMenu.classList.add('hidden');
         selectScreen.classList.add('hidden');
-        endTitle.textContent = win < 0 ? 'SERI!' : mine ? 'KAMU MENANG!' : 'KAMU KALAH';
+        endTitle.textContent = win < 0 ? (note ? 'DUEL BERHENTI' : 'SERI!') : d.me < 0 ? `${d.fighters[win].name} MENANG!` : mine ? 'KAMU MENANG!' : 'KAMU KALAH';
         endSubtitle.textContent = note || `${a.name} ${d.wins[0]} - ${d.wins[1]} ${b.name}`;
-        showEndButtons(!d.cpu && !(room && room.foe) ? '' : 'TANDING LAGI', duelAgain, 'KELUAR DUEL');
+        showEndButtons(d.me < 0 || (!d.cpu && !(room && room.foe)) ? '' : 'TANDING LAGI', duelAgain, d.me < 0 ? 'BERHENTI MENONTON' : 'KELUAR DUEL');
         endScreen.classList.remove('hidden');
       }
       function duelAgain() {
@@ -7331,7 +7338,7 @@
           });
         }
         setCall('', '');
-        document.documentElement.classList.remove('duel');
+        document.documentElement.classList.remove('duel', 'watching');
         for (const el of [endScreen, duelMenu, duelScreen, selectScreen]) el.classList.add('hidden');
         titleScreen.classList.remove('hidden');
       }
@@ -7341,6 +7348,7 @@
         d.menu = on;
         state.paused = on && !!d.cpu; // Duel online tidak bisa dijeda
         duelEl('duelMenuNote').textContent = d.cpu ? 'Permainan dijeda.' : 'Duel tetap berjalan selama menu ini terbuka!';
+        duelEl('duelResume').textContent = d.me < 0 ? 'LANJUT MENONTON' : 'LANJUT BERTARUNG';
         duelMenu.classList.toggle('hidden', !on);
         for (const k in keys) keys[k] = false;
       }
@@ -7465,16 +7473,25 @@
       }
 
       // Jalur langsung. Alamat perangkat ditukar lewat room; setelah itu gerakan tidak lagi memakai kuota Supabase
+      const makePeer = () => new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
       function newPeer(r) {
         if (r.pc) r.pc.close();
-        const pc = r.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        const pc = r.pc = makePeer();
         pc.onconnectionstatechange = () => {
           if (r.pc === pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState)) { r.fast = null; showRoomState(); }
         };
         return pc;
       }
       function useWire(r, pc, wire) {
-        wire.onopen = () => { if (r.pc === pc) { r.fast = wire; showRoomState(); } };
+        wire.onopen = () => {
+          if (r.pc !== pc) return;
+          r.fast = wire;
+          if (r.watch && r.link) { // Penonton tidak perlu lagi mendengar lewat server
+            r.link.close();
+            r.link = null;
+          }
+          showRoomState();
+        };
         wire.onclose = () => { if (r.fast === wire) { r.fast = null; showRoomState(); } };
         wire.onmessage = (e) => { if (room === r) onDuelMessage(JSON.parse(e.data)); };
       }
@@ -7483,30 +7500,76 @@
         pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') resolve(); });
         setTimeout(resolve, 2500);
       });
-      async function sendSdp(r, pc, make) {
+      async function sendSdp(r, pc, to, make) {
         await pc.setLocalDescription(await make());
         await iceDone(pc);
-        if (room === r && r.pc === pc && r.foe) post({ t: 'sdp', to: r.foe.id, sdp: pc.localDescription.sdp });
+        if (room === r && pc.signalingState !== 'closed') post({ t: 'sdp', to, sdp: pc.localDescription.sdp });
       }
       async function offerPeer(r) {
         if (!window.RTCPeerConnection) return;
         try {
           const pc = newPeer(r);
           useWire(r, pc, pc.createDataChannel('duel'));
-          await sendSdp(r, pc, () => pc.createOffer());
+          await sendSdp(r, pc, r.foe.id, () => pc.createOffer());
         } catch { /* Tetap lewat server */ }
       }
-      async function onSdp(r, sdp) {
+      // Pembuat room: terima penonton dan buka jalur langsung ke perangkatnya
+      async function addViewer(r, id) {
+        const old = r.viewers.get(id);
+        if (old) { old.seen = performance.now(); return; }
+        if (r.viewers.size >= WATCH_MAX) return post({ t: 'full', to: id });
+        const v = { seen: performance.now(), since: performance.now(), wire: null, pc: null };
+        r.viewers.set(id, v);
+        tellRoom();
+        showRoomState();
+        if (!window.RTCPeerConnection) return;
+        try {
+          const pc = v.pc = makePeer(), wire = pc.createDataChannel('nonton');
+          const gone = () => { if (r.viewers.get(id) === v) dropViewer(r, id); };
+          wire.onopen = () => { v.wire = wire; tellRoom(); };
+          wire.onclose = gone;
+          pc.onconnectionstatechange = () => { if (v.wire && ['failed', 'closed'].includes(pc.connectionState)) gone(); };
+          await sendSdp(r, pc, id, () => pc.createOffer());
+        } catch { /* Lewat server */ }
+      }
+      function dropViewer(r, id) {
+        const v = r.viewers.get(id);
+        if (!v) return;
+        r.viewers.delete(id);
+        if (v.pc) v.pc.close();
+        showRoomState();
+      }
+      function checkViewers(r) { // Tiap detik
+        const now = performance.now();
+        let server = 0;
+        for (const [id, v] of r.viewers) {
+          if (v.wire) continue;
+          if (now - v.seen > 13000) dropViewer(r, id);
+          else if (now - v.since > 8000 && ++server > WATCH_SERVER) {
+            post({ t: 'full', to: id });
+            dropViewer(r, id);
+          }
+        }
+      }
+      function toViewers(msg) {
+        const text = JSON.stringify(msg);
+        for (const v of room.viewers.values()) {
+          // Penonton berjaringan lambat melewati beberapa gambar, supaya siarannya tidak makin tertinggal
+          if (v.wire && v.wire.readyState === 'open' && (msg.t !== 'tv' || v.wire.bufferedAmount < 20000)) v.wire.send(text);
+        }
+      }
+      async function onSdp(r, sdp, from) {
         if (!window.RTCPeerConnection) return;
         try {
           if (r.host) {
-            if (r.pc && r.pc.signalingState === 'have-local-offer') await r.pc.setRemoteDescription({ type: 'answer', sdp });
+            const v = r.viewers.get(from), pc = v ? v.pc : r.pc;
+            if (pc && pc.signalingState === 'have-local-offer') await pc.setRemoteDescription({ type: 'answer', sdp });
             return;
           }
           const pc = newPeer(r);
           pc.ondatachannel = (e) => useWire(r, pc, e.channel);
           await pc.setRemoteDescription({ type: 'offer', sdp });
-          await sendSdp(r, pc, () => pc.createAnswer());
+          await sendSdp(r, pc, from, () => pc.createAnswer());
         } catch { /* Tetap lewat server */ }
       }
 
@@ -7514,6 +7577,7 @@
       function post(msg, both = true) {
         if (!room || !room.link) return;
         msg.from = room.me.id;
+        if (msg.t === 'room' || msg.t === 'bye') toViewers(msg);
         let sent = false;
         if (room.fast && room.fast.readyState === 'open') {
           try { room.fast.send(JSON.stringify(msg)); sent = true; } catch { room.fast = null; }
@@ -7530,17 +7594,19 @@
       // ---------- Room ----------
       const duelCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
       function tellRoom() {
-        if (!room) return;
-        const { me, foe, host, match } = room;
-        post({ t: 'room', host, to: foe ? foe.id : '', name: me.name, kind: me.kind, ready: me.ready, loaded: me.loaded, match });
+        if (!room || room.watch) return;
+        const { me, foe, host, match } = room, d = state.duel;
+        const msg = { t: 'room', host, to: foe ? foe.id : '', name: me.name, kind: me.kind, ready: me.ready, loaded: me.loaded, match };
+        if (host) Object.assign(msg, { watchers: room.viewers.size, live: !!d && d.phase !== 'done' && me.loaded === match, foe: foe && foe.kind ? { name: foe.name, kind: foe.kind, ready: foe.ready } : null });
+        post(msg);
       }
-      async function enterRoom(code, host, name) {
+      async function enterRoom(code, host, name, watch = false) {
         closeRoom();
         const r = room = {
-          code, host, foe: null, fast: null, pc: null, link: null, match: 0, seen: 0, stateSeen: 0, lastSend: 0, ping: 0, theirClock: null, full: false, note: '', since: performance.now(),
+          code, host, watch, viewers: new Map(), watchers: 0, hostId: '', hostInfo: null, lastWatch: 0, lastTv: 0, lastTvSlow: 0, foeMsg: null, foe: null, fast: null, pc: null, link: null, match: 0, seen: 0, stateSeen: performance.now(), lastSend: 0, ping: 0, theirClock: null, full: false, note: '', since: performance.now(),
           me: { id: Math.random().toString(36).slice(2, 10), name, kind: state.heroKind, ready: false, loaded: 0 }
         };
-        try { localStorage.setItem('stikom-duel-nama', name); } catch { /* Tidak apa-apa */ }
+        try { if (name) localStorage.setItem('stikom-duel-nama', name); } catch { /* Tidak apa-apa */ }
         try {
           const link = await openDuelLink(code, (m) => { if (room === r) onDuelMessage(m); });
           if (room !== r) return link.close();
@@ -7550,10 +7616,13 @@
           throw err;
         }
         r.beat = setInterval(() => {
+          if (watch) return watchBeat(r);
           tellRoom();
+          if (host) checkViewers(r);
           if (r.foe && (!state.duel || state.duel.phase === 'done') && performance.now() - r.seen > 9000) foeLeft('Lawan terputus dari room.');
           showRoomState();
         }, 1000);
+        if (watch) post({ t: 'watch' });
         showRoom();
       }
       function closeRoom() {
@@ -7562,7 +7631,7 @@
         post({ t: 'bye' });
         room = null;
         clearInterval(r.beat);
-        setTimeout(() => { if (r.pc) r.pc.close(); if (r.link) r.link.close(); }, 300); // Sempat mengirim pamit
+        setTimeout(() => { if (r.pc) r.pc.close(); if (r.link) r.link.close(); for (const v of r.viewers.values()) if (v.pc) v.pc.close(); }, 300); // Sempat mengirim pamit
       }
       function foeLeft(text) {
         const d = state.duel, r = room;
@@ -7573,12 +7642,80 @@
           d.wins[d.me] = Math.max(DUEL_WINS, d.wins[d.me]);
           finishDuel(d.me, text);
         } else if (d && !endScreen.classList.contains('hidden')) showEndButtons('', duelAgain, 'KELUAR DUEL');
+        tellRoom(); // Penonton ikut tahu
         showRoomState();
+      }
+
+      // ---------- Menonton ----------
+      function watchBeat(r) { // Tiap detik
+        const now = performance.now(), d = state.duel;
+        if (!r.link && !r.full && (!r.fast || r.fast.readyState !== 'open')) { // Jalur langsung putus: cari room-nya lagi
+          r.full = true;
+          return enterRoom(r.code, false, '', true).catch(() => { setTimeout(() => { if (!room) enterRoom(r.code, false, '', true).catch(() => {}); }, 4000); });
+        }
+        if (r.link && now - r.lastWatch > 4800) {
+          r.lastWatch = now;
+          post({ t: 'watch' });
+        }
+        if (r.hostInfo && now - r.seen > 9000 && (!d || d.phase === 'done')) Object.assign(r, { hostInfo: null, foe: null, since: 0 });
+        if (d && d.phase === 'done' && now - d.doneAt > 8000 && !endScreen.classList.contains('hidden')) { // Kembali ke room, menunggu duel berikutnya
+          endScreen.classList.add('hidden');
+          showRoom();
+        }
+        showRoomState();
+      }
+      function onWatchMessage(r, m, now) {
+        const d = state.duel, running = !!d && d.phase !== 'done';
+        if (m.t === 'full' && m.to === r.me.id) {
+          r.full = true;
+          if (r.link) r.link.close();
+          r.link = null;
+          return showRoomState();
+        }
+        if (m.t === 'sdp' && m.to === r.me.id) return onSdp(r, m.sdp, m.from);
+        if (m.t === 'room' && m.host) {
+          Object.assign(r, { hostId: m.from, seen: now, note: '', watchers: m.watchers });
+          const tidy = (p) => p && { name: cleanName(p.name) || 'Pemain', kind: HEROES[p.kind] ? p.kind : 'knight', ready: p.ready };
+          r.hostInfo = tidy(m);
+          r.foe = tidy(m.foe);
+          if (m.live && r.foe && m.match !== r.match) watchMatch(m.match);
+          else if (!m.live && running && d.phase !== 'over' && m.match === r.match) finishDuel(m.foe ? -1 : 0, m.foe ? 'Duel dihentikan.' : `${d.fighters[1].name} meninggalkan duel.`);
+          return showRoomState();
+        }
+        if (m.from !== r.hostId) return;
+        if (m.t === 'bye') {
+          if (running) finishDuel(1, `${d.fighters[0].name} meninggalkan duel.`);
+          Object.assign(r, { hostInfo: null, foe: null, watchers: 0, note: 'Room ditutup oleh pembuatnya.' });
+          showRoomState();
+        }
+        if (m.t === 'tv' && running && m.a.n === r.match && d.n === r.match) {
+          r.seen = r.stateSeen = now;
+          applyClock(m.a.c, m);
+          if (d.phase === 'done') return;
+          applyState(d.fighters[0], m.a);
+          if (m.b) applyState(d.fighters[1], m.b);
+        }
+      }
+      async function watchMatch(n) {
+        const r = room, names = [r.hostInfo.name, r.foe.name], kinds = [r.hostInfo.kind, r.foe.kind];
+        r.match = n;
+        await loadDuel(kinds);
+        if (room !== r) return;
+        newDuel({ kinds, names, me: -1 });
+        state.duel.n = n;
+        r.stateSeen = performance.now();
       }
 
       function onDuelMessage(m) {
         const r = room, now = performance.now();
         if (!r || !m || m.from === r.me.id) return;
+        if (r.watch) return onWatchMessage(r, m, now);
+        if (r.host && m.t === 'watch') return void addViewer(r, m.from);
+        if (r.host && r.viewers.has(m.from)) {
+          if (m.t === 'sdp' && m.to === r.me.id) onSdp(r, m.sdp, m.from);
+          if (m.t === 'bye' && !r.viewers.get(m.from).wire) dropViewer(r, m.from);
+          return;
+        }
         const known = !!r.foe && r.foe.id === m.from;
         if (m.t === 'room') {
           if (m.host === r.host) { // Kode yang sama kebetulan dipakai room lain
@@ -7594,6 +7731,7 @@
             if (r.host) offerPeer(r);
           }
           r.seen = now;
+          if (!r.host) r.watchers = m.watchers;
           Object.assign(r.foe, { name: cleanName(m.name) || 'Lawan', kind: HEROES[m.kind] ? m.kind : 'knight', loaded: m.loaded, ready: m.ready && m.match === r.match });
           if (!r.host && m.match > r.match) startMatch(m.match);
           else if (r.host && r.me.ready && r.foe.ready) startMatch(r.match + 1);
@@ -7603,7 +7741,7 @@
         }
         if (!known) return;
         r.seen = now;
-        if (m.t === 'sdp' && m.to === r.me.id) onSdp(r, m.sdp);
+        if (m.t === 'sdp' && m.to === r.me.id) onSdp(r, m.sdp, m.from);
         if (m.t === 'bye') foeLeft(`${r.foe.name} meninggalkan duel.`);
         if (m.t === 's' && m.n === r.match) onDuelState(m, now);
       }
@@ -7619,7 +7757,8 @@
         if (room !== r) return;
         if (!r.foe) return leaveDuel();
         newDuel({ kinds, names, me: r.host ? 0 : 1 });
-        Object.assign(r, { stateSeen: performance.now(), ping: 0, theirClock: null });
+        state.duel.n = n;
+        Object.assign(r, { foeMsg: null, stateSeen: performance.now(), ping: 0, theirClock: null });
         r.me.loaded = n;
         tellRoom();
       }
@@ -7630,29 +7769,36 @@
         r.stateSeen = now;
         r.theirClock = [m.q, now];
         if (m.e) r.ping = r.ping ? r.ping * 0.85 + (now - m.e) * 0.15 : now - m.e;
-        const foe = d.fighters[1 - d.me], c = r.host ? null : m.c;
-        if (c) { // Kabar jam ronde dari pembuat room
-          d.wins = c.w;
+        r.foeMsg = m;
+        if (!r.host && m.c) applyClock(m.c, { a: m });
+        applyState(d.fighters[1 - d.me], m);
+      }
+      function applyClock(c, { a, b }) { // Kabar jam ronde dari pembuat room. a, b = kabar petarung kiri dan kanan
+        const d = state.duel;
+        d.wins = c.w;
+        d.win = c.win;
+        if (c.r && c.r !== d.round) {
+          d.round = c.r;
+          enterPhase('ready');
           d.win = c.win;
-          if (c.r && c.r !== d.round) {
-            d.round = c.r;
-            enterPhase('ready');
-            d.win = c.win;
-          }
-          if (c.p !== d.phase && c.p !== 'done') {
-            if (c.p === 'over') unpackFighter(foe, m.f);
-            enterPhase(c.p);
-          }
-          d.left = c.l;
         }
+        if (c.p !== d.phase && c.p !== 'done') {
+          if (c.p === 'over') [a, b].forEach((m, i) => { if (m && m.r === d.round) unpackFighter(d.fighters[i], m.f); });
+          enterPhase(c.p);
+        }
+        d.left = c.l;
+      }
+      function applyState(foe, m) {
+        const d = state.duel;
         if (m.r !== d.round) return;
         for (const e of m.ev) {
           if (e.id <= foe.seenEvent) continue;
           foe.seenEvent = e.id;
           if (e.r !== d.round) continue;
-          if (e.k === 'hit') takeHit(d.fighters[d.me], foe, e);
-          else {
-            if (e.shot) duelHitFx(foe, e, e.blocked);
+          if (e.k === 'hit') {
+            if (d.me >= 0) takeHit(d.fighters[d.me], foe, e);
+          } else {
+            if (e.shot || d.me < 0) duelHitFx(foe, e, e.blocked);
             duelHitText(foe, e);
           }
         }
@@ -7661,7 +7807,15 @@
 
       function duelTick(now) { // Tiap gambar: kirim keadaan dan awasi sambungan
         const r = room, d = state.duel;
-        if (!r || !d || d.cpu || d.phase === 'done' || !r.foe) return;
+        if (!r || !d || d.cpu || d.phase === 'done') return;
+        if (d.me < 0) {
+          const quiet = d.phase === 'over' ? 0 : now - r.stateSeen;
+          d.frozen = quiet > NET_QUIET;
+          setCall(d.frozen ? 'MENUNGGU SIARAN' : '', d.frozen ? 'Sambungan ke pemain terputus...' : '');
+          if (quiet > 20000) finishDuel(-1, 'Siaran terputus.');
+          return;
+        }
+        if (!r.foe) return;
         if (r.host && d.phase === 'wait' && r.foe.loaded === r.match) nextRound();
         const quiet = d.phase === 'over' ? 0 : now - r.stateSeen, wait = d.phase === 'wait'; // Ronde yang sudah diputuskan tidak menunggu kabar
         d.frozen = !wait && quiet > NET_QUIET;
@@ -7677,6 +7831,14 @@
         const msg = { t: 's', n: r.match, r: d.round, q: Math.round(now), e: r.theirClock ? Math.round(r.theirClock[0] + now - r.theirClock[1]) : 0, f: packFighter(d.fighters[d.me]), ev: d.out };
         if (r.host) msg.c = { p: d.phase, r: d.round, l: r2(d.left), w: d.wins, win: d.win };
         post(msg, false);
+        if (!r.host || !r.viewers.size || now - r.lastTv < WATCH_FAST) return;
+        r.lastTv = now;
+        const tv = { t: 'tv', from: r.me.id, a: msg, b: r.foeMsg };
+        toViewers(tv);
+        if (now - r.lastTvSlow > WATCH_SLOW && [...r.viewers.values()].some((v) => !v.wire)) {
+          r.lastTvSlow = now;
+          r.link.send(tv);
+        }
       }
 
       // ---------- Layar room ----------
@@ -7692,29 +7854,30 @@
         duelEl('duelRoom').classList.add('hidden');
         duelScreen.classList.remove('hidden');
       }
-      async function joinDuel(host) {
+      async function joinDuel(host, watch = false) {
         ensureAudio();
         const name = cleanName(duelEl('duelName').value), code = host ? duelCode() : cleanCode(duelEl('duelCode').value);
-        if (!name) { duelMessage('Isi nama dulu.'); return duelEl('duelName').focus(); }
+        if (!name && !watch) { duelMessage('Isi nama dulu.'); return duelEl('duelName').focus(); }
         if (!host && code.length !== 4) { duelMessage('Kode room terdiri dari 4 huruf atau angka.'); return duelEl('duelCode').focus(); }
         duelMessage('Menyambung...');
-        const buttons = ['duelMake', 'duelJoin', 'duelCpu', 'duelBack'].map(duelEl);
+        const buttons = ['duelMake', 'duelJoin', 'duelWatch', 'duelCpu', 'duelBack'].map(duelEl);
         buttons.forEach((b) => { b.disabled = true; });
         try {
-          await enterRoom(code, host, name);
+          await enterRoom(code, host, name, watch);
           duelMessage('');
         } catch (err) {
           duelMessage('Gagal tersambung: ' + err.message);
         }
         buttons.forEach((b) => { b.disabled = false; });
       }
-      const duelUrl = () => `${location.origin}${location.pathname}?duel=${room.code}`;
+      const duelUrl = (key = 'duel') => `${location.origin}${location.pathname}?${key}=${room.code}`;
       function showRoom() {
         duelEl('duelHome').classList.add('hidden');
         duelEl('duelRoom').classList.remove('hidden');
         duelScreen.classList.remove('hidden');
         duelEl('duelRoomCode').textContent = room.code;
-        room.me.kind = state.heroKind;
+        if (!room.watch) room.me.kind = state.heroKind;
+        duelEl('duelRoom').classList.toggle('watch', room.watch);
         tellRoom();
         showRoomState();
         drawDuelQr();
@@ -7734,6 +7897,7 @@
       }
       function showRoomState() {
         const r = room;
+        if (r && r.host) r.watchers = r.viewers.size;
         if (!r || duelEl('duelRoom').classList.contains('hidden')) return;
         const card = (id, p) => {
           const el = duelEl(id), img = el.querySelector('img');
@@ -7741,21 +7905,23 @@
           el.classList.toggle('ready', !!p && p.ready);
           img.hidden = !p;
           if (p && !img.src.endsWith(bustOf(p.kind))) img.src = bustOf(p.kind);
-          el.querySelector('strong').textContent = p ? p.name : 'Menunggu lawan';
-          el.querySelector('span').textContent = p ? HEROES[p.kind].name : r.host ? 'Bagikan kode room' : '';
+          el.querySelector('strong').textContent = p ? p.name : r.watch ? 'Menunggu pemain' : 'Menunggu lawan';
+          el.querySelector('span').textContent = p ? HEROES[p.kind].name : r.watch ? '' : r.host ? 'Bagikan kode room' : '';
           el.querySelector('em').textContent = !p ? '' : p.ready ? 'SIAP' : 'Belum siap';
         };
-        card('duelMe', r.me);
+        card('duelMe', r.watch ? r.hostInfo : r.me);
         card('duelFoe', r.foe && r.foe.kind ? r.foe : null);
-        const lost = !r.foe && !r.host && performance.now() - r.since > 5000;
+        const lost = !r.foe && !r.host && !r.hostInfo && performance.now() - r.since > 5000;
         let text = r.fast ? 'Tersambung langsung antar-perangkat.' : 'Tersambung lewat server.';
-        if (r.full) text = 'Room ini sudah berisi dua pemain.';
+        if (r.full) text = r.watch ? 'Penonton room ini sudah penuh.' : 'Room ini sudah berisi dua pemain. Kamu bisa menonton duelnya.';
         else if (!r.foe && r.note) text = r.note;
-        else if (!r.foe) text = r.host ? 'Minta temanmu memilih DUEL, lalu memasukkan kode ini.' : lost ? 'Room belum ditemukan. Periksa kodenya, atau minta temanmu membuka room itu.' : 'Mencari room...';
+        else if (!r.foe) text = r.host ? 'Minta temanmu memilih DUEL, lalu memasukkan kode ini.' : r.watch && r.hostInfo ? 'Menunggu pemain kedua masuk.' : lost ? 'Room belum ditemukan. Periksa kodenya, atau minta temanmu membuka room itu.' : 'Mencari room...';
+        else if (r.watch) text = 'Kamu menonton. Duel tampil otomatis saat kedua pemain siap.';
         else if (r.me.ready) text = `Menunggu ${r.foe.name} siap...`;
+        if (r.watchers && !r.full) text += ` Penonton: ${r.watchers}.`;
         duelEl('duelState').textContent = text;
-        duelEl('duelReady').disabled = !r.foe;
-        duelEl('duelReady').textContent = r.me.ready ? 'BATAL SIAP' : 'SIAP';
+        duelEl('duelReady').disabled = !r.foe && !r.full;
+        duelEl('duelReady').textContent = r.full ? 'TONTON' : r.me.ready ? 'BATAL SIAP' : 'SIAP';
         duelEl('duelPick').disabled = r.me.ready;
         duelEl('duelRoom').classList.toggle('paired', !!r.foe);
       }
@@ -7770,6 +7936,7 @@
 
       on('duelBtn', () => { ensureAudio(); openDuelScreen(); });
       on('duelMake', () => joinDuel(true));
+      on('duelWatch', () => joinDuel(false, true));
       on('duelBack', () => duelScreen.classList.add('hidden'));
       duelEl('duelForm').addEventListener('submit', (e) => { e.preventDefault(); joinDuel(false); });
       on('duelCpu', () => {
@@ -7782,25 +7949,27 @@
       on('duelReady', () => {
         ensureAudio();
         if (coarsePointer) enterFullscreen();
-        setReady(!room.me.ready);
+        if (room.full) enterRoom(room.code, false, '', true).catch(() => {});
+        else setReady(!room.me.ready);
       });
       on('duelPick', () => openSelect(() => {
         selectScreen.classList.add('hidden');
         if (room) showRoom();
       }, 'Pilih karakter untuk duel.'));
       on('duelLeave', leaveDuel);
-      on('duelShare', async () => {
-        const url = duelUrl();
+      const shareRoom = async (url, text) => {
         try {
-          if (navigator.share && coarsePointer) await navigator.share({ title: 'Duel Chronicles of STIKOM', text: `Ayo duel di Chronicles of STIKOM! Kode room: ${room.code}`, url });
+          if (navigator.share && coarsePointer) await navigator.share({ title: 'Duel Chronicles of STIKOM', text, url });
           else {
             await navigator.clipboard.writeText(url);
-            toast('Tautan room disalin. Kirim ke temanmu.');
+            toast('Tautan disalin. Kirim ke temanmu.');
           }
         } catch (err) {
-          if (err.name !== 'AbortError') toast('Tautan room: ' + url);
+          if (err.name !== 'AbortError') toast('Tautan: ' + url);
         }
-      });
+      };
+      on('duelShare', () => shareRoom(duelUrl(), `Ayo duel di Chronicles of STIKOM! Kode room: ${room.code}`));
+      on('duelShareWatch', () => shareRoom(duelUrl('tonton-duel'), 'Tonton duel di Chronicles of STIKOM!'));
       on('duelResume', () => toggleDuelMenu(false));
       on('duelQuit', leaveDuel);
       window.addEventListener('pagehide', () => { if (room) post({ t: 'bye' }); });
@@ -7861,7 +8030,8 @@
         ctx.drawImage(panelSprite(104, 74, true), W / 2 - 52, 18);
         const ping = room && !d.cpu ? Math.round(room.ping) : 0;
         outlinedText(String(Math.ceil(d.left)), W / 2, 63, 36, d.phase === 'fight' && d.left <= 10 ? '#ff8c78' : '#ffffff', 'center');
-        outlinedText(d.cpu ? 'LATIHAN' : ping ? `${ping} ms` : 'DUEL', W / 2, 82, 11, ping > 220 ? '#ff9c8c' : '#9beeff', 'center');
+        outlinedText(d.cpu ? 'LATIHAN' : d.me < 0 ? 'NONTON' : ping ? `${ping} ms` : 'DUEL', W / 2, 82, 11, ping > 220 ? '#ff9c8c' : '#9beeff', 'center');
+        if (room && !d.cpu && room.watchers) outlinedText(`${room.watchers} penonton`, W / 2, 110, 13, '#ffe9b8', 'center');
         if (state.bannerTimer > 0) drawBanner();
         ctx.restore();
       }
@@ -7880,6 +8050,11 @@
           else if (urlRoom) document.getElementById('joinBtn').click();
           const urlDuel = cleanCode(new URLSearchParams(location.search).get('duel')); // Tautan room duel
           if (urlDuel && !urlRoom) openDuelScreen(urlDuel);
+          const urlWatch = new URLSearchParams(location.search).get('tonton-duel'); // Layar penonton: ?tonton-duel=KODE
+          if (urlWatch !== null && !urlRoom && !urlDuel) {
+            openDuelScreen(cleanCode(urlWatch));
+            if (urlWatch && !lomba.link) joinDuel(false, true);
+          }
           requestAnimationFrame(loop);
           downloadRest();
         }
