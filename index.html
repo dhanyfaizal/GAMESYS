@@ -299,6 +299,7 @@
     .touch-right [data-act="spin"] { --x: 1.24; --y: 2; --d: 0.76; }
     .touch-right [data-act="rune"] { --x: 0.41; --y: 2.06; --d: 0.76; }
     .touch-right [data-act="potion"] { --x: 2.76; --y: 1.42; --d: 0.74; }
+    .touch-right [data-key="block"] { --x: 2.84; --y: 1.46; --d: 0.92; border-color: #8cdcff; }
 
     .t-btn {
       width: var(--u);
@@ -672,6 +673,58 @@
     .lomba-toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 31; max-width: 90%; padding: 12px 20px; border-radius: 12px; background: #3a1410; color: #ffd9d2; font: 700 16px "Segoe UI", sans-serif; text-align: center; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
     .lomba-timer.hidden, .lomba-call.hidden, .lomba-toast.hidden { display: none; }
 
+    .duel-box { width: min(680px, 100%); }
+    .duel-box.hidden { display: none; }
+    .duel-box .btn:disabled { opacity: 0.45; cursor: default; }
+    .duel-box .join-form { width: 100%; margin: 0; }
+    .duel-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .duel-cols > div { display: grid; gap: 8px; align-content: start; }
+    .duel-cols b { color: #cfe0ec; font-size: 15px; }
+    .duel-cols span { display: flex; gap: 8px; }
+    .duel-cols input { width: 5.2em; min-width: 0; flex: 1; text-transform: uppercase; letter-spacing: 0.12em; }
+    .duel-cpu { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid #33485e; }
+    .duel-cpu select { font: 700 16px "Segoe UI", system-ui, sans-serif; padding: 10px 12px; border-radius: 10px; border: 2px solid #3f5a74; background: #0d1824; color: #fff; }
+    #duelMsg { margin: 0; min-height: 1.3em; color: #ffd27a; font-weight: 700; }
+    #duelState { margin: 12px 0 14px; min-height: 1.4em; color: #cfe0ec; font-weight: 700; }
+    #duelMenuNote { color: #ffd27a; font-weight: 700; margin: 4px 0 16px; }
+    .duel-tip { margin: 14px 0 0; color: #a9c4da; font-size: 14px; }
+    .touch .duel-tip:not(.touch-tip), html:not(.touch) .touch-tip { display: none; }
+    .duel-code { display: flex; justify-content: center; align-items: center; gap: 22px; }
+    .duel-code small { display: block; color: #a9c4da; letter-spacing: 0.14em; font-weight: 700; }
+    .duel-code strong { display: block; font-size: clamp(38px, 6vw, 60px); line-height: 1.1; letter-spacing: 0.16em; margin-right: -0.16em; color: #ffd45e; }
+    .duel-code .btn { padding: 7px 14px; font-size: 13px; }
+    #duelQr { width: clamp(84px, 20vh, 140px); background: #fff; border-radius: 8px; overflow: hidden; }
+    #duelQr:empty, .paired #duelQr { display: none; }
+    #duelQr svg { display: block; width: 100%; height: auto; }
+    .duel-cards { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 14px; }
+    .duel-cards > b { font-size: 30px; color: #ffd45e; }
+    .duel-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; border: 2px solid #3f5a74; background: rgba(13, 24, 36, 0.85); min-height: 92px; }
+    .duel-card.ready { border-color: #7ddb7f; }
+    .duel-card.empty { border-style: dashed; }
+    .duel-card img { grid-row: span 3; width: 68px; height: 68px; object-fit: cover; object-position: top; border-radius: 10px; background: #1a2a3c; }
+    .duel-card img[hidden] { display: none; }
+    .duel-card strong { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .duel-card span { font-size: 14px; color: #a9c4da; }
+    .duel-card em { font-style: normal; font-size: 14px; font-weight: 800; color: #ffb35c; }
+    .duel-card.ready em { color: #7ddb7f; }
+    .duel-card.empty strong, .duel-card.empty span { grid-column: 1 / -1; }
+    @media (max-height: 460px) {
+      .duel-box .game-title { font-size: 24px; margin: 0 0 4px; }
+      .duel-box .join-form { gap: 8px; }
+      .duel-box .join-form input { padding: 6px 10px; font-size: 16px; }
+      .duel-box .btn { padding: 8px 14px; font-size: 13px; }
+      .duel-box .duel-tip { display: none; }
+      .duel-box .btn-row { margin-bottom: 0; }
+      .duel-cpu { padding-top: 8px; }
+      .duel-card { min-height: 66px; padding: 6px 10px; }
+      .duel-card img { width: 50px; height: 50px; }
+      .duel-cards { margin-top: 8px; }
+      #duelState { margin: 6px 0 8px; }
+    }
+    @media (max-width: 560px) { .duel-cols { grid-template-columns: 1fr; gap: 10px; } }
+
+    html:not(.duel) [data-key="block"], .duel #actionBar .potion, .duel .touch-right .potion { display: none; }
+
     /* Layar admin untuk videotron: index.html?tonton */
     body.tonton { background: #060c14; overflow: hidden; }
     body.tonton #game-wrapper, body.tonton #touch-controls, body.tonton #sysButtons, body.tonton #rotateHint { display: none !important; }
@@ -804,6 +857,7 @@
         <button id="startBtn" class="btn btn-primary">MULAI PETUALANGAN</button>
         <button id="stageBtn" class="btn btn-primary btn-second hidden">LANJUT STAGE 2</button>
         <button id="joinBtn" class="btn btn-primary btn-second">IKUT LOMBA</button>
+        <button id="duelBtn" class="btn btn-primary btn-second">DUEL</button>
       </div>
       <div id="lombaBadge" class="lomba-badge hidden"></div>
       <div class="controls-box">
@@ -836,6 +890,49 @@
           <button id="joinLeave" class="btn btn-primary btn-second hidden" type="button">KELUAR LOMBA</button>
         </div>
       </form>
+    </div>
+    <!-- Duel: buat atau masuk room, lalu bersiap -->
+    <div id="duelScreen" class="overlay hidden">
+      <div id="duelHome" class="duel-box">
+        <h2 class="game-title">Duel</h2>
+        <form id="duelForm" class="join-form">
+          <label>Nama pemain <input id="duelName" maxlength="16" autocomplete="nickname"></label>
+          <div class="duel-cols">
+            <div><b>Room baru</b><button id="duelMake" class="btn btn-primary" type="button">BUAT ROOM</button></div>
+            <div><b>Punya kode room</b><span><input id="duelCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kode room" placeholder="KODE"><button id="duelJoin" class="btn btn-primary" type="submit">MASUK</button></span></div>
+          </div>
+          <p id="duelMsg" role="status"></p>
+          <div class="duel-cpu">
+            <select id="duelLevel" aria-label="Tingkat lawan komputer"><option value="1">Mudah</option><option value="2" selected>Sedang</option><option value="3">Sulit</option></select>
+            <button id="duelCpu" class="btn btn-second" type="button">LATIHAN LAWAN KOMPUTER</button>
+            <button id="duelBack" class="btn btn-second" type="button">KEMBALI</button>
+          </div>
+        </form>
+        <p class="duel-tip">Tangkis: tahan <kbd>S</kbd>. Gerakan lain sama seperti petualangan. Menang dua ronde untuk menang duel.</p>
+        <p class="duel-tip touch-tip">Tahan tombol TANGKIS untuk menahan pukulan. Menang dua ronde untuk menang duel.</p>
+      </div>
+      <div id="duelRoom" class="duel-box hidden">
+        <div class="duel-code"><div><small>KODE ROOM</small><strong id="duelRoomCode"></strong><button id="duelShare" class="btn btn-second" type="button">BAGIKAN TAUTAN</button></div><div id="duelQr"></div></div>
+        <div class="duel-cards">
+          <div id="duelMe" class="duel-card"><img alt=""><strong></strong><span></span><em></em></div>
+          <b>VS</b>
+          <div id="duelFoe" class="duel-card"><img alt="" hidden><strong></strong><span></span><em></em></div>
+        </div>
+        <p id="duelState" role="status"></p>
+        <div class="btn-row">
+          <button id="duelReady" class="btn btn-primary" type="button">SIAP</button>
+          <button id="duelPick" class="btn btn-second" type="button">GANTI KARAKTER</button>
+          <button id="duelLeave" class="btn btn-second" type="button">KELUAR ROOM</button>
+        </div>
+      </div>
+    </div>
+    <div id="duelMenu" class="overlay hidden">
+      <h2 class="game-title">Keluar dari duel?</h2>
+      <p id="duelMenuNote"></p>
+      <div class="btn-row">
+        <button id="duelResume" class="btn btn-primary" type="button">LANJUT BERTARUNG</button>
+        <button id="duelQuit" class="btn btn-second" type="button">KELUAR DUEL</button>
+      </div>
     </div>
     <div id="liveBadge" class="live-badge hidden"></div>
     <div id="lombaTimer" class="lomba-timer hidden" aria-live="off"></div>
@@ -940,6 +1037,7 @@
     <div class="touch-right">
       <div id="touchButtons">
         <div class="t-btn small" data-key="slide">SLIDE</div>
+        <div class="t-btn small" data-key="block">TANGKIS</div>
         <div class="t-btn" data-key="jump">LOMPAT</div>
         <div class="t-btn big" data-key="attack">SERANG</div>
       </div>
@@ -1242,6 +1340,14 @@
         boss: { hp: 600, specials: false, hud: {} },
         assets: ['sky', 'mid_a', 'ground', 'fg_top', 'fg_bottom', 'pras_diam', 'pras_bawah', 'pras_tengah', 'pras_atas', 'pras_runtuh']
       };
+      // Arena duel memakai gambar Takhta Bara dari Stage 2
+      const DUEL = 8, DUEL_LIGHT = [255, 236, 226];
+      STAGES[DUEL] = {
+        ...STAGES[BONUS], title: 'DUEL', width: W, art: 2, areas: [{ x: 0, name: 'ARENA DUEL' }],
+        segments: [{ key: 'mid_c', x: -170, y: -86, w: 1520, h: 855 }],
+        mood: { day: DUEL_LIGHT, deep: DUEL_LIGHT, dusk: DUEL_LIGHT, boss: DUEL_LIGHT, storm: DUEL_LIGHT, clear: DUEL_LIGHT },
+        mote: '255, 150, 60', rune: '255, 120, 40', assets: ['sky', 'mid_c', 'ground', 'fg_top', 'fg_bottom']
+      };
       const stageName = (n) => (n === BONUS ? 'BONUS STAGE' : 'STAGE ' + n);
       // Koin tetap (melayang dan di dalam benda). Koin acak dari monster tidak dihitung.
       const COIN_TOTAL = [...STAGES[1].loot, ...STAGES[1].props].filter((c) => c[2] === 'coin').length;
@@ -1273,7 +1379,7 @@
       // Gambar mana yang dipakai untuk satu nama di stage sekarang
       const SPARE = { mid_a: 'mid_forest', mid_b: 'mid_forest', mid_c: 'mid_temple' }; // Bila gambar stage tidak ada
       function linkAsset(key) {
-        assets[key] = stageAssets[state.stage + key] || baseAssets[SPARE[key] || key];
+        assets[key] = stageAssets[(STAGE.art || state.stage) + key] || baseAssets[SPARE[key] || key];
       }
 
       const PIT_DAMAGE = 20;
@@ -1475,11 +1581,13 @@
       const ALL_BASE = [...SPRITE_SHEETS, ...LAYERS];
       const OLD_IMP = ['enemy_small', 'enemy_small_walk']; // Di Stage 1 hanya cadangan bila animasi m1_imp_* gagal dimuat
       function stageFiles(n) {
-        if (n > 1) return STAGES[n].assets.map((key) => `s${n}_${key}`);
+        if (n > 1) return STAGES[n].assets.map((key) => `s${STAGES[n].art || n}_${key}`);
         return ALL_BASE.filter((key) => (STAGES[LAST_STAGE].assets.includes(key) && !OLD_IMP.includes(key)) || key.startsWith('mid_') || key.startsWith('m1_'));
       }
       const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !OLD_IMP.includes(key) && !Object.values(HERO_FILES).flat().includes(key));
-      const neededFiles = (n, kind) => [...COMMON_FILES, ...stageFiles(n), ...HERO_FILES[kind]];
+      const NOT_IN_DUEL = /^(b1_|boss|enemy|npc|props|items|decor|platforms|tree)/;
+      // kind: satu karakter, atau dua karakter untuk duel
+      const neededFiles = (n, kind) => [...new Set([...COMMON_FILES.filter((f) => n !== DUEL || !NOT_IN_DUEL.test(f)), ...stageFiles(n), ...[].concat(kind).flatMap((k) => HERO_FILES[k])])];
 
       const downloads = {}; // file -> alamat gambar yang sudah diunduh
       function downloadFile(file) {
@@ -1559,9 +1667,9 @@
         return () => {
           closeImages((file) => !keep.has(file));
           for (const key of n > 1 ? STAGES[n].assets : []) { // Gambar stage tidak ada: pakai gambar Stage 1
-            if (!stageAssets[n + key]) openImage(SPARE[key] || key);
+            if (!stageAssets[(STAGES[n].art || n) + key]) openImage(SPARE[key] || key);
           }
-          if (!boss1Ready()) openImage('boss_form1');
+          if (n !== DUEL && !boss1Ready()) openImage('boss_form1');
           if (n === 1 && !impReady()) OLD_IMP.forEach(openImage);
         };
       }
@@ -1581,7 +1689,7 @@
 
       async function loadFirstAssets() {
         const files = VIEW
-          ? [...ALL_BASE, ...Object.keys(STAGES).filter((n) => n > 1).flatMap((n) => stageFiles(Number(n)))]
+          ? [...new Set([...ALL_BASE, ...Object.keys(STAGES).filter((n) => n > 1).flatMap((n) => stageFiles(Number(n)))])]
           : neededFiles(1, state.heroKind);
         const loaded = await loadWithScreen(files);
         if (!boss1Ready()) openImage('boss_form1');
@@ -1595,7 +1703,7 @@
       // ============================================================
       // 3. INPUT HANDLER
       // ============================================================
-      const keys = { left: false, right: false, jump: false, attack: false, slide: false, wave: false, spin: false, rune: false, potion: false };
+      let keys = { left: false, right: false, jump: false, attack: false, slide: false, block: false, wave: false, spin: false, rune: false, potion: false };
       const SKILL_KEYS = {
         KeyQ: 'wave', KeyU: 'wave', Digit1: 'wave',
         KeyE: 'spin', KeyI: 'spin', Digit2: 'spin',
@@ -1631,7 +1739,10 @@
         if (code === 'KeyJ' || code === 'KeyZ') keys.attack = true;
         if (code === 'KeyK' || code === 'ShiftLeft' || code === 'ShiftRight' || code === 'ArrowDown') keys.slide = true;
         if (SKILL_KEYS[code] && !e.repeat && !e.ctrlKey && !e.metaKey) keys[SKILL_KEYS[code]] = true; // Satu tekan = satu skill
-        if (code === 'KeyP' && state.mode === 'playing') state.paused = !state.paused;
+        if (state.duel && (code === 'KeyS' || code === 'KeyC')) keys.block = true; // Tangkis, hanya di duel
+        if (state.duel && (code === 'KeyP' || code === 'Escape')) {
+          if (!e.repeat) toggleDuelMenu(!state.duel.menu);
+        } else if (code === 'KeyP' && state.mode === 'playing') state.paused = !state.paused;
         if (code === 'KeyV') {
           state.shakeMode = { keras: 'semua', semua: 'mati', mati: 'keras' }[state.shakeMode];
           showBanner('GETARAN: ' + { keras: 'PUKULAN KERAS', semua: 'SEMUA', mati: 'MATI' }[state.shakeMode], 1.4);
@@ -1644,6 +1755,7 @@
         if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
         if (code === 'ArrowUp' || code === 'KeyW' || code === 'Space') keys.jump = false;
         if (code === 'KeyJ' || code === 'KeyZ') keys.attack = false;
+        if (code === 'KeyS' || code === 'KeyC') keys.block = false;
         if (code === 'KeyK' || code === 'ShiftLeft' || code === 'ShiftRight' || code === 'ArrowDown') keys.slide = false;
         if (SKILL_KEYS[code]) keys[SKILL_KEYS[code]] = false;
       });
@@ -1782,16 +1894,17 @@
 
       function setPaused(on) {
         if (state.mode !== 'playing' || state.dialog) return;
+        if (state.duel) return toggleDuelMenu(on);
         state.paused = on;
         releaseTouch();
       }
-      pauseBtn.addEventListener('click', () => setPaused(!state.paused));
+      pauseBtn.addEventListener('click', () => setPaused(state.duel ? !state.duel.menu : !state.paused));
 
       // Pindah aplikasi atau telepon masuk: permainan berhenti sendiri
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) return;
         for (const k in keys) keys[k] = false;
-        setPaused(true);
+        if (!state.duel || state.duel.cpu) setPaused(true); // Duel online tidak bisa dijeda
       });
 
       // iPhone tidak mengizinkan layar penuh dari halaman web, jadi tombolnya disembunyikan di sana
@@ -1838,6 +1951,7 @@
         stage: 1,
         coins: 0,            // Koin tetap yang sudah diambil di stage ini
         bonus: null,         // Keadaan prasasti selama bonus stage
+        duel: null,          // Keadaan duel, lihat bagian 9
         heroKind: 'knight',
         carry: { score: 0, maxHp: 100, potions: 0 }, // Bekal saat masuk stage ini
         marks: [],           // Tempat api akan jatuh
@@ -2160,38 +2274,8 @@
         setTimeout(() => endScreen.classList.remove('hidden'), (HERO.defeatTime || 1.1) * 1000);
       }
 
-      // carry: bekal dari stage sebelumnya { score, maxHp, potions }
-      function initGame(stage = state.stage, carry = state.carry) {
-        useStage(stage);
-        state.carry = carry;
-        state.marks = [];
-        state.coins = 0;
-        state.bonus = stage === BONUS ? newBonus() : null;
-        state.mode = 'playing';
-        state.paused = false;
-        state.time = 0;
-        state.score = carry.score;
-        state.cameraX = 0;
-        state.lookAhead = 90;
-        state.shakeTime = 0;
-        state.hitStop = 0;
-        state.bossLocked = false;
-        state.pickups = [];
-        state.projectiles = [];
-        state.heroShots = [];
-        state.particles = [];
-        state.effects = [];
-        state.mood = { boss: 0, storm: 0, clear: 0 };
-        state.hpTrail = carry.maxHp;
-        state.bossTrail = STAGE.boss.hp;
-        state.floatingTexts = [];
-        initAmbientLeaves();
-        state.area = 0;
-        state.checkpoint = -1;
-        state.zone = null;
-        state.zonesDone = new Set();
-
-        state.hero = {
+      function createHero(carry, level) {
+        return {
           safeX: 160,
           x: 160,
           y: GROUND_Y,
@@ -2204,7 +2288,7 @@
           facing: 1,
           hp: carry.maxHp,
           maxHp: carry.maxHp,
-          atk: 22 + (STAGE.level || stage) * 2, // Sedikit lebih kuat di tiap stage
+          atk: 22 + level * 2, // Sedikit lebih kuat di tiap stage
           energy: 50,
           potions: Math.max(POTION_START, carry.potions),
           potionCooldown: 0,
@@ -2236,6 +2320,42 @@
           move: null,
           animTimer: 0
         };
+      }
+
+      // carry: bekal dari stage sebelumnya { score, maxHp, potions }
+      function initGame(stage = state.stage, carry = state.carry) {
+        useStage(stage);
+        state.carry = carry;
+        state.marks = [];
+        state.coins = 0;
+        state.bonus = stage === BONUS ? newBonus() : null;
+        state.duel = null;
+        document.documentElement.classList.remove('duel');
+        state.mode = 'playing';
+        state.paused = false;
+        state.time = 0;
+        state.score = carry.score;
+        state.cameraX = 0;
+        state.lookAhead = 90;
+        state.shakeTime = 0;
+        state.hitStop = 0;
+        state.bossLocked = false;
+        state.pickups = [];
+        state.projectiles = [];
+        state.heroShots = [];
+        state.particles = [];
+        state.effects = [];
+        state.mood = { boss: 0, storm: 0, clear: 0 };
+        state.hpTrail = carry.maxHp;
+        state.bossTrail = STAGE.boss.hp;
+        state.floatingTexts = [];
+        initAmbientLeaves();
+        state.area = 0;
+        state.checkpoint = -1;
+        state.zone = null;
+        state.zonesDone = new Set();
+
+        state.hero = createHero(carry, STAGE.level || stage);
 
         const prop = (type, x, drop) => ({ id: 'p' + x, type, x, y: GROUND_Y, hp: 2, maxHp: 2, hitFlash: 0, drop });
         state.props = STAGE.props.map((p) => prop(...p));
@@ -2262,6 +2382,7 @@
 
       function triggerHeroAttack() {
         const h = state.hero;
+        if (state.duel && (state.duel.phase !== 'fight' || h.hurtTimer > 0 || h.down || h.blocking)) return;
         if (!h || h.skill || h.attackCooldown > 0 || (h.slideTimer > 0 && !HERO.moves)) return;
         h.attackTotal = HERO_ATTACK_TIME;
         h.attackCooldown = 0.34;
@@ -2292,6 +2413,7 @@
           h.attackLevel = h.combo + 1;
         }
         h.attackTimer = h.attackTotal;
+        h.attackNo = (h.attackNo || 0) + 1;
         h.attackHitIds.clear();
         sfx.slash();
       }
@@ -2339,6 +2461,7 @@
 
       const KNOCK_DRAG = 9; // Dorongan meluncur lalu berhenti; jarak = kecepatan / KNOCK_DRAG
       function hitEnemy(e, dmg, dir, level = 1, push = null) {
+        if (e.duel) return duelStrike(e, dmg, dir, level, push);
         e.hp -= dmg;
         const dead = e.hp <= 0;
         if (dead) level = 3; // Pukulan terakhir selalu terasa keras
@@ -2524,13 +2647,16 @@
         }
         h.energy -= k.cost;
         h.attackTimer = 0;
-        h.skill = { type, t: 0, hits: 0 };
+        h.skillNo = (h.skillNo || 0) + 1;
+        h.skill = { type, t: 0, hits: 0, no: h.skillNo };
         if (type === 'wave') sfx.wave();
         if (type === 'spin') sfx.spin();
         if (type === 'rune') {
           sfx.spin();
-          h.hp = Math.min(h.maxHp, h.hp + k.heal);
-          spawnFloatingText(h.x, h.y - 125, `+${k.heal} HP`, '#6bff95');
+          if (!state.duel) {
+            h.hp = Math.min(h.maxHp, h.hp + k.heal);
+            spawnFloatingText(h.x, h.y - 125, `+${k.heal} HP`, '#6bff95');
+          }
           showBanner(SKILLS.rune.title.toUpperCase() + '!', 1.1);
         }
       }
@@ -2707,6 +2833,11 @@
         }
         if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
         if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+
+        if (state.duel) {
+          updateDuel(dt);
+          return;
+        }
 
         updateMovers();
         updateCrumble(dt);
@@ -4421,7 +4552,7 @@
             fgCtx.fillStyle = grad;
             fgCtx.fillRect(x0, 0, x1 - x0, fgCanvas.height);
           }
-          if (state.hero) fadeForegroundAround(state.hero.x, state.hero.y - 30, 125, 0.85);
+          for (const h of state.duel ? state.duel.fighters : [state.hero]) if (h) fadeForegroundAround(h.x, h.y - 30, 125, 0.85);
           for (const e of state.enemies) {
             if (!e.flying) fadeForegroundAround(e.x, e.y - 25, e.drawW * 0.6, 0.75);
           }
@@ -4764,10 +4895,12 @@
       // Pose petarung: [lembar, nomor frame, arah]. f_action dari tools/build-fighter.js, sisanya dari tools/build-fighter-video.js
       const FIGHT = { stand: 0, rise: 14, tuck: 15, fall: 16, land: 18 };
       const PENCIL_AFTER = 6, PENCIL_FPS = 9;
+      const isDown = (h) => state.mode === 'gameover' || (h.down && state.time >= h.defeatAt);
+      const hasWon = (h) => h.won || (state.boss && state.boss.state === 'dead');
       function fighterPose(h) {
         const front = h.facing; // Pose menghadap kamera tidak ikut dicerminkan
         const count = (key) => F_MOVES[key][0];
-        if (state.mode === 'gameover') return ['f_defeat', Math.min(count('f_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14)), front];
+        if (isDown(h)) return ['f_defeat', Math.min(count('f_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14)), front];
         if (h.skill) {
           const key = { wave: 'f_lunge', spin: 'f_spin', rune: 'f_finisher' }[h.skill.type];
           return [key, Math.floor(Math.min(0.999, h.skill.t / SKILLS[h.skill.type].time) * count(key))];
@@ -4781,7 +4914,7 @@
         if (h.attackCooldown > 0 && (idle || !h.onGround) && strike) return strike;
         if (!h.onGround) return ['f_action', h.vy < -330 ? FIGHT.rise : h.vy < 260 ? FIGHT.tuck : FIGHT.fall];
         if (!idle) return ['f_run', Math.floor(h.runDist / 11.2) % count('f_run')];
-        if (state.boss && state.boss.state === 'dead') return ['f_win', Math.floor(state.time * 9) % 7, front];
+        if (hasWon(h)) return ['f_win', Math.floor(state.time * 9) % 7, front];
         if (rise < count('f_rise')) return ['f_rise', rise, front];
         if (hurt < count('f_hurt')) return ['f_hurt', hurt];
         if (h.landTimer > 0) return ['f_action', FIGHT.land];
@@ -4799,7 +4932,7 @@
       const ARKA_WAIT_AFTER = 6;
       function arkaPose(h) {
         const count = (key) => F_MOVES[key][0];
-        if (state.mode === 'gameover') return ['a_defeat', Math.min(count('a_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14))];
+        if (isDown(h)) return ['a_defeat', Math.min(count('a_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14))];
         if (h.skill) {
           const key = { wave: 'a_palm', spin: 'a_claws', rune: 'a_storm' }[h.skill.type];
           return [key, Math.floor(Math.min(0.999, h.skill.t / SKILLS[h.skill.type].time) * count(key))];
@@ -4813,7 +4946,7 @@
         if (h.attackCooldown > 0 && (idle || !h.onGround) && strike) return strike;
         if (!h.onGround) return ['a_jump', h.vy < -330 ? ARKA_JUMP.rise : h.vy < 260 ? ARKA_JUMP.tuck : ARKA_JUMP.fall];
         if (!idle) return Math.abs(h.vx) < 230 ? ['a_walk', Math.floor(h.runDist / 8) % count('a_walk')] : ['a_run', Math.floor(h.runDist / 11.6) % count('a_run')];
-        if (state.boss && state.boss.state === 'dead') { // Mengangkat tangan sekali, lalu diam di pose akhirnya
+        if (hasWon(h)) { // Mengangkat tangan sekali, lalu diam di pose akhirnya
           const f = Math.floor((state.time - h.winAt) * 15), n = count('a_win');
           return ['a_win', f < n ? f : n - 1 - pingPong(f - n, 8)];
         }
@@ -4831,7 +4964,7 @@
       function heroPose(h) {
         if (state.heroKind === 'fighter') return fighterPose(h);
         if (state.heroKind === 'arka') return arkaPose(h);
-        if (state.mode === 'gameover') return ['hero_action', ACT.defeat];
+        if (isDown(h)) return ['hero_action', ACT.defeat];
         if (h.skill) {
           const t = h.skill.t;
           if (h.skill.type === 'wave') return ['hero_action', t < 0.07 ? ACT.windup : t < 0.2 ? ACT.slash : ACT.follow];
@@ -4847,7 +4980,7 @@
         if (h.slideTimer > 0) return ['hero_action', ACT.slide];
         if (!h.onGround) return ['hero_action', h.vy < 60 ? ACT.jump : ACT.fall];
         if (Math.abs(h.vx) > 20) return ['hero_run', Math.floor(h.runDist / RUN_STEP) % 8];
-        if (state.boss && state.boss.state === 'dead') return ['hero_action', ACT.win];
+        if (hasWon(h)) return ['hero_action', ACT.win];
         if (h.attackCooldown > 0) return ['hero_action', ACT.follow];
         if (h.landTimer > 0) return ['hero_action', ACT.land];
         return ['hero_idle', Math.floor(h.animTimer * IDLE_FPS) % 12];
@@ -4863,7 +4996,8 @@
         if (lift) drawRuneCircle(h, lift / 26);
 
         ctx.save();
-        if (state.mode === 'playing' && h.invulnTimer > 0 && Math.floor(state.time * 16) % 2 === 0) ctx.globalAlpha = 0.5;
+        if (h.tint) ctx.filter = h.tint; // Duel dengan karakter yang sama
+        if (state.mode === 'playing' && !h.down && h.invulnTimer > 0 && Math.floor(state.time * 16) % 2 === 0) ctx.globalAlpha = 0.5;
         const ok = drawSpriteFrame(sheet, frame, h.x, h.y + 4 - lift, h.drawW, h.drawH * breath, h.facing * turn, false);
         if (!ok) {
           ctx.fillStyle = '#3b82f6';
@@ -5527,12 +5661,12 @@
           set('talkX', Math.round(((t.x - state.cameraX) / W) * 1000) / 10, (v) => { talkBtn.style.left = v + '%'; });
           set('talkY', Math.round(((t.y - 132) / H) * 1000) / 10, (v) => { talkBtn.style.top = v + '%'; });
         }
-        set('sys', !h || state.mode !== 'playing' || !!state.dialog, (v) => sysButtons.classList.toggle('off', v));
+        set('sys', !h || state.mode !== 'playing' || !!state.dialog || duelBusy(), (v) => sysButtons.classList.toggle('off', v));
         set('ctrl', state.paused, (v) => { ctrlBtn.hidden = !v; });
         set('paused', state.paused, (v) => {
           pauseBtn.querySelector('path').setAttribute('d', v ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z');
         });
-        set('hidden', !h || state.mode !== 'playing' || state.paused || !!state.dialog, (v) => {
+        set('hidden', !h || state.mode !== 'playing' || state.paused || !!state.dialog || duelBusy(), (v) => {
           actionBar.classList.toggle('hidden', v);
           touchUI.classList.toggle('off', v);
           if (v) releaseTouch();
@@ -5640,6 +5774,7 @@
       function drawHUD() {
         const h = state.hero;
         if (!h) return;
+        if (state.duel) return drawDuelHUD();
 
         ctx.save();
         drawHeroPanel(h);
@@ -5690,24 +5825,24 @@
         ctx.restore();
 
         // Latar meredup selama Hujan Rune
-        const cast = state.hero && state.hero.skill;
-        if (cast && cast.type === 'rune') {
-          ctx.fillStyle = `rgba(8, 14, 44, ${0.5 * Math.min(1, cast.t * 6, (SKILLS.rune.time - cast.t) * 5)})`;
+        eachHero(({ skill: cast }) => {
+          if (!cast || cast.type !== 'rune') return;
+          ctx.fillStyle = `rgba(8, 14, 44, ${0.5 * Math.max(0, Math.min(1, cast.t * 6, (SKILLS.rune.time - cast.t) * 5))})`;
           ctx.fillRect(0, 0, W, H);
-        }
+        });
 
         // 2. World Space Entities
         ctx.save();
         ctx.translate(-Math.floor(state.cameraX) + sx, sy);
         drawMonument();
         drawPlatforms();
-        if (state.hero) drawSkyLayer(state.hero, 'back');
+        eachHero((h) => drawSkyLayer(h, 'back'));
         drawMarks();
         drawProps();
         drawMerchants();
         drawEnemies();
         drawBoss();
-        if (state.hero) drawHero();
+        eachHero(drawHero);
         ctx.restore();
 
         // Warna suasana tipis di atas karakter supaya menyatu dengan latar; efek cahaya digambar sesudahnya
@@ -5715,15 +5850,19 @@
 
         ctx.save();
         ctx.translate(-Math.floor(state.cameraX) + sx, sy);
-        if (state.hero) {
-          drawHeroSlash(state.hero);
-          drawHeroSpin(state.hero);
-          drawHeroGlow(state.hero);
-        }
+        eachHero((h) => {
+          drawHeroSlash(h);
+          drawHeroSpin(h);
+          drawHeroGlow(h);
+          if (state.duel) {
+            drawDuelExtras(h);
+            drawHeroShots();
+          }
+        });
         drawMonumentBursts();
         drawVents();
         drawZoneWalls();
-        drawHeroShots();
+        if (!state.duel) drawHeroShots();
         drawPickupsAndEffects();
         ctx.restore();
 
@@ -5894,6 +6033,7 @@
         if (!lomba.frozen) update(dt); // Waktu lomba habis: game berhenti, layar tetap tergambar
         render();
         lombaTick(now);
+        duelTick(now);
         if (!selectScreen.classList.contains('hidden')) drawCards(now);
         requestAnimationFrame(loop);
       }
@@ -5912,6 +6052,7 @@
 
       restartBtn.addEventListener('click', () => {
         ensureAudio();
+        if (state.duel) return leaveDuel();
         initGame();
         endScreen.classList.add('hidden');
       });
@@ -5925,6 +6066,7 @@
 
       heroBtn.addEventListener('click', () => {
         ensureAudio();
+        if (state.duel) return duelChangeHero();
         openSelect(() => startStage(state.stage, state.carry));
       });
 
@@ -5967,7 +6109,7 @@
       let supaClient = null;
       async function loadSupabase() {
         await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js');
-        if (!supaClient) supaClient = window.supabase.createClient(LOMBA_CFG.url, LOMBA_CFG.key);
+        if (!supaClient) supaClient = window.supabase.createClient(LOMBA_CFG.url, LOMBA_CFG.key, { realtime: { params: { eventsPerSecond: 40 } } });
         return supaClient;
       }
 
@@ -6927,6 +7069,803 @@
         requestAnimationFrame(viewLoop);
       }
 
+      // ============================================================
+      // 9. DUEL: dua pemain di perangkat masing-masing, bertemu di room duel (atau latihan melawan komputer)
+      // Tiap perangkat menghitung petarungnya sendiri dan mengirim keadaannya ke lawan. Pukulan dilaporkan penyerang,
+      // tetapi HP diputuskan pemain yang diserang, jadi yang sudah menghindar atau menangkis tidak terasa dicurangi.
+      // Pembuat room memegang jam ronde. Sambungan: langsung antar-perangkat (WebRTC); bila diblokir jaringan, lewat Supabase.
+      // ============================================================
+      const DUEL_HP = 300, DUEL_TIME = 60, DUEL_WINS = 2, DUEL_MAX_ROUNDS = 5;
+      const DUEL_ENERGY = 30;     // Energi awal tiap ronde
+      const DUEL_DMG = { hit: 0.66, wave: 0.7, shot: 0.7, spin: 0.62, rune: 0.52 }; // Damage petualangan dikali ini
+      const DUEL_BALANCE = { knight: 1, fighter: 1.07, arka: 1.28 }; // Penyeimbang antarkarakter, hasil adu komputer
+      const COMBO_LIMIT = 7;      // Pukulan ke-7 beruntun selalu melempar, supaya combo tidak tanpa akhir
+      const GUARD_MAX = 100;
+      const DUEL_X = [380, 900], DUEL_COLOR = ['#ffce54', '#ff6e60'];
+      const NET_FAST = 33, NET_SLOW = 80, NET_QUIET = 1500, NET_LOST = 12000; // Milidetik
+      const blankKeys = () => ({ left: false, right: false, jump: false, attack: false, slide: false, block: false, wave: false, spin: false, rune: false, potion: false });
+
+      const duelEl = (id) => document.getElementById(id);
+      const duelScreen = duelEl('duelScreen'), duelMenu = duelEl('duelMenu');
+      let room = null; // Room duel yang sedang diikuti
+
+      // ---------- Petarung ----------
+      // Pakai petarung ini sebagai "hero" selama fn berjalan, supaya gerakan dan gambar hero biasa bisa dipakai keduanya
+      function asFighter(f, fn) {
+        const old = [state.hero, state.heroKind, HERO, SKILLS, keys, state.heroShots];
+        state.hero = f;
+        state.heroKind = f.kind;
+        HERO = HEROES[f.kind];
+        SKILLS = HERO.skills;
+        keys = f.keys;
+        state.heroShots = f.shots;
+        fn(f);
+        f.shots = state.heroShots;
+        [state.hero, state.heroKind, HERO, SKILLS, keys, state.heroShots] = old;
+      }
+      const eachHero = (fn) => {
+        if (state.duel) [...state.duel.fighters].sort((a, b) => a.hitNo - b.hitNo).forEach((f) => asFighter(f, fn)); // Penyerang terakhir di depan
+        else if (state.hero) fn(state.hero);
+      };
+      const duelBusy = () => !!state.duel && (state.duel.phase === 'done' || state.duel.menu);
+
+      function resetFighter(f) {
+        const { kind, name, keys: k, remote, side, tint, hitNo, seenEvent, lastSkill, lastAttack, skillNo, attackNo } = f;
+        for (const key in k) k[key] = false;
+        Object.assign(f, createHero({ maxHp: DUEL_HP, potions: 0 }, 1), {
+          duel: true, id: 'f' + side, kind, name, keys: k, remote, side, tint, hitNo, seenEvent, lastSkill, lastAttack, skillNo, attackNo, shots: [],
+          x: DUEL_X[side], tx: DUEL_X[side], ty: GROUND_Y, facing: side ? -1 : 1, energy: DUEL_ENERGY, trail: DUEL_HP,
+          blocking: false, guard: GUARD_MAX, guardAt: -9, hits: 0, hitAt: -9, down: false, won: false, winAt: 0, ai: { think: 0, plan: 'maju' }
+        });
+      }
+
+      function newDuel({ kinds, names, me, cpu = 0 }) {
+        initGame(DUEL, NEW_GAME);
+        const same = kinds[0] === kinds[1];
+        state.duel = {
+          me, cpu, phase: 'wait', round: 0, timer: 0, left: DUEL_TIME, wins: [0, 0], win: -1, ko: 0, menu: false, frozen: false, shot: false, out: [], sent: 0, hitNo: 0,
+          fighters: [0, 1].map((i) => ({
+            kind: kinds[i], name: names[i], side: i, keys: i === me ? keys : blankKeys(), remote: i !== me && !cpu, hitNo: 0, seenEvent: 0,
+            lastSkill: 0, lastAttack: 0, skillNo: 0, attackNo: 0, tint: same && i !== me ? 'sepia(0.55) saturate(1.5) brightness(0.9)' : ''
+          }))
+        };
+        state.duel.fighters.forEach(resetFighter);
+        state.hero = state.duel.fighters[me];
+        state.bannerTimer = 0;
+        duelMenu.classList.add('hidden');
+        document.documentElement.classList.add('duel');
+      }
+
+      const dodging = (f) => f.down || f.invulnTimer > 0 || f.slideTimer > 0 || (!!f.skill && f.skill.type !== 'wave');
+
+      // Dipanggil hitEnemy saat sasarannya petarung. state.hero = penyerang
+      function duelStrike(target, dmg, dir, level, push) {
+        const d = state.duel, src = state.hero, kind = d.shot ? 'shot' : src.skill ? src.skill.type : 'hit';
+        const hit = { dmg: Math.round(dmg * DUEL_DMG[kind] * DUEL_BALANCE[src.kind]), dir, level, push, shot: d.shot };
+        if (src.remote && !d.shot) return; // Pukulan lawan ditunggu dari laporannya
+        if (target.remote) {
+          if (d.shot || dodging(target)) return; // Tembakan dihitung di perangkat yang ditembak
+          src.hitNo = ++d.hitNo;
+          duelHitFx(target, hit, target.blocking);
+          sendEvent({ k: 'hit', ...hit });
+          return;
+        }
+        takeHit(target, src, hit);
+      }
+
+      function duelHitFx(f, hit, blocked) {
+        const x = f.x - hit.dir * f.w * 0.3, y = f.y - 62;
+        if (blocked) {
+          state.hitStop = Math.max(state.hitStop, 0.03);
+          sfx.hit(1);
+          spawnImpact(x - hit.dir * 14, y, '#bfe8ff', 46);
+        } else hitFx(x, y, hit.dir, hit.level, '#ffd75e', '255, 196, 70');
+      }
+      function duelHitText(f, r) {
+        const [text, color, size] = r.broke ? ['TANGKISAN PECAH!', '#ff9c8c', 22] : r.blocked ? [`-${r.dmg}`, '#bfe8ff', 17] : [`-${r.dmg}`, '#fff176', [0, 21, 25, 32][r.level]];
+        spawnFloatingText(f.x + (Math.random() - 0.5) * 30, f.y - 130, text, color, size);
+        if (r.hits > 2) spawnFloatingText(f.x, f.y - 165, `${r.hits} COMBO`, '#ffb13d', 18);
+      }
+
+      // Pukulan mengenai petarung yang dihitung di perangkat ini
+      function takeHit(f, src, hit) {
+        const d = state.duel;
+        if (d.phase !== 'fight' || dodging(f)) return;
+        const r = { k: 'got', shot: hit.shot, dir: hit.dir, level: hit.level, dmg: hit.dmg };
+        src.hitNo = ++d.hitNo;
+        if (f.blocking && f.facing === -hit.dir) {
+          r.blocked = true;
+          r.dmg = Math.min(f.hp - 1, Math.max(1, Math.round(hit.dmg * 0.15))); // Tergores sedikit, tetapi tidak bisa kalah
+          f.hp -= r.dmg;
+          f.guard -= hit.dmg * 0.9;
+          f.guardAt = state.time;
+          f.x += hit.dir * 9;
+          if (f.guard <= 0) {
+            r.broke = true;
+            Object.assign(f, { guard: GUARD_MAX * 0.6, blocking: false, hurtTimer: 0.85, hurtAt: state.time, vx: hit.dir * 200 });
+          }
+        } else {
+          f.hits = state.time - f.hitAt > 0.75 ? 1 : f.hits + 1;
+          f.hitAt = state.time;
+          r.hits = f.hits;
+          r.dmg = Math.max(1, Math.round(hit.dmg * Math.max(0.35, 1 - 0.11 * (f.hits - 1)))); // Makin panjang combo, makin ringan
+          f.hp = Math.max(0, f.hp - r.dmg);
+          f.energy = Math.min(ENERGY_MAX, f.energy + r.dmg * 0.2);
+          const thrown = f.hits >= COMBO_LIMIT || f.hp <= 0 || hit.level === 3;
+          const L = HIT_LEVELS[thrown ? 3 : hit.level], push = hit.push === null ? L.push : hit.push;
+          Object.assign(f, { skill: null, attackTimer: 0, slideTimer: 0, blocking: false, hurtTimer: L.stun, hurtAt: state.time });
+          f.vx = hit.dir * (thrown ? Math.max(130, push) : push) * 6;
+          if (thrown) Object.assign(f, { vy: -280, onGround: false, invulnTimer: 0.75, hits: 0 }); // Terlempar: sempat bangun dan bersiap lagi
+          if (f.hp <= 0) Object.assign(f, { down: true, defeatAt: state.time + 0.25 });
+        }
+        duelHitFx(f, hit, r.blocked);
+        duelHitText(f, r);
+        if (src.remote) sendEvent(r);
+      }
+
+      function updateFighter(f, dt) {
+        const d = state.duel, foe = d.fighters[1 - f.side], fight = d.phase === 'fight';
+        f.still = 0;
+        f.trail = f.trail > f.hp ? Math.max(f.hp, f.trail - 90 * dt) : f.hp;
+        asFighter(f, () => {
+          state.enemies = fight && !foe.down ? [foe] : [];
+          if (f.remote) puppetMotion(f, dt);
+          else {
+            const free = fight && !f.down && f.hurtTimer <= 0, k = f.keys;
+            k.potion = false;
+            f.blocking = !!(free && k.block && f.onGround && !f.skill && f.slideTimer <= 0 && f.attackTimer <= 0);
+            const idle = !k.left && !k.right && f.attackTimer <= 0 && !f.skill && f.slideTimer <= 0;
+            if ((f.blocking || (free && idle)) && Math.abs(foe.x - f.x) > 6) f.facing = foe.x > f.x ? 1 : -1; // Selalu menghadap lawan
+            if (!free || f.blocking) keys = blankKeys();
+            if (f.hurtTimer > 0) f.vx *= Math.exp(-6 * dt);
+            if (!f.blocking && state.time - f.guardAt > 1) f.guard = Math.min(GUARD_MAX, f.guard + 16 * dt);
+            updateHero(dt);
+          }
+          d.shot = true;
+          updateHeroShots(dt);
+          d.shot = false;
+        });
+        state.enemies = [];
+      }
+
+      // Dua petarung tidak bisa saling menembus, kecuali sedang slide atau di udara
+      function separateFighters() {
+        const [a, b] = state.duel.fighters, gap = 54 - Math.abs(a.x - b.x);
+        if (gap <= 0 || Math.abs(a.y - b.y) > 90 || [a, b].some((f) => f.slideTimer > 0 || f.down || (f.skill && f.skill.type !== 'wave'))) return;
+        const dir = a.x === b.x ? -1 : Math.sign(a.x - b.x), both = !a.remote && !b.remote;
+        for (const [f, s] of [[a, dir], [b, -dir]]) if (!f.remote) f.x = Math.max(45, Math.min(W - 55, f.x + s * gap * (both ? 0.5 : 0.7)));
+      }
+
+      function updateDuel(dt) {
+        const d = state.duel;
+        if (!d.frozen) {
+          updateRound(dt);
+          if (d.cpu && d.phase === 'fight') duelBot(d.fighters[1 - d.me], d.fighters[d.me], d.cpu, dt);
+          d.fighters.forEach((f) => updateFighter(f, dt));
+          separateFighters();
+        }
+        updateParticles(dt);
+      }
+
+      // ---------- Ronde. Jamnya dipegang pembuat room (atau latihan); tamu mengikuti kabarnya ----------
+      const holdsClock = () => !room || room.host || !!state.duel.cpu;
+      function enterPhase(phase) {
+        const d = state.duel;
+        d.phase = phase;
+        if (phase === 'ready') {
+          d.fighters.forEach(resetFighter);
+          Object.assign(d, { timer: 1.7, left: DUEL_TIME, ko: 0, win: -1 });
+          state.effects = [];
+          showBanner(d.wins.every((w) => w === DUEL_WINS - 1) ? 'RONDE PENENTUAN' : `RONDE ${d.round}`, 1.5);
+          sfx.powerup();
+        }
+        if (phase === 'fight') {
+          showBanner('MULAI!', 0.9);
+          sfx.wave();
+        }
+        if (phase === 'over') {
+          d.timer = 2.9;
+          const w = d.fighters[d.win], ko = d.fighters.some((f) => f.hp <= 0);
+          if (w) Object.assign(w, { won: true, winAt: state.time, skill: null });
+          showBanner(!w ? 'SERI!' : `${ko ? 'K.O.!' : 'WAKTU HABIS!'} ${w.name.toUpperCase()} MENANG`, 2.6);
+          sfx.victory();
+        }
+        if (phase === 'done') finishDuel(d.wins[0] === d.wins[1] ? -1 : d.wins[0] > d.wins[1] ? 0 : 1);
+      }
+      function updateRound(dt) {
+        const d = state.duel;
+        d.timer = Math.max(0, d.timer - dt);
+        if (d.phase === 'fight') d.left = Math.max(0, d.left - dt);
+        if (d.phase === 'over' && d.timer <= 0 && (Math.max(...d.wins) >= DUEL_WINS || d.round >= DUEL_MAX_ROUNDS)) return enterPhase('done');
+        if (!holdsClock()) return;
+        if (d.phase === 'ready' && d.timer <= 0) enterPhase('fight');
+        else if (d.phase === 'over' && d.timer <= 0) nextRound();
+        else if (d.phase === 'fight') {
+          const [a, b] = d.fighters;
+          if (a.hp <= 0 || b.hp <= 0) d.ko += dt;
+          if (d.ko > 0.25 || (d.left <= 0 && !d.ko)) { // Jeda singkat: keduanya bisa tumbang bersamaan
+            d.win = a.hp === b.hp ? -1 : a.hp > b.hp ? 0 : 1;
+            if (d.win >= 0) d.wins[d.win]++;
+            enterPhase('over');
+          }
+        }
+      }
+      function nextRound() {
+        state.duel.round++;
+        enterPhase('ready');
+      }
+
+      function finishDuel(win, note = '') {
+        const d = state.duel, mine = win === d.me, [a, b] = d.fighters;
+        Object.assign(d, { phase: 'done', frozen: false, menu: false });
+        setCall('', '');
+        duelMenu.classList.add('hidden');
+        selectScreen.classList.add('hidden');
+        endTitle.textContent = win < 0 ? 'SERI!' : mine ? 'KAMU MENANG!' : 'KAMU KALAH';
+        endSubtitle.textContent = note || `${a.name} ${d.wins[0]} - ${d.wins[1]} ${b.name}`;
+        showEndButtons(!d.cpu && !(room && room.foe) ? '' : 'TANDING LAGI', duelAgain, 'KELUAR DUEL');
+        endScreen.classList.remove('hidden');
+      }
+      function duelAgain() {
+        if (state.duel.cpu) return startPractice(state.duel.cpu);
+        if (!room) return leaveDuel();
+        endScreen.classList.add('hidden');
+        showRoom();
+        setReady(true);
+      }
+      function duelChangeHero() {
+        const cpu = state.duel.cpu;
+        if (!cpu && !room) return leaveDuel();
+        openSelect(() => {
+          if (cpu) return startPractice(cpu);
+          endScreen.classList.add('hidden');
+          selectScreen.classList.add('hidden');
+          showRoom();
+        }, 'Pilih karakter untuk duel berikutnya.');
+      }
+      function leaveDuel() {
+        closeRoom();
+        if (state.duel) {
+          Object.assign(state, {
+            duel: null, mode: 'title', paused: false, hero: null, enemies: [], heroShots: [], effects: [], particles: [], floatingTexts: [], bannerTimer: 0, shakeTime: 0, hitStop: 0
+          });
+        }
+        setCall('', '');
+        document.documentElement.classList.remove('duel');
+        for (const el of [endScreen, duelMenu, duelScreen, selectScreen]) el.classList.add('hidden');
+        titleScreen.classList.remove('hidden');
+      }
+      function toggleDuelMenu(on) {
+        const d = state.duel;
+        if (!d || d.phase === 'done') return;
+        d.menu = on;
+        state.paused = on && !!d.cpu; // Duel online tidak bisa dijeda
+        duelEl('duelMenuNote').textContent = d.cpu ? 'Permainan dijeda.' : 'Duel tetap berjalan selama menu ini terbuka!';
+        duelMenu.classList.toggle('hidden', !on);
+        for (const k in keys) keys[k] = false;
+      }
+
+      // ---------- Lawan komputer, tingkat 1-3. think = jeda berpikir, sisanya peluang 0-1 ----------
+      const BOTS = [null,
+        { name: 'Komputer (mudah)', think: 0.42, block: 0.12, press: 0.45, skill: 0.25 },
+        { name: 'Komputer (sedang)', think: 0.24, block: 0.4, press: 0.7, skill: 0.55 },
+        { name: 'Komputer (sulit)', think: 0.12, block: 0.72, press: 0.88, skill: 0.9 }];
+      function duelBot(f, foe, level, dt) {
+        const B = BOTS[level], k = f.keys, ai = f.ai, dx = foe.x - f.x, dist = Math.abs(dx), sk = HEROES[f.kind].skills;
+        const chance = (p) => Math.random() < p;
+        ai.think -= dt;
+        if (ai.think <= 0) {
+          ai.think = B.think * (0.7 + Math.random() * 0.7);
+          const threat = dist < 190 && (foe.attackTimer > 0 || (foe.skill && foe.skill.type !== 'wave'));
+          const shot = foe.shots.some((s) => Math.sign(f.x - s.x) === s.dir && Math.abs(f.x - s.x) < 330);
+          if ((threat || shot) && chance(B.block)) ai.plan = chance(shot ? 0.35 : 0.2) ? 'lompat' : f.guard < 30 || chance(0.2) ? 'slide' : 'tangkis';
+          else if (foe.invulnTimer > 0.2 && dist < 160) ai.plan = chance(0.5) ? 'mundur' : 'tangkis';
+          else if (f.energy >= sk.rune.cost && dist < 220 && chance(B.skill * 0.6)) ai.plan = 'rune';
+          else if (f.energy >= sk.spin.cost && dist < 135 && chance(B.skill * 0.25)) ai.plan = 'spin';
+          else if (f.energy >= sk.wave.cost && dist > 260 && dist < 620 && chance(B.skill * 0.35)) ai.plan = 'wave';
+          else if (dist < 125) ai.plan = chance(B.press) ? 'serang' : chance(0.5) ? 'mundur' : 'diam';
+          else ai.plan = chance(0.75 + level * 0.07) ? 'maju' : chance(0.4) ? 'lompat' : 'diam';
+        }
+        const plan = ai.plan;
+        for (const key in k) k[key] = false;
+        const go = (toward) => { k[(dx > 0) === toward ? 'right' : 'left'] = true; };
+        if (plan === 'maju' && dist > 105) go(true);
+        if (plan === 'mundur') go(false);
+        if (plan === 'serang') { k.attack = true; if (dist > 92) go(true); }
+        if (plan === 'lompat') { go(true); k.jump = f.onGround; k.attack = !f.onGround && dist < 130; }
+        if (plan === 'tangkis') k.block = true;
+        if (['slide', 'wave', 'spin', 'rune'].includes(plan)) { k[plan] = true; ai.plan = 'diam'; }
+      }
+      async function startPractice(level) {
+        const kinds = [state.heroKind, cardKinds[Math.floor(Math.random() * cardKinds.length)]];
+        await loadDuel(kinds);
+        newDuel({ kinds, names: [lomba.name || 'Kamu', BOTS[level].name], me: 0, cpu: level });
+        nextRound();
+      }
+      async function loadDuel(kinds) {
+        const cleanUp = await prepareAssets(DUEL, kinds);
+        cleanUp();
+        for (const el of [titleScreen, endScreen, duelScreen, selectScreen]) el.classList.add('hidden');
+      }
+
+      // ---------- Keadaan yang dikirim ----------
+      const r2 = (n) => Math.round(n * 100) / 100;
+      function packFighter(f) {
+        const moves = HEROES[f.kind].moves || {};
+        return {
+          x: r2(f.x), y: r2(f.y), vx: Math.round(f.vx), vy: Math.round(f.vy), fc: f.facing, hp: f.hp, en: Math.floor(f.energy), og: f.onGround ? 1 : 0,
+          at: f.attackTimer > 0 || f.attackCooldown > 0 ? [r2(f.attackTimer), r2(f.attackCooldown), r2(f.attackTotal), Object.keys(moves).find((k) => moves[k] === f.move) || ''] : 0,
+          an: f.attackNo, sk: f.skill ? [f.skill.type, r2(f.skill.t), f.skill.no] : 0, sl: r2(f.slideTimer), hu: r2(f.hurtTimer), ha: r2(Math.min(9, state.time - f.hurtAt)),
+          iv: r2(f.invulnTimer), ld: r2(f.landTimer), rd: Math.round(f.runDist), bl: f.blocking ? 1 : 0, gd: Math.round(f.guard), dn: f.down ? 1 : 0
+        };
+      }
+      function unpackFighter(f, p) {
+        const t = state.time, moves = HEROES[f.kind].moves || {};
+        Object.assign(f, {
+          tx: p.x, ty: p.y, vx: p.vx, vy: p.vy, facing: p.fc, hp: p.hp, energy: p.en, onGround: !!p.og, slideTimer: p.sl, hurtTimer: p.hu, hurtAt: t - p.ha,
+          invulnTimer: p.iv, landTimer: p.ld, blocking: !!p.bl, guard: p.gd
+        });
+        if (Math.abs(f.runDist - p.rd) > 60) f.runDist = p.rd;
+        [f.attackTimer, f.attackCooldown, f.attackTotal] = p.at ? p.at : [0, 0, f.attackTotal];
+        if (p.at) f.move = moves[p.at[3]] || null;
+        if (p.an !== f.lastAttack) {
+          f.lastAttack = p.an;
+          sfx.slash();
+        }
+        if (!p.sk) f.skill = null;
+        else if (p.sk[2] !== f.lastSkill) { // Skill baru
+          f.lastSkill = p.sk[2];
+          f.skill = { type: p.sk[0], t: p.sk[1], hits: 0, no: p.sk[2] };
+          if (p.sk[0] === 'wave') sfx.wave();
+          else sfx.spin();
+        } else if (f.skill && Math.abs(f.skill.t - p.sk[1]) > 0.15) f.skill.t = p.sk[1];
+        if (p.dn && !f.down) f.defeatAt = t + 0.25;
+        f.down = !!p.dn;
+      }
+      // Petarung lawan: bergerak terus di antara dua kabar, lalu dibetulkan pelan ke posisi kabar terbaru
+      function puppetMotion(f, dt) {
+        for (const k of ['attackTimer', 'attackCooldown', 'slideTimer', 'hurtTimer', 'invulnTimer', 'landTimer']) f[k] = Math.max(0, f[k] - dt);
+        f.animTimer += dt;
+        if (f.hurtTimer > 0) f.vx *= Math.exp(-6 * dt);
+        f.tx = Math.max(45, Math.min(W - 55, f.tx + f.vx * dt));
+        if (!f.onGround) {
+          f.vy += 1750 * dt;
+          f.ty += f.vy * dt;
+          if (f.ty >= GROUND_Y) Object.assign(f, { ty: GROUND_Y, vy: 0, onGround: true });
+        }
+        f.runDist = f.onGround && Math.abs(f.vx) > 20 ? f.runDist + Math.abs(f.vx) * dt : 0;
+        const far = Math.abs(f.tx - f.x) > 240;
+        f.x += (f.tx - f.x) * (far ? 1 : Math.min(1, dt * 18));
+        f.y += (f.ty - f.y) * (far ? 1 : Math.min(1, dt * 26));
+        keys = blankKeys();
+        updateSkill(dt); // Menjalankan cahaya dan tembakan skill lawan
+      }
+
+      // ---------- Sambungan ----------
+      async function openDuelLink(code, listen) {
+        const name = 'duel-' + code;
+        if (!ONLINE) {
+          const c = new BroadcastChannel(name);
+          c.onmessage = (e) => listen(e.data);
+          return { send: (m) => c.postMessage(m), close: () => c.close() };
+        }
+        const client = await loadSupabase();
+        const c = client.channel(name, { config: { broadcast: { ack: false, self: false } } });
+        c.on('broadcast', { event: 'm' }, ({ payload }) => listen(payload));
+        try {
+          await new Promise((resolve, reject) => {
+            const late = setTimeout(() => reject(new Error('server tidak menjawab')), 12000);
+            c.subscribe((s) => { if (s === 'SUBSCRIBED') { clearTimeout(late); resolve(); } });
+          });
+        } catch (err) {
+          client.removeChannel(c);
+          throw err;
+        }
+        return { send: (m) => { c.send({ type: 'broadcast', event: 'm', payload: m }); }, close: () => client.removeChannel(c) };
+      }
+
+      // Jalur langsung. Alamat perangkat ditukar lewat room; setelah itu gerakan tidak lagi memakai kuota Supabase
+      function newPeer(r) {
+        if (r.pc) r.pc.close();
+        const pc = r.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        pc.onconnectionstatechange = () => {
+          if (r.pc === pc && ['disconnected', 'failed', 'closed'].includes(pc.connectionState)) { r.fast = null; showRoomState(); }
+        };
+        return pc;
+      }
+      function useWire(r, pc, wire) {
+        wire.onopen = () => { if (r.pc === pc) { r.fast = wire; showRoomState(); } };
+        wire.onclose = () => { if (r.fast === wire) { r.fast = null; showRoomState(); } };
+        wire.onmessage = (e) => { if (room === r) onDuelMessage(JSON.parse(e.data)); };
+      }
+      const iceDone = (pc) => new Promise((resolve) => {
+        if (pc.iceGatheringState === 'complete') return resolve();
+        pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') resolve(); });
+        setTimeout(resolve, 2500);
+      });
+      async function sendSdp(r, pc, make) {
+        await pc.setLocalDescription(await make());
+        await iceDone(pc);
+        if (room === r && r.pc === pc && r.foe) post({ t: 'sdp', to: r.foe.id, sdp: pc.localDescription.sdp });
+      }
+      async function offerPeer(r) {
+        if (!window.RTCPeerConnection) return;
+        try {
+          const pc = newPeer(r);
+          useWire(r, pc, pc.createDataChannel('duel'));
+          await sendSdp(r, pc, () => pc.createOffer());
+        } catch { /* Tetap lewat server */ }
+      }
+      async function onSdp(r, sdp) {
+        if (!window.RTCPeerConnection) return;
+        try {
+          if (r.host) {
+            if (r.pc && r.pc.signalingState === 'have-local-offer') await r.pc.setRemoteDescription({ type: 'answer', sdp });
+            return;
+          }
+          const pc = newPeer(r);
+          pc.ondatachannel = (e) => useWire(r, pc, e.channel);
+          await pc.setRemoteDescription({ type: 'offer', sdp });
+          await sendSdp(r, pc, () => pc.createAnswer());
+        } catch { /* Tetap lewat server */ }
+      }
+
+      // both = lewat dua jalur sekaligus; dipakai kabar room, supaya pendatang baru juga mendengarnya
+      function post(msg, both = true) {
+        if (!room || !room.link) return;
+        msg.from = room.me.id;
+        let sent = false;
+        if (room.fast && room.fast.readyState === 'open') {
+          try { room.fast.send(JSON.stringify(msg)); sent = true; } catch { room.fast = null; }
+        }
+        if (!sent || both) room.link.send(msg);
+      }
+      function sendEvent(e) {
+        const d = state.duel;
+        if (!room) return;
+        d.out.push({ ...e, id: ++d.sent, r: d.round, at: performance.now() });
+        room.lastSend = 0; // Dikirim pada gambar ini juga
+      }
+
+      // ---------- Room ----------
+      const duelCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+      function tellRoom() {
+        if (!room) return;
+        const { me, foe, host, match } = room;
+        post({ t: 'room', host, to: foe ? foe.id : '', name: me.name, kind: me.kind, ready: me.ready, loaded: me.loaded, match });
+      }
+      async function enterRoom(code, host, name) {
+        closeRoom();
+        const r = room = {
+          code, host, foe: null, fast: null, pc: null, link: null, match: 0, seen: 0, stateSeen: 0, lastSend: 0, ping: 0, theirClock: null, full: false, note: '', since: performance.now(),
+          me: { id: Math.random().toString(36).slice(2, 10), name, kind: state.heroKind, ready: false, loaded: 0 }
+        };
+        try { localStorage.setItem('stikom-duel-nama', name); } catch { /* Tidak apa-apa */ }
+        try {
+          const link = await openDuelLink(code, (m) => { if (room === r) onDuelMessage(m); });
+          if (room !== r) return link.close();
+          r.link = link;
+        } catch (err) {
+          if (room === r) room = null;
+          throw err;
+        }
+        r.beat = setInterval(() => {
+          tellRoom();
+          if (r.foe && (!state.duel || state.duel.phase === 'done') && performance.now() - r.seen > 9000) foeLeft('Lawan terputus dari room.');
+          showRoomState();
+        }, 1000);
+        showRoom();
+      }
+      function closeRoom() {
+        const r = room;
+        if (!r) return;
+        post({ t: 'bye' });
+        room = null;
+        clearInterval(r.beat);
+        setTimeout(() => { if (r.pc) r.pc.close(); if (r.link) r.link.close(); }, 300); // Sempat mengirim pamit
+      }
+      function foeLeft(text) {
+        const d = state.duel, r = room;
+        if (r.pc) r.pc.close();
+        Object.assign(r, { foe: null, fast: null, pc: null, note: text });
+        r.me.ready = false;
+        if (d && d.phase !== 'done') {
+          d.wins[d.me] = Math.max(DUEL_WINS, d.wins[d.me]);
+          finishDuel(d.me, text);
+        } else if (d && !endScreen.classList.contains('hidden')) showEndButtons('', duelAgain, 'KELUAR DUEL');
+        showRoomState();
+      }
+
+      function onDuelMessage(m) {
+        const r = room, now = performance.now();
+        if (!r || !m || m.from === r.me.id) return;
+        const known = !!r.foe && r.foe.id === m.from;
+        if (m.t === 'room') {
+          if (m.host === r.host) { // Kode yang sama kebetulan dipakai room lain
+            if (r.host && !r.foe && r.me.id > m.from) enterRoom(duelCode(), true, r.me.name).catch(() => {});
+            return;
+          }
+          if (!r.host && m.to && m.to !== r.me.id) { r.full = !r.foe; return showRoomState(); }
+          if (r.foe && !known) return; // Penuh: pendatang ketiga mengetahuinya dari kolom "to"
+          if (!known) {
+            Object.assign(r, { foe: { id: m.from }, full: false, note: '' });
+            sfx.powerup();
+            tellRoom();
+            if (r.host) offerPeer(r);
+          }
+          r.seen = now;
+          Object.assign(r.foe, { name: cleanName(m.name) || 'Lawan', kind: HEROES[m.kind] ? m.kind : 'knight', loaded: m.loaded, ready: m.ready && m.match === r.match });
+          if (!r.host && m.match > r.match) startMatch(m.match);
+          else if (r.host && r.me.ready && r.foe.ready) startMatch(r.match + 1);
+          if (r.foe.ready && state.duel && state.duel.phase === 'done') endSubtitle.textContent = `${r.foe.name} mengajak tanding lagi!`;
+          showRoomState();
+          return;
+        }
+        if (!known) return;
+        r.seen = now;
+        if (m.t === 'sdp' && m.to === r.me.id) onSdp(r, m.sdp);
+        if (m.t === 'bye') foeLeft(`${r.foe.name} meninggalkan duel.`);
+        if (m.t === 's' && m.n === r.match) onDuelState(m, now);
+      }
+
+      async function startMatch(n) {
+        const r = room;
+        r.match = n;
+        r.me.ready = r.foe.ready = false;
+        const names = [r.me.name, r.foe.name], kinds = [r.me.kind, r.foe.kind];
+        if (!r.host) { names.reverse(); kinds.reverse(); }
+        tellRoom();
+        await loadDuel(kinds);
+        if (room !== r) return;
+        if (!r.foe) return leaveDuel();
+        newDuel({ kinds, names, me: r.host ? 0 : 1 });
+        Object.assign(r, { stateSeen: performance.now(), ping: 0, theirClock: null });
+        r.me.loaded = n;
+        tellRoom();
+      }
+
+      function onDuelState(m, now) {
+        const r = room, d = state.duel;
+        if (!d || d.cpu || d.phase === 'done') return;
+        r.stateSeen = now;
+        r.theirClock = [m.q, now];
+        if (m.e) r.ping = r.ping ? r.ping * 0.85 + (now - m.e) * 0.15 : now - m.e;
+        const foe = d.fighters[1 - d.me], c = r.host ? null : m.c;
+        if (c) { // Kabar jam ronde dari pembuat room
+          d.wins = c.w;
+          d.win = c.win;
+          if (c.r && c.r !== d.round) {
+            d.round = c.r;
+            enterPhase('ready');
+            d.win = c.win;
+          }
+          if (c.p !== d.phase && c.p !== 'done') {
+            if (c.p === 'over') unpackFighter(foe, m.f);
+            enterPhase(c.p);
+          }
+          d.left = c.l;
+        }
+        if (m.r !== d.round) return;
+        for (const e of m.ev) {
+          if (e.id <= foe.seenEvent) continue;
+          foe.seenEvent = e.id;
+          if (e.r !== d.round) continue;
+          if (e.k === 'hit') takeHit(d.fighters[d.me], foe, e);
+          else {
+            if (e.shot) duelHitFx(foe, e, e.blocked);
+            duelHitText(foe, e);
+          }
+        }
+        unpackFighter(foe, m.f);
+      }
+
+      function duelTick(now) { // Tiap gambar: kirim keadaan dan awasi sambungan
+        const r = room, d = state.duel;
+        if (!r || !d || d.cpu || d.phase === 'done' || !r.foe) return;
+        if (r.host && d.phase === 'wait' && r.foe.loaded === r.match) nextRound();
+        const quiet = d.phase === 'over' ? 0 : now - r.stateSeen, wait = d.phase === 'wait'; // Ronde yang sudah diputuskan tidak menunggu kabar
+        d.frozen = !wait && quiet > NET_QUIET;
+        setCall(d.frozen || wait ? 'MENUNGGU LAWAN' : '', d.frozen ? `Sambungan ${r.foe.name} terputus...` : wait ? `${r.foe.name} sedang memuat gambar` : '');
+        if (quiet > (wait ? 60000 : NET_LOST)) {
+          const name = r.foe.name;
+          post({ t: 'bye' });
+          return foeLeft(`${name} terputus. Kamu menang!`);
+        }
+        if (now - r.lastSend < (r.fast ? NET_FAST : NET_SLOW)) return;
+        r.lastSend = now;
+        d.out = d.out.filter((e) => now - e.at < 700); // Diulang sebentar supaya pukulan tidak hilang; penerima membuang kembarannya
+        const msg = { t: 's', n: r.match, r: d.round, q: Math.round(now), e: r.theirClock ? Math.round(r.theirClock[0] + now - r.theirClock[1]) : 0, f: packFighter(d.fighters[d.me]), ev: d.out };
+        if (r.host) msg.c = { p: d.phase, r: d.round, l: r2(d.left), w: d.wins, win: d.win };
+        post(msg, false);
+      }
+
+      // ---------- Layar room ----------
+      const duelMessage = (text) => { duelEl('duelMsg').textContent = text; };
+      function openDuelScreen(code = '') {
+        if (lomba.link) return toast('Kamu sedang ikut lomba. Keluar dari lomba dulu untuk berduel.');
+        let name = lomba.name;
+        try { name = cleanName(localStorage.getItem('stikom-duel-nama')) || name; } catch { /* Tidak apa-apa */ }
+        duelEl('duelName').value = name;
+        duelEl('duelCode').value = code;
+        duelMessage(ONLINE ? '' : 'Mode uji: hanya tersambung ke tab lain di browser ini.');
+        duelEl('duelHome').classList.remove('hidden');
+        duelEl('duelRoom').classList.add('hidden');
+        duelScreen.classList.remove('hidden');
+      }
+      async function joinDuel(host) {
+        ensureAudio();
+        const name = cleanName(duelEl('duelName').value), code = host ? duelCode() : cleanCode(duelEl('duelCode').value);
+        if (!name) { duelMessage('Isi nama dulu.'); return duelEl('duelName').focus(); }
+        if (!host && code.length !== 4) { duelMessage('Kode room terdiri dari 4 huruf atau angka.'); return duelEl('duelCode').focus(); }
+        duelMessage('Menyambung...');
+        const buttons = ['duelMake', 'duelJoin', 'duelCpu', 'duelBack'].map(duelEl);
+        buttons.forEach((b) => { b.disabled = true; });
+        try {
+          await enterRoom(code, host, name);
+          duelMessage('');
+        } catch (err) {
+          duelMessage('Gagal tersambung: ' + err.message);
+        }
+        buttons.forEach((b) => { b.disabled = false; });
+      }
+      const duelUrl = () => `${location.origin}${location.pathname}?duel=${room.code}`;
+      function showRoom() {
+        duelEl('duelHome').classList.add('hidden');
+        duelEl('duelRoom').classList.remove('hidden');
+        duelScreen.classList.remove('hidden');
+        duelEl('duelRoomCode').textContent = room.code;
+        room.me.kind = state.heroKind;
+        tellRoom();
+        showRoomState();
+        drawDuelQr();
+      }
+      async function drawDuelQr() {
+        const r = room, box = duelEl('duelQr');
+        box.innerHTML = '';
+        if (!r.host || !ONLINE) return;
+        try {
+          await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+          if (room !== r) return;
+          const qr = window.qrcode(0, 'M');
+          qr.addData(duelUrl());
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        } catch { /* Kode room tetap bisa diketik */ }
+      }
+      function showRoomState() {
+        const r = room;
+        if (!r || duelEl('duelRoom').classList.contains('hidden')) return;
+        const card = (id, p) => {
+          const el = duelEl(id), img = el.querySelector('img');
+          el.classList.toggle('empty', !p);
+          el.classList.toggle('ready', !!p && p.ready);
+          img.hidden = !p;
+          if (p && !img.src.endsWith(bustOf(p.kind))) img.src = bustOf(p.kind);
+          el.querySelector('strong').textContent = p ? p.name : 'Menunggu lawan';
+          el.querySelector('span').textContent = p ? HEROES[p.kind].name : r.host ? 'Bagikan kode room' : '';
+          el.querySelector('em').textContent = !p ? '' : p.ready ? 'SIAP' : 'Belum siap';
+        };
+        card('duelMe', r.me);
+        card('duelFoe', r.foe && r.foe.kind ? r.foe : null);
+        const lost = !r.foe && !r.host && performance.now() - r.since > 5000;
+        let text = r.fast ? 'Tersambung langsung antar-perangkat.' : 'Tersambung lewat server.';
+        if (r.full) text = 'Room ini sudah berisi dua pemain.';
+        else if (!r.foe && r.note) text = r.note;
+        else if (!r.foe) text = r.host ? 'Minta temanmu memilih DUEL, lalu memasukkan kode ini.' : lost ? 'Room belum ditemukan. Periksa kodenya, atau minta temanmu membuka room itu.' : 'Mencari room...';
+        else if (r.me.ready) text = `Menunggu ${r.foe.name} siap...`;
+        duelEl('duelState').textContent = text;
+        duelEl('duelReady').disabled = !r.foe;
+        duelEl('duelReady').textContent = r.me.ready ? 'BATAL SIAP' : 'SIAP';
+        duelEl('duelPick').disabled = r.me.ready;
+        duelEl('duelRoom').classList.toggle('paired', !!r.foe);
+      }
+      function setReady(ready) {
+        if (room && room.foe) {
+          room.me.ready = ready;
+          tellRoom();
+          if (room.host && ready && room.foe.ready) startMatch(room.match + 1);
+        }
+        showRoomState();
+      }
+
+      on('duelBtn', () => { ensureAudio(); openDuelScreen(); });
+      on('duelMake', () => joinDuel(true));
+      on('duelBack', () => duelScreen.classList.add('hidden'));
+      duelEl('duelForm').addEventListener('submit', (e) => { e.preventDefault(); joinDuel(false); });
+      on('duelCpu', () => {
+        ensureAudio();
+        if (coarsePointer) enterFullscreen();
+        const name = cleanName(duelEl('duelName').value), level = Number(duelEl('duelLevel').value);
+        if (name) lomba.name = name;
+        openSelect(() => startPractice(level), 'Latihan duel: pilih karaktermu.');
+      });
+      on('duelReady', () => {
+        ensureAudio();
+        if (coarsePointer) enterFullscreen();
+        setReady(!room.me.ready);
+      });
+      on('duelPick', () => openSelect(() => {
+        selectScreen.classList.add('hidden');
+        if (room) showRoom();
+      }, 'Pilih karakter untuk duel.'));
+      on('duelLeave', leaveDuel);
+      on('duelShare', async () => {
+        const url = duelUrl();
+        try {
+          if (navigator.share && coarsePointer) await navigator.share({ title: 'Duel Chronicles of STIKOM', text: `Ayo duel di Chronicles of STIKOM! Kode room: ${room.code}`, url });
+          else {
+            await navigator.clipboard.writeText(url);
+            toast('Tautan room disalin. Kirim ke temanmu.');
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') toast('Tautan room: ' + url);
+        }
+      });
+      on('duelResume', () => toggleDuelMenu(false));
+      on('duelQuit', leaveDuel);
+      window.addEventListener('pagehide', () => { if (room) post({ t: 'bye' }); });
+
+      // ---------- Tampilan ----------
+      function drawDuelExtras(f) { // Perisai tangkisan, penanda, dan nama
+        const d = state.duel, x = f.x, y = f.y;
+        if (f.blocking) {
+          const rgb = f.guard < 35 ? '255, 150, 120' : '140, 220, 255';
+          ctx.save();
+          drawGlow(x + f.facing * 26, y - 60, 74, rgb, 0.4);
+          ctx.translate(x - f.facing * 16, y - 60);
+          ctx.scale(f.facing, 1);
+          ctx.globalAlpha = 0.4 + 0.6 * Math.max(0, f.guard) / GUARD_MAX;
+          crescentPath(74, 15, -0.95, 0.95);
+          ctx.fillStyle = `rgb(${rgb})`;
+          ctx.fill();
+          crescentPath(74, 5, -0.85, 0.85);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+        if (d.phase === 'done') return;
+        const ty = y - 142;
+        outlinedText(f.side === d.me ? 'KAMU' : f.name, x, ty, 14, DUEL_COLOR[f.side], 'center');
+        ctx.beginPath();
+        ctx.moveTo(x - 7, ty + 6);
+        ctx.lineTo(x + 7, ty + 6);
+        ctx.lineTo(x, ty + 14);
+        ctx.fillStyle = DUEL_COLOR[f.side];
+        ctx.fill();
+      }
+
+      function drawDuelHUD() {
+        const d = state.duel, barW = 400;
+        ctx.save();
+        for (const f of d.fighters) {
+          const left = f.side === 0, hero = HEROES[f.kind], bx = left ? 110 : W - 110, from = left ? 'left' : 'right', to = left ? 'right' : 'left', sign = left ? 1 : -1;
+          const hurt = f.hurtTimer > 0 || f.down, low = f.hp <= DUEL_HP * 0.3, full = f.energy >= ENERGY_MAX;
+          ctx.drawImage(panelSprite(476, 98), left ? 54 : W - 530, 18);
+          hudPortrait(hero.face[0], hero.face[hurt ? 2 : 1], left ? 62 : W - 62, 58, 37, hurt ? '#8c3a2e' : '#7fb3c9', DUEL_COLOR[f.side]);
+          outlinedText(f.name, bx, 44, 16, '#ffffff', from);
+          outlinedText(`${f.hp}`, bx + sign * barW, 44, 15, low ? '#ff9c8c' : '#ffe9b8', to);
+          ctx.save();
+          ctx.translate(bx, 0);
+          ctx.scale(sign, 1); // Bar kanan berkurang ke arah luar, seperti bar kiri
+          hudBar(0, 51, barW, 16, f.hp / DUEL_HP, f.trail / DUEL_HP, low ? '#ff8066' : '#a4e65a', low ? '#c42a22' : '#4b9a2a');
+          hudBar(0, 73, 250, 9, f.energy / ENERGY_MAX, 0, full ? '#fff0a0' : '#9df1ff', full ? '#e8a11c' : '#2187c9');
+          hudBar(0, 89, 250, 6, f.guard / GUARD_MAX, 0, '#e7eef5', f.guard < 35 ? '#d9603f' : '#8fa3b5');
+          for (let i = 0; i < DUEL_WINS; i++) {
+            hudDisc(barW - 12 - i * 26, 86, 9, '#1a110a');
+            hudDisc(barW - 12 - i * 26, 86, 6.5, i < d.wins[f.side] ? '#ffd75e' : '#4a4038');
+          }
+          ctx.restore();
+          outlinedText('Energi', bx + sign * 260, 82, 11, '#cbd7e2', from);
+          outlinedText('Tangkis', bx + sign * 260, 97, 11, '#cbd7e2', from);
+        }
+        ctx.drawImage(panelSprite(104, 74, true), W / 2 - 52, 18);
+        const ping = room && !d.cpu ? Math.round(room.ping) : 0;
+        outlinedText(String(Math.ceil(d.left)), W / 2, 63, 36, d.phase === 'fight' && d.left <= 10 ? '#ff8c78' : '#ffffff', 'center');
+        outlinedText(d.cpu ? 'LATIHAN' : ping ? `${ping} ms` : 'DUEL', W / 2, 82, 11, ping > 220 ? '#ff9c8c' : '#9beeff', 'center');
+        if (state.bannerTimer > 0) drawBanner();
+        ctx.restore();
+      }
+
       let savedHero = null;
       try { savedHero = localStorage.getItem(HERO_KEY); } catch { /* Penyimpanan diblokir */ }
       useHero(HEROES[savedHero] ? savedHero : 'knight');
@@ -6939,6 +7878,8 @@
           // Muat ulang halaman: langsung tersambung lagi ke lomba yang sama. Tautan ?ruang=KODE lain membuka isian lomba.
           if (lomba.name && lomba.room && (!urlRoom || urlRoom === lomba.room)) joinLomba(lomba.name, lomba.room).catch(() => {});
           else if (urlRoom) document.getElementById('joinBtn').click();
+          const urlDuel = cleanCode(new URLSearchParams(location.search).get('duel')); // Tautan room duel
+          if (urlDuel && !urlRoom) openDuelScreen(urlDuel);
           requestAnimationFrame(loop);
           downloadRest();
         }
