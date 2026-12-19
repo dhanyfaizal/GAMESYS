@@ -1299,24 +1299,24 @@
       Object.assign(F_MOVES, B_MOVES); // Digambar dengan cara yang sama seperti animasi petarung
       // Animasi Arka dari video. Ditulis otomatis oleh: node tools/build-arka-video.js --game
       const A_MOVES = /*A_MOVES*/{
-        a_idle: [13, 13, 207, 211, -0.1317, -0.6915, 0.003293],
+        a_idle: [15, 15, 136, 196, -0.2604, -0.6335, 0.003297],
         a_wait: [41, 16, 238, 212, -0.1313, -0.6902, 0.003283],
         a_walk: [32, 32, 114, 215, -0.1746, -0.7014, 0.003293],
         a_run: [24, 24, 143, 219, -0.2703, -0.706, 0.003297],
         a_jump: [41, 25, 158, 233, -0.2364, -0.7591, 0.003283],
-        a_jab: [10, 10, 203, 210, -0.2697, -0.6797, 0.003289],
-        a_cross: [9, 9, 243, 225, -0.2993, -0.7291, 0.003289],
-        a_hook: [12, 12, 250, 229, -0.2993, -0.7422, 0.003289],
-        a_straight: [14, 14, 243, 230, -0.2993, -0.7455, 0.003289],
-        a_blast: [25, 12, 328, 191, -0.6813, -0.7464, 0.004104],
-        a_front: [16, 16, 190, 208, -0.1645, -0.683, 0.003289],
-        a_side: [14, 11, 343, 211, -0.4172, -0.6935, 0.003285],
-        a_bolt: [27, 16, 249, 185, -0.2855, -0.7751, 0.004392],
-        a_tornado: [33, 17, 234, 199, -0.506, -0.7534, 0.003863],
-        a_finisher: [48, 13, 306, 174, -0.7059, -0.7642, 0.004706],
-        a_hurt: [19, 14, 272, 231, -0.511, -0.7225, 0.003297],
+        a_right: [10, 10, 167, 197, -0.279, -0.6409, 0.003283],
+        a_left: [8, 8, 167, 198, -0.2692, -0.6442, 0.003283],
+        a_back: [16, 15, 257, 210, -0.2336, -0.6863, 0.003289],
+        a_flurry: [40, 16, 242, 197, -0.2662, -0.6423, 0.003286],
+        a_claw: [22, 16, 238, 205, -0.2554, -0.7444, 0.003648],
+        a_fly: [19, 19, 199, 199, -0.2268, -0.57, 0.003286],
+        a_slide: [25, 16, 244, 194, -0.3714, -0.6357, 0.003286],
+        a_palm: [43, 15, 252, 197, -0.2889, -0.6442, 0.003283],
+        a_claws: [46, 13, 286, 195, -0.3244, -0.7521, 0.004106],
+        a_storm: [47, 11, 343, 193, -0.7273, -0.7831, 0.004381],
+        a_hurt: [29, 23, 168, 216, -0.3644, -0.6935, 0.003283],
         a_defeat: [30, 12, 325, 212, -0.5417, -0.6672, 0.003283],
-        a_win: [11, 11, 75, 212, -0.1182, -0.6902, 0.003283]
+        a_win: [34, 34, 97, 237, -0.1484, -0.7753, 0.003297]
       }/*END_A*/;
       Object.assign(F_MOVES, A_MOVES);
       const SPRITE_SHEETS = [
@@ -2075,6 +2075,7 @@
           h.attackCooldown = m.cooldown;
           h.attackPower = m.power;
           h.comboUntil = state.time + m.cooldown + 0.4;
+          h.strikes = 0;
         }
         h.attackTimer = h.attackTotal;
         h.attackHitIds.clear();
@@ -2209,26 +2210,27 @@
           }
         },
         arka: {
-          name: 'Arka', info: 'Kombo lima pukulan dengan ledakan di akhir. Sinar listrik menembak jauh ke depan.',
+          name: 'Arka', info: 'Kombo pukulan beruntun yang ditutup cakar listrik. Saat energi penuh, petir turun dari langit.',
           talk: 'a_', speed: 1.04, rgb: '70, 170, 255', defeatTime: 2.4,
-          face: ['a_idle', [0, 0.1884, 0.0897, 0.0866], [0, 0.1884, 0.0897, 0.0866]],
-          combo: ['jab', 'cross', 'hook', 'straight', 'blast'],
+          face: ['a_idle', [0, 0.6324, 0.0901, 0.1225], [0, 0.6324, 0.0901, 0.1225]],
+          combo: ['right', 'left', 'back', 'flurry', 'claw'],
+          // again = detik saat serangan yang sama mengenai lagi (energi dibagi rata ke semua kenanya)
           moves: {
-            jab: { key: 'a_jab', first: 1, last: 9, time: 0.22, cooldown: 0.28, hit: 0.09, power: 0.8 },
-            cross: { key: 'a_cross', first: 1, last: 8, time: 0.24, cooldown: 0.3, hit: 0.1, power: 1 },
-            hook: { key: 'a_hook', first: 2, last: 11, time: 0.27, cooldown: 0.34, hit: 0.1, power: 1.1 },
-            straight: { key: 'a_straight', first: 2, last: 13, time: 0.3, cooldown: 0.4, hit: 0.13, power: 1.3 },
-            blast: { key: 'a_blast', first: 1, last: 20, time: 0.5, cooldown: 0.78, hit: 0.17, power: 2.1, reach: 150 }, // Pukulan ledakan
-            dash: { key: 'a_front', first: 3, last: 15, time: 0.32, cooldown: 0.42, hit: 0.14, power: 1.4, reach: 130, push: 430 }, // Tendangan depan sambil lari
-            sweep: { key: 'a_side', first: 2, last: 13, time: 0.38, cooldown: 0.5, hit: 0.15, power: 1.5, reach: 140 }, // Tendangan samping dari slide
-            upper: { key: 'a_front', first: 4, last: 12, time: 0.3, cooldown: 0.4, hit: 0.08, power: 1.3, up: 70 },
-            air: { key: 'a_side', first: 3, last: 11, time: 0.34, cooldown: 0.46, hit: 0.08, power: 1.6 }
+            right: { key: 'a_right', first: 2, last: 9, time: 0.22, cooldown: 0.28, hit: 0.07, power: 0.8 },
+            left: { key: 'a_left', first: 1, last: 7, time: 0.22, cooldown: 0.28, hit: 0.05, power: 0.9 },
+            back: { key: 'a_back', first: 1, last: 13, time: 0.34, cooldown: 0.42, hit: 0.12, power: 1.3, reach: 125 }, // Tendangan balik
+            flurry: { key: 'a_flurry', first: 2, last: 37, time: 0.6, cooldown: 0.7, hit: 0.08, power: 0.6, again: [0.26, 0.44] }, // Pukulan beruntun
+            claw: { key: 'a_claw', first: 3, last: 19, time: 0.46, cooldown: 0.7, hit: 0.18, power: 2.1, reach: 150 }, // Cakar listrik
+            dash: { key: 'a_back', first: 3, last: 14, time: 0.32, cooldown: 0.42, hit: 0.08, power: 1.4, reach: 130, push: 430 }, // Serang sambil lari
+            sweep: { key: 'a_slide', first: 8, last: 24, time: 0.38, cooldown: 0.5, hit: 0.03, power: 1.5, reach: 140, both: true }, // Serang saat slide
+            upper: { key: 'a_fly', first: 2, last: 16, time: 0.32, cooldown: 0.42, hit: 0.08, power: 1.3, reach: 130, up: 30 },
+            air: { key: 'a_fly', first: 4, last: 17, time: 0.34, cooldown: 0.46, hit: 0.06, power: 1.6, reach: 130 } // Tendangan terbang
           },
           skills: {
-            wave: { title: 'Sinar Listrik', cost: 25, time: 0.95, dmg: 44, at: 0.52, bolt: true },
-            spin: { title: 'Tendangan Tornado', cost: 35, time: 1.3, dmg: 19, hits: 4, radius: 160, at: 0.25, gap: 0.22 },
-            // Pukulan, dua tendangan, lalu ledakan bola energi: beats = [detik, jangkauan, kekuatan]
-            rune: { title: 'Finisher Listrik', cost: 100, time: 2.6, dmg: 62, hits: 4, heal: 30, beats: [[0.98, 190, 0.5], [1.35, 190, 0.5], [1.73, 170, 0.5], [2.22, 480, 1.5]] }
+            wave: { title: 'Sinar Listrik', cost: 25, time: 0.95, dmg: 44, at: 0.55, bolt: true, from: [84, 92] },
+            // front = hanya ke depan (jangkauan depan, belakang); beats = detik tiap sabetan
+            spin: { title: 'Cakar Listrik', cost: 35, time: 1.45, dmg: 19, hits: 4, front: [215, 70], beats: [0.19, 0.6, 1.04, 1.18] },
+            rune: { title: 'Petir Langit', cost: 100, time: 2.2, dmg: 62, hits: 4, heal: 30, sky: [0.5, 1.72], beats: [[0.52, 260, 0.5], [0.92, 260, 0.5], [1.3, 260, 0.5], [1.66, 480, 1.5]] }
           },
           showcase(t) {
             return comboShowcase(this, t);
@@ -2341,14 +2343,15 @@
         if (sk.type === 'wave' && !sk.hits && sk.t > (k.at || 0.08)) {
           sk.hits = 1;
           state.heroShots.push({
-            x: h.x + h.facing * 40, y: h.y - 58, dir: h.facing,
+            x: h.x + h.facing * (k.from ? k.from[0] : 40), y: h.y - (k.from ? k.from[1] : 58), dir: h.facing,
             dmg: heroDamage(k.dmg), gold: h.atkBuffTimer > 0, fire: state.heroKind === 'fighter', bolt: k.bolt, life: 0.85, maxLife: 0.85, hitIds: new Set()
           });
         }
 
-        if (sk.type === 'spin' && sk.hits < k.hits && sk.t > (k.at || 0.05) + sk.hits * (k.gap || 0.15)) {
+        if (sk.type === 'spin' && sk.hits < k.hits && sk.t > (k.beats ? k.beats[sk.hits] : (k.at || 0.05) + sk.hits * (k.gap || 0.15))) {
           sk.hits++;
-          const near = (x, w) => Math.abs(x - h.x) < k.radius + w / 2;
+          const near = (x, w) => Math.abs(x - h.x) < (k.front ? k.front[(x - h.x) * h.facing >= 0 ? 0 : 1] : k.radius) + w / 2;
+          if (k.front) sfx.slash();
           const dmg = heroDamage(k.dmg);
           for (const p of state.props) if (p.hp > 0 && near(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, Math.sign(p.x - h.x) || 1);
           for (const e of state.enemies) {
@@ -2695,6 +2698,13 @@
         // Hitbox tebasan pedang
         const move = HERO.moves ? h.move : { hit: 0 };
         if (h.attackTimer > 0.05 && h.attackTotal - h.attackTimer >= move.hit) {
+          const again = move.again || [];
+          if (h.attackTotal - h.attackTimer >= again[h.strikes]) { // Pukulan berikutnya dari serangan beruntun
+            h.strikes++;
+            h.attackHitIds.clear();
+            sfx.slash();
+          }
+          const energy = ENERGY_PER_HIT / (again.length + 1);
           const side = move.reach || 108, reach = move.both ? side * 2 : side, tall = h.h + (move.up || 0);
           const ax = move.both ? h.x - side : h.facing === 1 ? h.x + 12 : h.x - reach - 12;
           const ay = h.y - tall;
@@ -2713,7 +2723,7 @@
             if (rectOverlap(ax, ay, reach, tall, e.x - e.w / 2, e.y - e.h, e.w, e.h)) {
               h.attackHitIds.add(e.id);
               hitEnemy(e, dmg, move.both ? Math.sign(e.x - h.x) || 1 : h.facing);
-              gainEnergy(ENERGY_PER_HIT);
+              gainEnergy(energy);
             }
           }
 
@@ -2722,7 +2732,7 @@
             if (rectOverlap(ax, ay, reach, tall, b.x - b.w / 2, b.y - b.h, b.w, b.h)) {
               h.attackHitIds.add(b.id);
               hitBoss(b, dmg, h.facing, h.y - 70);
-              gainEnergy(ENERGY_PER_HIT);
+              gainEnergy(energy);
             }
           }
         }
@@ -3098,6 +3108,7 @@
 
         if (b.hp <= 0 && b.state !== 'dead') {
           b.state = 'dead';
+          state.hero.winAt = state.time;
           state.score += 1500;
           sfx.victory();
           addShake(5, 0.35);
@@ -4155,26 +4166,29 @@
         return ['f_action', FIGHT.stand];
       }
 
-      // Pose Arka: semua dari tools/build-arka-video.js. Nomor gambar lompat: jongkok, naik, melayang, turun, mendarat
-      const ARKA_JUMP = { crouch: 6, rise: 12, tuck: 16, fall: 21, land: 26 };
+      // Pose Arka: semua dari tools/build-arka-video.js. Nomor gambar lompat: naik, melayang, turun, mendarat
+      const ARKA_JUMP = { rise: 12, tuck: 16, fall: 21, land: 26 };
       const ARKA_WAIT_AFTER = 6;
       function arkaPose(h) {
         const count = (key) => F_MOVES[key][0];
         if (state.mode === 'gameover') return ['a_defeat', Math.min(count('a_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14))];
         if (h.skill) {
-          const key = { wave: 'a_bolt', spin: 'a_tornado', rune: 'a_finisher' }[h.skill.type];
+          const key = { wave: 'a_palm', spin: 'a_claws', rune: 'a_storm' }[h.skill.type];
           return [key, Math.floor(Math.min(0.999, h.skill.t / SKILLS[h.skill.type].time) * count(key))];
         }
         const idle = h.onGround && Math.abs(h.vx) <= 20;
-        const hurt = 2 + Math.floor((state.time - h.hurtAt) * 22);
+        const hurt = Math.floor((state.time - h.hurtAt) * 26);
         if (h.hurtTimer > 0) return ['a_hurt', Math.min(count('a_hurt') - 1, hurt)];
         const strike = h.move && [h.move.key, moveFrame(h.move, 1 - h.attackCooldown / h.move.cooldown)];
         if (h.attackTimer > 0 && strike) return strike;
-        if (h.slideTimer > 0) return ['a_jump', ARKA_JUMP.crouch];
+        if (h.slideTimer > 0) return ['a_slide', 4 + Math.floor(Math.min(0.999, 1 - h.slideTimer / 0.3) * 7)];
         if (h.attackCooldown > 0 && (idle || !h.onGround) && strike) return strike;
         if (!h.onGround) return ['a_jump', h.vy < -330 ? ARKA_JUMP.rise : h.vy < 260 ? ARKA_JUMP.tuck : ARKA_JUMP.fall];
         if (!idle) return Math.abs(h.vx) < 230 ? ['a_walk', Math.floor(h.runDist / 8) % count('a_walk')] : ['a_run', Math.floor(h.runDist / 11.6) % count('a_run')];
-        if (state.boss && state.boss.state === 'dead') return ['a_win', pingPong(Math.floor(state.time * 9), count('a_win'))];
+        if (state.boss && state.boss.state === 'dead') { // Mengangkat tangan sekali, lalu diam di pose akhirnya
+          const f = Math.floor((state.time - h.winAt) * 15), n = count('a_win');
+          return ['a_win', f < n ? f : n - 1 - pingPong(f - n, 8)];
+        }
         if (hurt < count('a_hurt')) return ['a_hurt', hurt];
         if (h.landTimer > 0) return ['a_jump', ARKA_JUMP.land];
         const bored = h.still - ARKA_WAIT_AFTER; // Lama menunggu: menepuk nyamuk
@@ -4307,9 +4321,59 @@
         }
       }
 
+      // Cahaya tambahan untuk skill Arka yang videonya tidak punya efek sendiri
+      function drawHeroGlow(h) {
+        if (!h.skill) return;
+        const { type, t } = h.skill, k = SKILLS[type];
+        if (type === 'wave' && k.from) { // Listrik berkumpul di tangan, lalu meledak di telapak
+          const charge = t < k.at, p = charge ? t / k.at : Math.max(0, 1 - (t - k.at) / 0.25);
+          if (p <= 0) return;
+          const x = h.x + h.facing * (charge ? -8 : k.from[0] - 8), y = h.y - (charge ? 70 : k.from[1]);
+          drawGlow(x, y, charge ? 22 + 34 * p : 85, HERO.rgb, 0.9 * p);
+          drawGlow(x, y, charge ? 8 + 12 * p : 34, '235, 250, 255', p);
+          ctx.save();
+          ctx.globalAlpha = p;
+          ctx.strokeStyle = '#d9f6ff';
+          ctx.lineWidth = 2.5;
+          for (let i = 0; i < 4; i++) {
+            let a = Math.random() * 6.3, r = 6;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            for (let j = 0; j < 3; j++) {
+              a += (Math.random() - 0.5) * 1.2;
+              r += charge ? 9 : 17;
+              ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (type === 'rune' && k.sky && t > k.sky[0] && t < k.sky[1]) { // Petir menyambung sampai ke atas layar
+          const a = Math.min(1, (t - k.sky[0]) * 12, (k.sky[1] - t) * 7), end = h.y - 112, top = end - H;
+          ctx.save();
+          for (const [half, rgb, alpha] of [[42, HERO.rgb, 0.35], [26, '70, 190, 255', 0.75], [13, '255, 255, 255', 1]]) {
+            const w = half * (0.92 + Math.random() * 0.16);
+            const fade = ctx.createLinearGradient(0, end - 50, 0, end);
+            fade.addColorStop(0, `rgba(${rgb}, ${alpha * a})`);
+            fade.addColorStop(1, `rgba(${rgb}, 0)`);
+            ctx.fillStyle = fade;
+            ctx.fillRect(h.x - w, top, w * 2, H);
+          }
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = '#c9f3ff';
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 2; i++) {
+            ctx.beginPath();
+            for (let y = top; y <= end; y += 45) ctx.lineTo(h.x + (Math.random() - 0.5) * 90, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
       // Pusaran pedang mendatar di sekeliling hero
       function drawHeroSpin(h) {
-        if (!h.skill || h.skill.type !== 'spin') return;
+        if (!h.skill || h.skill.type !== 'spin' || SKILLS.spin.front) return;
         const t = h.skill.t / SKILLS.spin.time;
         const fade = Math.min(1, t * 8, (1 - t) * 4) * (HERO.moves ? 0.45 : 1); // Petarung: tipis supaya tendangannya terlihat
         const rgb = h.atkBuffTimer > 0 ? '255, 190, 60' : HERO.rgb;
@@ -4959,6 +5023,7 @@
         if (state.hero) {
           drawHeroSlash(state.hero);
           drawHeroSpin(state.hero);
+          drawHeroGlow(state.hero);
         }
         drawVents();
         drawZoneWalls();
@@ -4997,9 +5062,9 @@
         },
         arka: {
           epithet: 'Si Kilat Kampus', role: 'Petarung<br>Listrik',
-          lore: 'Mahasiswa STIKOM yang tenang dan ramah, sampai ada yang mengganggu kampusnya. Tinjunya membawa percikan listrik: kombo lima pukulan ditutup dengan ledakan. Saat energi penuh, Finisher Listrik merangkai pukulan dan tendangan lalu meledakkan bola energi.',
+          lore: 'Mahasiswa STIKOM yang tenang dan ramah, sampai ada yang mengganggu kampusnya. Tangannya membawa percikan listrik: kombo pukulan, tendangan balik, dan pukulan beruntun ditutup dengan cakar listrik. Saat energi penuh, ia memanggil petir dari langit.',
           stats: [['Serangan', 4], ['Kecepatan', 4], ['Jangkauan', 4], ['Kemudahan', 3]],
-          skills: { wave: 'Mengumpulkan listrik lalu menembakkan sinar jauh ke depan.', spin: 'Tendangan berputar dengan pusaran angin, kebal sesaat.', rune: 'Pukulan, dua tendangan, lalu ledakan bola energi ke dua sisi.' }
+          skills: { wave: 'Mengumpulkan listrik lalu menembakkan sinar jauh ke depan.', spin: 'Tiga sabetan cakar listrik ke depan, kebal sesaat.', rune: 'Petir turun dari langit dan menghantam sekeliling.' }
         }
       };
       const heroCards = document.getElementById('heroCards');

@@ -43,6 +43,14 @@
 <main id="list"></main>
 <script>
 const ANIMS = /*DATA*/[];
+// Hanya kartu yang terlihat yang gambarnya dibuka dan diputar, supaya halaman tetap ringan
+const watch = new IntersectionObserver((seen) => {
+  for (const e of seen) {
+    const a = e.target.anim;
+    if (e.isIntersecting && !a.img) { a.img = new Image(); a.img.src = a.src; }
+    if (!e.isIntersecting) a.img = null;
+  }
+}, { rootMargin: '150px' });
 const list = document.getElementById('list'), status = document.getElementById('status');
 const speed = document.getElementById('speed'), back = document.getElementById('back'), pause = document.getElementById('pause');
 let time = 0, last = performance.now(), paused = false;
@@ -56,13 +64,15 @@ for (const a of ANIMS) {
   a.box = el.querySelector('input');
   a.box.addEventListener('change', () => el.classList.toggle('picked', a.box.checked));
   a.g = el.querySelector('canvas').getContext('2d');
-  a.img = new Image(); a.img.src = a.src;
+  el.anim = a;
   list.append(el);
+  watch.observe(el);
 }
 function draw(now) {
   if (!paused) time += Math.min(0.1, (now - last) / 1000) * speed.value;
   last = now;
   for (const a of ANIMS) {
+    if (!a.img) continue;
     const g = a.g, n = a.seq.length, rest = a.loop ? 0 : 0.5; // Serangan berhenti sebentar sebelum diulang
     const t = time % (n / a.fps + rest), f = a.seq[Math.min(n - 1, Math.floor(t * a.fps))];
     g.fillStyle = back.value; g.fillRect(0, 0, 640, 480);

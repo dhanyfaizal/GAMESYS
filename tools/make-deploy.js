@@ -11,6 +11,9 @@ for (const f of ['index.html', 'tonton.html', 'online-config.js']) fs.copyFileSy
 
 let bytes = ['index.html', 'tonton.html', 'online-config.js'].reduce((n, f) => n + fs.statSync(path.join(ROOT, f)).size, 0);
 const files = fs.readdirSync(path.join(ROOT, 'assets', 'game')).filter((f) => f.endsWith('.webp'));
+for (const f of fs.readdirSync(path.join(OUT, 'assets', 'game'))) { // Buang gambar lama yang sudah tidak dipakai
+  if (f.endsWith('.webp') && !files.includes(f)) fs.unlinkSync(path.join(OUT, 'assets', 'game', f));
+}
 for (const f of files) {
   const from = path.join(ROOT, 'assets', 'game', f);
   fs.copyFileSync(from, path.join(OUT, 'assets', 'game', f));
