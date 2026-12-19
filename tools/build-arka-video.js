@@ -298,6 +298,7 @@ if (process.argv.includes('--game')) {
   let total = 0;
   const game = path.join(__dirname, '..', 'index.html'), mark = /\/\*A_MOVES\*\/(.*?)\/\*END_A\*\//s;
   const old = new Function('return ' + fs.readFileSync(game, 'utf8').match(mark)[1])();
+  for (const k in old) if (!GAME.some((a) => a.key === k)) moves[k] = old[k]; // Petir dari tools/build-petir.js
   const keys = only.filter((n) => n !== '--game'); // --game a_idle a_claw : hanya membuat ulang yang disebut
   for (const a of GAME) {
     if (keys.length && !keys.includes(a.key)) { moves[a.key] = old[a.key]; continue; }

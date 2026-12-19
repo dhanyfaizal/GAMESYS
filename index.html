@@ -1394,9 +1394,21 @@
         a_storm: [47, 11, 343, 193, -0.7273, -0.7831, 0.004381],
         a_hurt: [29, 23, 168, 216, -0.3644, -0.6935, 0.003283],
         a_defeat: [30, 12, 325, 212, -0.5417, -0.6672, 0.003283],
-        a_win: [34, 34, 97, 237, -0.1484, -0.7753, 0.003297]
+        a_win: [34, 34, 97, 237, -0.1484, -0.7753, 0.003297],
+        a_petir_belakang: [31, 11, 360, 460, -0.504167, -0.909722, 0.002778],
+        a_petir_depan: [31, 11, 360, 480, -0.516667, -1.125, 0.002778]
       }/*END_A*/;
       Object.assign(F_MOVES, A_MOVES);
+      // Musuh dari video, angka = nomor stage. Ditulis otomatis oleh: node tools/build-musuh-video.js imp --game
+      const M_MOVES = /*M_MOVES*/{
+        m1_imp_idle: [16, 16, 77, 157, -0.1917, -0.6483, 0.004167],
+        m1_imp_walk: [17, 17, 95, 158, -0.2333, -0.6442, 0.004167],
+        m1_imp_windup: [7, 7, 134, 145, -0.3042, -0.5988, 0.004167],
+        m1_imp_strike: [10, 10, 221, 144, -0.375, -0.5665, 0.004167],
+        m1_imp_hurt: [7, 7, 118, 157, -0.2875, -0.6507, 0.004167],
+        m1_imp_dead: [17, 17, 176, 161, -0.3667, -0.6512, 0.004167]
+      }/*END_M*/;
+      Object.assign(F_MOVES, M_MOVES);
       const SPRITE_SHEETS = [
         'enemy_small', 'enemy_medium', 'enemy_large', 'enemy_flying',
         'npc_merchant', 'props', 'boss_form2', 'boss_form3',
@@ -1428,11 +1440,12 @@
         arka: Object.keys(F_MOVES).filter((k) => k.startsWith('a_'))
       };
       const ALL_BASE = [...SPRITE_SHEETS, ...LAYERS];
+      const OLD_IMP = ['enemy_small', 'enemy_small_walk']; // Di Stage 1 hanya cadangan bila animasi m1_imp_* gagal dimuat
       function stageFiles(n) {
         if (n > 1) return STAGES[n].assets.map((key) => `s${n}_${key}`);
-        return ALL_BASE.filter((key) => STAGES[LAST_STAGE].assets.includes(key) || key.startsWith('mid_'));
+        return ALL_BASE.filter((key) => (STAGES[LAST_STAGE].assets.includes(key) && !OLD_IMP.includes(key)) || key.startsWith('mid_') || key.startsWith('m1_'));
       }
-      const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !Object.values(HERO_FILES).flat().includes(key));
+      const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !OLD_IMP.includes(key) && !Object.values(HERO_FILES).flat().includes(key));
       const neededFiles = (n, kind) => [...COMMON_FILES, ...stageFiles(n), ...HERO_FILES[kind]];
 
       const downloads = {}; // file -> alamat gambar yang sudah diunduh
@@ -1516,6 +1529,7 @@
             if (!stageAssets[n + key]) openImage(SPARE[key] || key);
           }
           if (!boss1Ready()) openImage('boss_form1');
+          if (n === 1 && !impReady()) OLD_IMP.forEach(openImage);
         };
       }
       // Di layar pilih: siapkan hero yang disorot, lepaskan hero lain
@@ -1982,6 +1996,7 @@
           vy: 0,
           trail: 1,            // Jejak bar nyawa, 0-1
           hitLevel: 1,
+          strikeAt: -9,        // Kapan serangannya terakhir sampai, untuk animasi
           state: 'idle',
           stateTimer: 0,
           attackCooldown: 0.8 + Math.random() * 0.6,
@@ -2395,7 +2410,7 @@
             wave: { title: 'Sinar Listrik', cost: 25, time: 0.95, dmg: 44, at: 0.55, bolt: true, from: [84, 92] },
             // front = hanya ke depan (jangkauan depan, belakang); beats = detik tiap sabetan
             spin: { title: 'Cakar Listrik', cost: 35, time: 1.45, dmg: 19, hits: 4, front: [215, 70], beats: [0.19, 0.6, 1.04, 1.18] },
-            rune: { title: 'Petir Langit', cost: 100, time: 2.2, dmg: 62, hits: 4, heal: 30, sky: [0.5, 1.72], beats: [[0.52, 260, 0.5], [0.92, 260, 0.5], [1.3, 260, 0.5], [1.66, 480, 1.5]] }
+            rune: { title: 'Petir Langit', cost: 100, time: 2.2, dmg: 62, hits: 4, heal: 30, sky: [0.5, 1.72], layers: { back: ['a_petir_belakang', 690], front: ['a_petir_depan', 540] }, beats: [[0.52, 260, 0.5], [0.92, 260, 0.5], [1.3, 260, 0.5], [1.66, 480, 1.5]] }
           },
           showcase(t) {
             return comboShowcase(this, t);
@@ -2859,7 +2874,7 @@
         h.x = Math.max(minX, Math.min(maxX, h.x));
 
         // Hitbox tebasan pedang
-        const move = HERO.moves ? h.move : { hit: 0 };
+        const move = h.move || { hit: 0 };
         if (h.attackTimer > 0.05 && h.attackTotal - h.attackTimer >= move.hit) {
           const again = move.again || [];
           if (h.attackTotal - h.attackTimer >= again[h.strikes]) { // Pukulan berikutnya dari serangan beruntun
@@ -3226,6 +3241,7 @@
             e.stateTimer -= dt;
             if (!e.didHit && e.stateTimer < 0.22) {
               e.didHit = true;
+              e.strikeAt = state.time;
               // Dihitung sejak serangan sampai, supaya jeda tetap ada walau ia terpukul sesudahnya
               e.attackCooldown = 0.22 + (e.flying ? 1.8 : [0, 1.1, 1.6, 2, 2][e.guard]); // Yang sulit digoyahkan memberi jeda lebih panjang
               if (e.elite) {
@@ -4205,7 +4221,21 @@
       };
       const WALK_SHEET = { enemy_small: 'enemy_small_walk', enemy_medium: 'enemy_medium_walk', enemy_large: 'enemy_large_walk', enemy_flying: 'enemy_flying_fly' };
 
+      // Imp Stage 1 dari video (tools/build-musuh-video.js)
+      const impReady = () => Object.keys(M_MOVES).every((k) => assets[k]);
+      function impPose(e) {
+        const at = (name, k) => ['m1_imp_' + name, Math.max(0, Math.min(F_MOVES['m1_imp_' + name][0] - 1, Math.floor(k * F_MOVES['m1_imp_' + name][0])))];
+        if (e.state === 'dead') return at('dead', (1.4 - e.deadTimer) / 1);
+        if (e.state === 'hurt') return at('hurt', (HIT_LEVELS[e.hitLevel || 1].stun - e.stateTimer) / 0.45);
+        if (e.state === 'attack' && !e.didHit) return at('windup', (0.45 - e.stateTimer) / 0.23);
+        const since = state.time - e.strikeAt; // Cakarannya diputar sampai habis walau ia sudah mulai bergerak lagi
+        if (since >= 0 && since < 0.36) return at('strike', since / 0.36);
+        if (e.state === 'chase') return ['m1_imp_walk', Math.floor(e.animTimer * 21) % F_MOVES.m1_imp_walk[0]];
+        return ['m1_imp_idle', pingPong(Math.floor(e.animTimer * 8), F_MOVES.m1_imp_idle[0])];
+      }
+
       function enemyPose(e) {
+        if (e.kind === 'small' && state.stage === 1 && impReady()) return impPose(e);
         const f = ENEMY_FRAMES[e.kind];
         let pose;
         if (e.state === 'dead') pose = f.dead;
@@ -4222,7 +4252,9 @@
           const [sheet, frame] = enemyPose(e);
 
           ctx.save();
-          if (e.state === 'dead') ctx.globalAlpha = Math.max(0.2, e.deadTimer / 1.4);
+          const moving = !!F_MOVES[sheet]; // Animasi dari video
+          if (e.state === 'dead') ctx.globalAlpha = moving ? Math.max(0, Math.min(1, e.deadTimer / 0.4)) : Math.max(0.2, e.deadTimer / 1.4);
+          if (moving && e.hitFlash > 0) ctx.filter = 'brightness(2.1) contrast(1.15)';
           if (e.hitFlash > 0) { // Tubuh bergetar dan tergencet sesaat; makin keras pukulannya makin terasa
             const k = e.hitFlash / 0.15 * (e.hitLevel || 1);
             ctx.translate(e.x + Math.sin(state.time * 110) * 2.2 * k, e.y);
@@ -4509,6 +4541,22 @@
         }
       }
 
+      // Petir Langit Arka dari dua video (tools/build-petir.js): lapisan belakang di balik semua karakter, lapisan depan di atasnya.
+      // Tiap lapisan: 4 gambar mengumpul, 19 menyambar, lalu 8 memudar
+      function drawSkyLayer(h, side) {
+        const k = h.skill && h.skill.type === 'rune' && SKILLS.rune.layers;
+        if (!k || !assets[k[side][0]]) return;
+        const t = h.skill.t, [from, to] = SKILLS.rune.sky, end = SKILLS.rune.time, [key, size] = k[side];
+        const part = (a, b, n) => Math.min(n - 1, Math.max(0, Math.floor((t - a) / (b - a) * n)));
+        const frame = t < from ? part(0.05, from, 4) : t < to ? 4 + part(from, to, 19) : 23 + part(to, end, 8);
+        ctx.save();
+        if (side === 'back') drawGlow(h.x, h.y - 120, 420, '150, 120, 255', t < from ? 0.25 * t / from : 0.55 * Math.min(1, (end - t) * 3));
+        ctx.globalAlpha = side === 'front' ? 0.92 : 1;
+        ctx.translate(h.x, h.y);
+        drawMove(ctx, key, frame, size);
+        ctx.restore();
+      }
+
       // Cahaya tambahan untuk skill Arka yang videonya tidak punya efek sendiri
       function drawHeroGlow(h) {
         if (!h.skill) return;
@@ -4536,7 +4584,9 @@
           }
           ctx.restore();
         }
-        if (type === 'rune' && k.sky && t > k.sky[0] && t < k.sky[1]) { // Petir menyambung sampai ke atas layar
+        if (type === 'rune' && k.layers && assets[k.layers.front[0]]) {
+          drawSkyLayer(h, 'front');
+        } else if (type === 'rune' && k.sky && t > k.sky[0] && t < k.sky[1]) { // Petir menyambung sampai ke atas layar
           const a = Math.min(1, (t - k.sky[0]) * 12, (k.sky[1] - t) * 7), end = h.y - 112, top = end - H;
           ctx.save();
           for (const [half, rgb, alpha] of [[42, HERO.rgb, 0.35], [26, '70, 190, 255', 0.75], [13, '255, 255, 255', 1]]) {
@@ -5210,6 +5260,7 @@
         ctx.save();
         ctx.translate(-Math.floor(state.cameraX) + sx, sy);
         drawPlatforms();
+        if (state.hero) drawSkyLayer(state.hero, 'back');
         drawMarks();
         drawProps();
         drawMerchants();
