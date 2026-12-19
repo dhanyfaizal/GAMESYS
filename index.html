@@ -1063,8 +1063,6 @@
             { id: 'gate', left: 6100, trigger: 6820, title: 'PENJAGA GERBANG!', done: 'GERBANG KUIL TERBUKA!', reward: 'heal',
               waves: [[['elite', 1]]] }
           ],
-          // Tangga gambar baru punya enam anak tangga: [kiri, kanan, permukaan] dan alasnya
-          cells: { 8: { spans: [[0.08, 0.395, 0.276], [0.395, 0.494, 0.363], [0.494, 0.593, 0.451], [0.593, 0.699, 0.538], [0.699, 0.809, 0.622], [0.809, 0.912, 0.706]], bottom: 0.86 } },
           platforms: [
             { cell: 6, x: 1590, size: 120 },
             // Tepi hutan
@@ -1162,7 +1160,7 @@
           platforms: [
             { cell: 6, x: 640, size: 130 },
             // Padang bara: jalur atas aman dari semburan api
-            { cell: 8, x: 1930, size: 145, flip: true },
+            { cell: 8, x: 1918, size: 175, flip: true },
             { cell: 2, x: 2130, size: 250, top: 175 },
             { cell: 1, x: 2385, size: 200, top: 210, crumble: true },
             { cell: 1, x: 2600, size: 200, top: 175 },
@@ -1204,17 +1202,17 @@
             { x: 3800, w: 740, flip: true },
             { x: TEMPLE_X, w: 720 }
           ],
-          decor: [
-            [8, 250, 215], [4, 900, 265], [8, 1400, 215, true], [5, 1700, 185],
-            [8, 2480, 215], [4, 2950, 265, true], [8, 3390, 215], [5, 3580, 185],
-            [8, 5500, 215], [4, 5780, 265], [8, 6440, 215, true], [4, 6740, 265, true], [8, 7000, 215], [8, 7240, 215, true], [8, 7820, 215]
+          decor: [ // 0 panji, 3 patung iblis, 4 lampu, 5 papan arah, 6 tumpukan senjata, 7 mangkuk bara, 8 spanduk
+            [0, 250, 300], [4, 900, 265], [7, 1240, 150], [8, 1400, 215, true], [5, 1700, 185],
+            [6, 2480, 170], [4, 2950, 265, true], [8, 3390, 215], [5, 3580, 185],
+            [3, 5440, 230], [7, 5640, 150], [4, 5780, 265], [0, 6420, 280], [4, 6740, 265, true], [6, 7000, 180], [3, 7260, 230, true], [8, 7820, 215]
           ],
-          mood: { day: [255, 226, 208], deep: [196, 150, 186], dusk: [255, 172, 140], boss: [226, 140, 130], storm: [206, 96, 120], clear: [255, 236, 210] },
+          mood: { day: [255, 244, 236], deep: [226, 200, 224], dusk: [255, 214, 192], boss: [255, 212, 200], storm: [236, 160, 170], clear: [255, 240, 222] },
           mote: '255, 150, 60', moteBase: 0.85, rune: '255, 120, 40', aura: '255, 110, 40',
           enemyHp: 1.2, enemyAtk: 1.1,
           boss: {
             hp: 780, specials: true, // Hujan api di semua fase, memanggil anak buah mulai fase 2
-            name: 'Raja Bara', hue: 'sepia(0.75) hue-rotate(-28deg) saturate(2.6) brightness(0.72)', banner: 'BOSS STAGE 2: RAJA BARA', phase2: 'BOSS PHASE 2: GOLEM BARA!', phase3: 'FINAL FORM: TITAN BARA!',
+            name: 'Raja Bara', hue: 'sepia(0.8) hue-rotate(-34deg) saturate(3) brightness(0.88)', banner: 'BOSS STAGE 2: RAJA BARA', phase2: 'BOSS PHASE 2: GOLEM BARA!', phase3: 'FINAL FORM: TITAN BARA!',
             hud: {
               1: { name: 'FORM 1: RAJA BARA', bar: ['#ffb36f', '#c94a22'], face: [0, 0.53, 0.3, 0.14] },
               2: { name: 'FORM 2: GOLEM BARA', bar: ['#ffc14d', '#d9701a'], face: [0, 0.53, 0.32, 0.14] },
@@ -2750,15 +2748,14 @@
         [[0.24, 0.76, 0.345]], [[0.13, 0.87, 0.345]], [[0.02, 0.97, 0.345]],
         [[0.01, 0.99, 0.53]], [[0.01, 0.99, 0.55]], null,
         [[0.12, 0.88, 0.145]], [[0.28, 0.72, 0.075]],
-        [[0.04, 0.25, 0.155], [0.25, 0.42, 0.29], [0.42, 0.6, 0.445], [0.6, 0.76, 0.575], [0.76, 0.94, 0.7]]
+        [[0.08, 0.395, 0.276], [0.395, 0.494, 0.363], [0.494, 0.593, 0.451], [0.593, 0.699, 0.538], [0.699, 0.809, 0.622], [0.809, 0.912, 0.706]]
       ];
       const PLATFORM_BOTTOM = { 6: 0.865, 7: 0.93, 8: 0.86 }; // Sel yang berdiri di tanah
       // top = tinggi permukaan di atas tanah; benda yang berdiri di tanah tidak memerlukannya
       const buildPlatforms = (list) => list.map((p) => {
-        const own = STAGE.cells && STAGE.cells[p.cell];
-        const spans = own ? own.spans : PLATFORM_CELLS[p.cell];
+        const spans = PLATFORM_CELLS[p.cell];
         const y = p.top === undefined
-          ? GROUND_Y + 4 - (own ? own.bottom : PLATFORM_BOTTOM[p.cell]) * p.size
+          ? GROUND_Y + 4 - PLATFORM_BOTTOM[p.cell] * p.size
           : GROUND_Y - p.top - spans[0][2] * p.size;
         return { ...p, left: p.x - p.size / 2, y, timer: 0, gone: 0,
           tops: spans.map(([a, b, t]) => ({
