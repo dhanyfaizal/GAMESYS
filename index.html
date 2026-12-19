@@ -804,7 +804,7 @@
         <kbd>F</kbd> Minum Ramuan &nbsp;|&nbsp;
         <kbd>T</kbd> Bicara &nbsp;|&nbsp;
         <kbd>P</kbd> Pause &nbsp;|&nbsp;
-        <kbd>V</kbd> Toggle Shake
+        <kbd>V</kbd> Getaran layar
       </div>
       <div class="touch-help">Jempol kiri: jalan &nbsp;&bull;&nbsp; Jempol kanan: serang, lompat, slide, skill, ramuan<br>Ingin tombol panah? Tekan jeda, lalu ganti kontrolnya</div>
       <div id="assetStatus" class="asset-status">Memuat aset...</div>
@@ -1286,10 +1286,38 @@
         osc.stop(now + duration);
       }
 
+      // Desis pendek untuk benturan keras
+      let noiseBuffer = null;
+      function playNoise(duration, cutoff, gainVal) {
+        if (!audioCtx) return;
+        if (!noiseBuffer) {
+          noiseBuffer = audioCtx.createBuffer(1, Math.round(audioCtx.sampleRate * 0.4), audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        const now = audioCtx.currentTime;
+        const src = audioCtx.createBufferSource(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+        src.buffer = noiseBuffer;
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoff, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + duration);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+        src.stop(now + duration);
+      }
+
       const sfx = {
         slash: () => playTone(520, 140, 0.11, 'sawtooth', 0.065),
         jump: () => playTone(220, 520, 0.13, 'triangle', 0.075),
-        hit: () => playTone(160, 55, 0.12, 'square', 0.085),
+        hit: (level = 1) => {
+          if (level === 1) return playTone(160, 55, 0.12, 'square', 0.085);
+          playTone(level === 3 ? 105 : 130, 36, level === 3 ? 0.24 : 0.16, 'sine', level === 3 ? 0.3 : 0.2);
+          playNoise(level === 3 ? 0.2 : 0.11, level === 3 ? 2600 : 1800, level === 3 ? 0.2 : 0.12);
+        },
         hurt: () => playTone(260, 80, 0.18, 'sawtooth', 0.095),
         breakProp: () => playTone(180, 60, 0.15, 'triangle', 0.095),
         powerup: () => {
@@ -1558,8 +1586,8 @@
         if (SKILL_KEYS[code] && !e.repeat && !e.ctrlKey && !e.metaKey) keys[SKILL_KEYS[code]] = true; // Satu tekan = satu skill
         if (code === 'KeyP' && state.mode === 'playing') state.paused = !state.paused;
         if (code === 'KeyV') {
-          state.shakeEnabled = !state.shakeEnabled;
-          showBanner(`CAMERA SHAKE: ${state.shakeEnabled ? 'ON (HALUS)' : 'OFF'}`, 1.4);
+          state.shakeMode = { keras: 'semua', semua: 'mati', mati: 'keras' }[state.shakeMode];
+          showBanner('GETARAN: ' + { keras: 'PUKULAN KERAS', semua: 'SEMUA', mati: 'MATI' }[state.shakeMode], 1.4);
         }
       });
 
@@ -1749,7 +1777,7 @@
         score: 0,
         cameraX: 0,
         lookAhead: 0,
-        shakeEnabled: false, // Default OFF agar tidak mengganggu
+        shakeMode: 'keras',  // Getaran layar: 'keras' = hanya pukulan keras, 'semua', atau 'mati' (tombol V)
         shakeTime: 0,
         shakePower: 0,
         hitStop: 0,          // Jeda mikro saat tebasan kena musuh
@@ -1802,9 +1830,9 @@
         state.bannerTimer = duration;
       }
 
-      function addShake(power = 4, duration = 0.16) {
-        if (!state.shakeEnabled) return;
-        state.shakePower = Math.max(state.shakePower, power);
+      function addShake(power = 4, duration = 0.16, heavyHit = false) {
+        if (state.shakeMode === 'mati' || (state.shakeMode === 'keras' && !heavyHit)) return;
+        state.shakePower = state.shakeTime > 0 ? Math.max(state.shakePower, power) : power;
         state.shakeTime = Math.max(state.shakeTime, duration);
       }
 
@@ -1881,6 +1909,24 @@
         state.effects.push({ kind: 'ring', x, y, color, size: size * 1.15, life: 0.26, maxLife: 0.26 });
       }
 
+      // Tiga tingkat pukulan: 1 ringan, 2 sedang, 3 keras. stop = jeda saat kena, push = jarak terdorong,
+      // stun = lama goyah, size = besar bintang benturan. Getaran layar hanya untuk pukulan keras.
+      const HIT_LEVELS = [null,
+        { stop: 0.03, push: 18, pop: 0, stun: 0.22, size: 42, sparks: 7, speed: 240 },
+        { stop: 0.055, push: 42, pop: 0, stun: 0.3, size: 62, sparks: 12, speed: 320 },
+        { stop: 0.1, push: 110, pop: 260, stun: 0.45, size: 92, sparks: 20, speed: 460 }];
+      const hitLevel = (power) => (power < 1 ? 1 : power < 1.6 ? 2 : 3);
+
+      function hitFx(x, y, dir, level, color, rgb) {
+        const L = HIT_LEVELS[level];
+        state.hitStop = Math.max(state.hitStop, L.stop);
+        sfx.hit(level);
+        spawnParticles(x, y, color, L.sparks, L.speed);
+        spawnImpact(x, y, color, L.size);
+        if (level > 1) state.effects.push({ kind: 'streak', x, y, dir, rgb, size: L.size * 1.9, life: 0.2, maxLife: 0.2 });
+        if (level === 3) addShake(5, 0.13, true);
+      }
+
       function spawnExplosion(x, y, size = 130) {
         state.effects.push({ kind: 'explosion', x, y, size, flip: Math.random() < 0.5 ? -1 : 1, life: 0.42, maxLife: 0.42 });
       }
@@ -1891,18 +1937,19 @@
         spawnDust(x, GROUND_Y, 9, 1, size * 1.5, 24);
       }
 
-      function spawnFloatingText(x, y, text, color = '#ffe066') {
-        state.floatingTexts.push({ x, y, text, color, life: 1.0 });
+      function spawnFloatingText(x, y, text, color = '#ffe066', size = 21) {
+        state.floatingTexts.push({ x, y, text, color, size, life: 1.0 });
       }
 
+      // weight = bagian dorongan yang terasa (0 = tidak bergeser), guard = tingkat pukulan terkecil yang membuatnya goyah
       let enemyUid = 1;
       function createEnemy(kind, x) {
         const cfg = {
-          small:  { sheet: 'enemy_small',  hp: 50,  atk: 10, speed: 125, range: 75,  w: 58,  h: 86,  drawW: 120, drawH: 120, score: 100, flying: false },
-          medium: { sheet: 'enemy_medium', hp: 105, atk: 16, speed: 105, range: 105, w: 78,  h: 122, drawW: 168, drawH: 168, score: 220, flying: false },
-          large:  { sheet: 'enemy_large',  hp: 180, atk: 24, speed: 82,  range: 125, w: 100, h: 155, drawW: 215, drawH: 215, score: 400, flying: false },
-          flying: { sheet: 'enemy_flying', hp: 65,  atk: 12, speed: 135, range: 320, w: 68,  h: 72,  drawW: 135, drawH: 135, score: 160, flying: true },
-          elite:  { sheet: 'enemy_large',  hp: 420, atk: 24, speed: 96,  range: 150, w: 130, h: 200, drawW: 285, drawH: 285, score: 900, flying: false }
+          small:  { sheet: 'enemy_small',  hp: 90,  atk: 10, speed: 125, range: 75,  w: 58,  h: 86,  drawW: 120, drawH: 120, score: 130, flying: false, weight: 1, guard: 1 },
+          medium: { sheet: 'enemy_medium', hp: 210, atk: 16, speed: 105, range: 105, w: 78,  h: 122, drawW: 168, drawH: 168, score: 320, flying: false, weight: 0.6, guard: 2 },
+          large:  { sheet: 'enemy_large',  hp: 360, atk: 24, speed: 82,  range: 125, w: 100, h: 155, drawW: 215, drawH: 215, score: 600, flying: false, weight: 0.35, guard: 3 },
+          flying: { sheet: 'enemy_flying', hp: 100,  atk: 12, speed: 135, range: 320, w: 68,  h: 72,  drawW: 135, drawH: 135, score: 200, flying: true, weight: 1, guard: 1 },
+          elite:  { sheet: 'enemy_large',  hp: 650, atk: 24, speed: 96,  range: 150, w: 130, h: 200, drawW: 285, drawH: 285, score: 1200, flying: false, weight: 0, guard: 4 }
         }[kind];
 
         return {
@@ -1928,7 +1975,13 @@
           drawW: cfg.drawW,
           drawH: cfg.drawH,
           score: cfg.score,
+          weight: cfg.weight,
+          guard: cfg.guard,
           flying: cfg.flying,
+          kx: 0,               // Kecepatan terdorong dan terlempar
+          vy: 0,
+          trail: 1,            // Jejak bar nyawa, 0-1
+          hitLevel: 1,
           state: 'idle',
           stateTimer: 0,
           attackCooldown: 0.8 + Math.random() * 0.6,
@@ -2119,6 +2172,7 @@
           runDist: 0,
           attackTotal: HERO_ATTACK_TIME,
           attackPower: 1,
+          attackLevel: 1, // Tingkat pukulan, lihat HIT_LEVELS
           combo: 0,
           comboUntil: 0,
           still: 0,
@@ -2177,6 +2231,11 @@
           h.attackPower = m.power;
           h.comboUntil = state.time + m.cooldown + 0.4;
           h.strikes = 0;
+          h.attackLevel = hitLevel(m.power);
+        } else { // Ksatria: tebasan ringan, sedang, lalu keras
+          h.combo = state.time < h.comboUntil ? (h.combo + 1) % 3 : 0;
+          h.comboUntil = state.time + h.attackCooldown + 0.4;
+          h.attackLevel = h.combo + 1;
         }
         h.attackTimer = h.attackTotal;
         h.attackHitIds.clear();
@@ -2223,20 +2282,28 @@
         }
       }
 
-      function hitEnemy(e, dmg, dir, knock = 24) {
+      const KNOCK_DRAG = 9; // Dorongan meluncur lalu berhenti; jarak = kecepatan / KNOCK_DRAG
+      function hitEnemy(e, dmg, dir, level = 1, push = null) {
         e.hp -= dmg;
+        const dead = e.hp <= 0;
+        if (dead) level = 3; // Pukulan terakhir selalu terasa keras
+        const L = HIT_LEVELS[level];
         e.hitFlash = 0.15;
-        if (!e.elite) { // Penjaga gerbang tidak goyah saat dipukul
-          e.state = 'hurt';
-          e.stateTimer = 0.22;
-          e.x += dir * knock;
+        e.hitLevel = level;
+        // Monster sedang yang sudah mengangkat senjata hanya bisa dihentikan pukulan keras
+        const guard = e.state === 'attack' && e.guard === 2 ? 3 : e.guard;
+        if (dead || level >= guard) {
+          if (!dead) {
+            e.state = 'hurt';
+            e.stateTimer = L.stun;
+          }
+          const weight = dead ? Math.max(e.weight, 0.2) : e.weight;
+          e.kx = dir * (push === null ? L.push : push) * weight * KNOCK_DRAG;
+          if (weight === 1 && L.pop && push !== 0) e.vy = -L.pop; // Hanya yang kecil bisa terlempar
         }
-        state.hitStop = 0.032; // Hit-stop halus tanpa menggoyang kamera
-        sfx.hit();
-        spawnParticles(e.x, e.y - e.h * 0.5, '#ffdf6b', 10, 260);
-        spawnImpact(e.x - dir * e.w * 0.25, e.y - e.h * 0.55, '#ffd75e', e.hp <= 0 ? 74 : 48);
-        spawnFloatingText(e.x, e.y - e.h - 10, `-${dmg}`, '#fff176');
-        if (e.hp <= 0) {
+        hitFx(e.x - dir * e.w * 0.25, e.y - e.h * 0.55, dir, level, '#ffd75e', '255, 196, 70');
+        spawnFloatingText(e.x + (Math.random() - 0.5) * 26, e.y - e.h - 10, `-${dmg}`, level === 3 ? '#ffb13d' : '#fff176', [0, 20, 24, 32][level]);
+        if (dead) {
           e.state = 'dead';
           e.deadTimer = 1.4;
           if (!e.flying) spawnDust(e.x, GROUND_Y, 8, 0, 120, 18);
@@ -2250,14 +2317,11 @@
         return b && b.active && b.state !== 'dead' && b.state !== 'transform' && b.state !== 'fall';
       }
 
-      function hitBoss(b, dmg, dir, impactY) {
+      function hitBoss(b, dmg, dir, impactY, level = 1) {
         b.hp = Math.max(0, b.hp - dmg);
         b.hitFlash = 0.14;
-        state.hitStop = 0.035;
-        sfx.hit();
-        spawnParticles(b.x, b.y - b.h * 0.55, '#5ce1ff', 14, 300);
-        spawnImpact(b.x - dir * b.w * 0.3, impactY, '#6fe6ff', 58);
-        spawnFloatingText(b.x + (Math.random() - 0.5) * 50, b.y - b.h - 12, `-${dmg}`, '#7ceeff');
+        hitFx(b.x - dir * b.w * 0.3, impactY, dir, level, '#6fe6ff', '110, 225, 255');
+        spawnFloatingText(b.x + (Math.random() - 0.5) * 50, b.y - b.h - 12, `-${dmg}`, '#7ceeff', [0, 21, 25, 33][level]);
         checkBossPhaseTransition();
       }
 
@@ -2453,12 +2517,12 @@
           sk.hits++;
           const near = (x, w) => Math.abs(x - h.x) < (k.front ? k.front[(x - h.x) * h.facing >= 0 ? 0 : 1] : k.radius) + w / 2;
           if (k.front) sfx.slash();
-          const dmg = heroDamage(k.dmg);
+          const dmg = heroDamage(k.dmg), level = sk.hits < k.hits ? 2 : 3;
           for (const p of state.props) if (p.hp > 0 && near(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, Math.sign(p.x - h.x) || 1);
           for (const e of state.enemies) {
-            if (e.state !== 'dead' && near(e.x, e.w) && e.y - e.h < h.y + 10 && e.y > h.y - 130) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, 9);
+            if (e.state !== 'dead' && near(e.x, e.w) && e.y - e.h < h.y + 10 && e.y > h.y - 130) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, level, sk.hits < k.hits ? 9 : null);
           }
-          if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, h.y - 70);
+          if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, h.y - 70, level);
           if (h.onGround) spawnDust(h.x, h.y, 4, 0, 170, 16);
         }
 
@@ -2467,16 +2531,15 @@
         } else if (sk.type === 'rune' && sk.hits < k.hits && sk.t > k.at + sk.hits * k.gap) {
           sk.hits++;
           sfx.rune();
-          addShake(4, 0.15);
-          const dmg = heroDamage(k.dmg);
+          const dmg = heroDamage(k.dmg), level = sk.hits < k.hits ? 2 : 3;
           const targets = enemiesOnScreen();
           for (const e of targets) {
             spawnRunePillar(e.x, e.flying ? e.y - 30 : GROUND_Y);
-            hitEnemy(e, dmg, h.facing, 0);
+            hitEnemy(e, dmg, h.facing, level, level < 3 ? 0 : 60);
           }
           if (bossVulnerable()) {
             spawnRunePillar(b.x + (Math.random() - 0.5) * b.w * 0.8, GROUND_Y);
-            hitBoss(b, dmg, h.facing, b.y - b.h * 0.6);
+            hitBoss(b, dmg, h.facing, b.y - b.h * 0.6, level);
           } else if (!targets.length) {
             spawnRunePillar(h.x + h.facing * (90 + sk.hits * 85), GROUND_Y);
           }
@@ -2504,13 +2567,12 @@
           for (const size of [230, 420]) state.effects.push({ kind: 'wave', x: h.x, y: h.y + 2, color: '#d9fff2', size, life: 0.5, maxLife: 0.5 });
         } else {
           sfx.slash();
-          addShake(3, 0.1);
         }
         const near = (x, w) => Math.abs(x - h.x) - w / 2 < reach;
         const dmg = heroDamage(k.dmg * power);
         for (const p of state.props) if (p.hp > 0 && near(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, Math.sign(p.x - h.x) || 1);
-        for (const e of state.enemies) if (e.state !== 'dead' && near(e.x, e.w)) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, last ? 26 : 0);
-        if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, b.y - b.h * 0.5);
+        for (const e of state.enemies) if (e.state !== 'dead' && near(e.x, e.w)) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, last ? 3 : 2, last ? 130 : 0);
+        if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, b.y - b.h * 0.5, last ? 3 : 2);
       }
 
       function spawnRunePillar(x, y) {
@@ -2532,12 +2594,12 @@
           for (const e of state.enemies) {
             if (e.state === 'dead' || w.hitIds.has(e.id) || !rectOverlap(...box, e.x - e.w / 2, e.y - e.h, e.w, e.h)) continue;
             w.hitIds.add(e.id);
-            hitEnemy(e, w.dmg, w.dir, 34);
+            hitEnemy(e, w.dmg, w.dir, 3);
           }
           const b = state.boss;
           if (bossVulnerable() && !w.hitIds.has('boss') && rectOverlap(...box, b.x - b.w / 2, b.y - b.h, b.w, b.h)) {
             w.hitIds.add('boss');
-            hitBoss(b, w.dmg, w.dir, w.y);
+            hitBoss(b, w.dmg, w.dir, w.y, 3);
           }
           // Bola api yang tertebas ikut meledak
           for (const p of state.projectiles) {
@@ -2823,7 +2885,7 @@
             if (e.state === 'dead' || h.attackHitIds.has(e.id)) continue;
             if (rectOverlap(ax, ay, reach, tall, e.x - e.w / 2, e.y - e.h, e.w, e.h)) {
               h.attackHitIds.add(e.id);
-              hitEnemy(e, dmg, move.both ? Math.sign(e.x - h.x) || 1 : h.facing);
+              hitEnemy(e, dmg, move.both ? Math.sign(e.x - h.x) || 1 : h.facing, h.attackLevel);
               gainEnergy(energy);
             }
           }
@@ -2832,7 +2894,7 @@
           if (bossVulnerable() && !h.attackHitIds.has(b.id)) {
             if (rectOverlap(ax, ay, reach, tall, b.x - b.w / 2, b.y - b.h, b.w, b.h)) {
               h.attackHitIds.add(b.id);
-              hitBoss(b, dmg, h.facing, h.y - 70);
+              hitBoss(b, dmg, h.facing, h.y - 70, h.attackLevel);
               gainEnergy(energy);
             }
           }
@@ -3126,16 +3188,32 @@
           e.animTimer += dt;
           if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
           if (e.attackCooldown > 0) e.attackCooldown = Math.max(0, e.attackCooldown - dt);
+          if (e.trail > e.hp / e.maxHp) e.trail = Math.max(e.hp / e.maxHp, e.trail - dt * 0.7);
+          if (e.kx) { // Meluncur karena terpukul
+            e.x = Math.max(40, Math.min(WORLD_W - 40, e.x + e.kx * dt));
+            e.kx *= Math.exp(-KNOCK_DRAG * dt);
+            if (Math.abs(e.kx) < 6) e.kx = 0;
+          }
+          if (e.vy || (!e.flying && e.y < GROUND_Y)) { // Terlempar, lalu jatuh lagi
+            const floor = e.flying && e.state !== 'dead' ? e.baseY : GROUND_Y;
+            e.vy += 1300 * dt;
+            e.y += e.vy * dt;
+            if (e.y >= floor && e.vy > 0) {
+              e.y = floor;
+              e.vy = 0;
+              if (floor === GROUND_Y) spawnDust(e.x, GROUND_Y, 6, 0, 110, 14);
+            }
+          }
           keepEnemyInPlace(e);
 
           if (e.state === 'dead') {
             e.deadTimer -= dt;
-            if (e.flying && e.y < GROUND_Y) e.y = Math.min(GROUND_Y, e.y + 420 * dt);
+            if (e.flying && !e.vy && e.y < GROUND_Y) e.y = Math.min(GROUND_Y, e.y + 420 * dt);
             continue;
           }
           if (e.state === 'hurt') {
             e.stateTimer -= dt;
-            if (e.stateTimer <= 0) e.state = 'chase';
+            if (e.stateTimer <= 0 && !e.vy) e.state = 'chase';
             continue;
           }
 
@@ -3148,6 +3226,8 @@
             e.stateTimer -= dt;
             if (!e.didHit && e.stateTimer < 0.22) {
               e.didHit = true;
+              // Dihitung sejak serangan sampai, supaya jeda tetap ada walau ia terpukul sesudahnya
+              e.attackCooldown = 0.22 + (e.flying ? 1.8 : [0, 1.1, 1.6, 2, 2][e.guard]); // Yang sulit digoyahkan memberi jeda lebih panjang
               if (e.elite) {
                 addShake(4, 0.18);
                 spawnShockwave(e.x + e.facing * 90, '#ff9a5c', 120);
@@ -3165,7 +3245,6 @@
             }
             if (e.stateTimer <= 0) {
               e.state = 'chase';
-              e.attackCooldown = e.flying ? 1.8 : 1.1;
             }
             continue;
           }
@@ -3173,7 +3252,7 @@
           if (dist < e.aggro) {
             if (dist <= e.range && e.attackCooldown <= 0) {
               e.state = 'attack';
-              e.stateTimer = e.elite ? 0.75 : 0.45; // Ancang-ancang lebih lama supaya sempat dihindari
+              e.stateTimer = e.elite ? 0.75 : e.guard > 1 ? 0.6 : 0.45; // Ancang-ancang lebih lama supaya sempat dihindari
               e.didHit = false;
             } else if (dist > e.range * 0.78) {
               e.state = 'chase';
@@ -4144,6 +4223,12 @@
 
           ctx.save();
           if (e.state === 'dead') ctx.globalAlpha = Math.max(0.2, e.deadTimer / 1.4);
+          if (e.hitFlash > 0) { // Tubuh bergetar dan tergencet sesaat; makin keras pukulannya makin terasa
+            const k = e.hitFlash / 0.15 * (e.hitLevel || 1);
+            ctx.translate(e.x + Math.sin(state.time * 110) * 2.2 * k, e.y);
+            ctx.scale(1 - 0.045 * k, 1 + 0.035 * k);
+            ctx.translate(-e.x, -e.y);
+          }
           const ok = drawSpriteFrame(sheet, frame, e.x, e.y + (e.flying ? 10 : 4), e.drawW, e.drawH, e.facing, e.hitFlash > 0);
           if (!ok) {
             ctx.fillStyle = e.flying ? '#8d43a8' : '#7a3e3e';
@@ -4155,6 +4240,8 @@
             const bw = 64;
             ctx.fillStyle = 'rgba(0,0,0,0.65)';
             ctx.fillRect(e.x - bw / 2, e.y - e.h - 18, bw, 8);
+            ctx.fillStyle = '#ffe9c2';
+            ctx.fillRect(e.x - bw / 2 + 1, e.y - e.h - 17, (bw - 2) * Math.max(0, Math.min(1, e.trail || 0)), 6);
             ctx.fillStyle = '#ff5252';
             ctx.fillRect(e.x - bw / 2 + 1, e.y - e.h - 17, (bw - 2) * Math.max(0, e.hp / e.maxHp), 6);
           }
@@ -4707,7 +4794,7 @@
           ctx.translate(ft.x, ft.y);
           ctx.scale(pop, pop);
           ctx.globalAlpha = Math.max(0, Math.min(1, ft.life * 1.6));
-          outlinedText(ft.text, 0, 0, 21, ft.color, 'center');
+          outlinedText(ft.text, 0, 0, ft.size || 21, ft.color, 'center');
           ctx.restore();
         }
       }
@@ -4759,6 +4846,20 @@
             const frame = 3 + Math.min(5, Math.floor((1 - k) * 6));
             drawGlow(0, 0, fx.size * 0.6, '255, 140, 40', k * 0.7);
             drawCell('fx_fire', frame, 0, -fx.size / 2, fx.size, fx.flip < 0);
+          } else if (fx.kind === 'streak') {
+            // Garis-garis hentakan yang menyembur ke arah pukulan
+            drawGlow(0, 0, fx.size * 0.75, fx.rgb, k * 0.8);
+            ctx.globalAlpha = Math.min(1, k * 1.8);
+            for (let i = -3; i <= 3; i++) {
+              const a = i * 0.21, from = fx.size * (0.2 + grow * 0.45), to = fx.size * (0.55 + grow * (1 - Math.abs(i) * 0.11));
+              const cos = Math.cos(a) * (fx.dir || 1), sin = Math.sin(a), wide = fx.size * 0.045 * k + 1;
+              ctx.fillStyle = i % 2 ? '#ffffff' : `rgb(${fx.rgb})`;
+              ctx.beginPath();
+              ctx.moveTo(cos * from - sin * wide, sin * from + cos * wide);
+              ctx.lineTo(cos * to, sin * to);
+              ctx.lineTo(cos * from + sin * wide, sin * from - cos * wide);
+              ctx.fill();
+            }
           } else if (fx.kind === 'burst') {
             // Bintang benturan: warna di luar, putih di dalam
             ctx.rotate(fx.rot);
@@ -5075,7 +5176,7 @@
         ctx.clearRect(0, 0, W, H);
 
         let sx = 0, sy = 0;
-        if (state.shakeEnabled && state.shakeTime > 0) {
+        if (state.shakeTime > 0) {
           sx = (Math.random() - 0.5) * state.shakePower * 2;
           sy = (Math.random() - 0.5) * state.shakePower * 2;
         }
