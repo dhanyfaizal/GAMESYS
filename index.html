@@ -163,8 +163,8 @@
     .asset-status.warn { color: #ffd166; }
 
     /* Layar loading: menutup semuanya sampai semua gambar siap dipakai */
-    #loadScreen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1b2b40, #070b12 70%); color: #dbe8f5; font-family: "Segoe UI", sans-serif; transition: opacity 0.4s ease; }
-    #loadScreen.done { opacity: 0; pointer-events: none; }
+    #loadScreen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #1b2b40, #070b12 70%); color: #dbe8f5; font-family: "Segoe UI", sans-serif; }
+    #loadScreen.done { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease, visibility 0s 0.4s; }
     #loadScreen img { width: 92px; height: 92px; object-fit: contain; }
     #loadScreen h2 { margin: 0; font-size: clamp(22px, 4vw, 38px); color: #ffd36b; letter-spacing: 0.04em; text-align: center; }
     .load-bar { width: min(420px, 78vw); height: 14px; border-radius: 999px; background: #0d1622; border: 2px solid #3b5675; overflow: hidden; }
@@ -627,7 +627,7 @@
     #tvQr.hidden { display: none; }
     /* Sebelum lomba dimulai: QR besar di bawah sorotan supaya mudah dipindai, QR kecil di atas disembunyikan */
     .tv-qrbig { display: none; flex-direction: column; align-items: center; gap: 0.8vh; margin-bottom: 1.4vh; padding: 1.4vh 0; border-radius: 10px; background: #f4f8fc; color: #0d1b2a; }
-    .tv-qrbig canvas { width: min(100%, 36vh); aspect-ratio: 1; image-rendering: pixelated; }
+    .tv-qrbig canvas { width: min(92%, 33vh); aspect-ratio: 1; image-rendering: pixelated; }
     .tv-qrbig strong { font-size: 2.4vh; letter-spacing: 0.14em; }
     .tv-qrbig small { font-size: 1.7vh; font-weight: 700; color: #3b5068; }
     #tontonScreen.qr-big .tv-qrbig { display: flex; }
@@ -695,6 +695,12 @@
     .tv-row.top { background: linear-gradient(90deg, #4a3a10, #1a2a3c); }
     .tv-row.top b { color: #ffd45e; }
     .tv-row.lost { opacity: 0.45; }
+    /* Selama QR besar tampil, tempatnya sempit: papan skor diganti daftar nama pemain */
+    .qr-big #tvBoardTitle, .qr-big #tvOverall { display: none; }
+    .qr-big #tvBoard { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4vh; overflow-y: auto; }
+    .qr-big .tv-row { position: static; display: block; max-width: 48%; height: auto !important; transform: none !important; padding: 0 0.6em; font-size: 1.5vh !important; }
+    .qr-big .tv-row > :not(.tv-name) { display: none; }
+    .qr-big .tv-row .tv-name { display: block; }
     .tv-side footer { white-space: nowrap; display: flex; justify-content: space-between; gap: 1em; margin-top: 1vh; font-size: 1.6vh; color: #9ab4ca; }
     #tvStatus.ok { color: #6dff9c; }
     #tvStatus.warn { color: #ffd27a; }
@@ -1179,8 +1185,12 @@
         MID_SEGMENTS = STAGE.segments;
         PIT_EDGES = buildPitEdges(PITS);
         BOSS_HUD = STAGE.boss.hud;
-        const spare = { mid_a: 'mid_forest', mid_b: 'mid_forest', mid_c: 'mid_temple' }; // Bila gambar stage tidak ada
-        for (const key of STAGES[LAST_STAGE].assets) assets[key] = stageAssets[n + key] || baseAssets[spare[key] || key];
+        for (const key of STAGES[LAST_STAGE].assets) linkAsset(key);
+      }
+      // Gambar mana yang dipakai untuk satu nama di stage sekarang
+      const SPARE = { mid_a: 'mid_forest', mid_b: 'mid_forest', mid_c: 'mid_temple' }; // Bila gambar stage tidak ada
+      function linkAsset(key) {
+        assets[key] = stageAssets[state.stage + key] || baseAssets[SPARE[key] || key];
       }
 
       const PIT_DAMAGE = 20;
@@ -1311,7 +1321,7 @@
       Object.assign(F_MOVES, A_MOVES);
       const SPRITE_SHEETS = [
         'enemy_small', 'enemy_medium', 'enemy_large', 'enemy_flying',
-        'npc_merchant', 'props', 'boss_form1', 'boss_form2', 'boss_form3',
+        'npc_merchant', 'props', 'boss_form2', 'boss_form3',
         'hero_run', 'hero_idle', 'hero_action',
         'f_action', ...Object.keys(F_MOVES), // Petarung Kampus, boss, dan Arka, dari tools/build-fighter.js dan build-fighter-video.js
         'enemy_small_walk', 'enemy_medium_walk', 'enemy_large_walk', 'enemy_flying_fly',
@@ -1328,63 +1338,133 @@
 
       const assets = {};      // Gambar yang sedang dipakai
       const baseAssets = {};  // Gambar Stage 1 dan gambar bersama
-      const stageAssets = {}; // Gambar khusus stage lain, dimuat saat dibutuhkan
+      const stageAssets = {}; // Gambar khusus stage lain
 
-      function loadAsset(key) {
-        return new Promise((resolve) => {
+      // ------------------------------------------------------------
+      // Hemat memori: yang dibuka hanya gambar bersama, stage yang dimainkan, dan hero yang dipilih.
+      // Gambar lain cukup diunduh (masih terkompresi), lalu dibuka saat dibutuhkan. Layar tonton memuat semuanya.
+      // ------------------------------------------------------------
+      const HERO_FILES = {
+        knight: ['hero_run', 'hero_idle', 'hero_action'],
+        fighter: ['f_action', ...Object.keys(F_MOVES).filter((k) => k.startsWith('f_'))],
+        arka: Object.keys(F_MOVES).filter((k) => k.startsWith('a_'))
+      };
+      const ALL_BASE = [...SPRITE_SHEETS, ...LAYERS];
+      function stageFiles(n) {
+        if (n > 1) return STAGES[n].assets.map((key) => `s${n}_${key}`);
+        return ALL_BASE.filter((key) => STAGES[LAST_STAGE].assets.includes(key) || key.startsWith('mid_'));
+      }
+      const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !Object.values(HERO_FILES).flat().includes(key));
+      const neededFiles = (n, kind) => [...COMMON_FILES, ...stageFiles(n), ...HERO_FILES[kind]];
+
+      const downloads = {}; // file -> alamat gambar yang sudah diunduh
+      function downloadFile(file) {
+        const path = `assets/game/${file}.webp`;
+        if (!downloads[file]) {
+          downloads[file] = fetch(path)
+            .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+            .then((blob) => URL.createObjectURL(blob))
+            .catch(() => { delete downloads[file]; return path; }); // Dibuka langsung dari disk, atau jaringan putus
+        }
+        return downloads[file];
+      }
+
+      const images = {}; // file -> gambar yang sedang atau sudah dibuka
+      function storeImage(file, img) {
+        const m = file.match(/^s(\d)_(.+)$/), key = m ? m[2] : file;
+        const box = m ? stageAssets : baseAssets, name = m ? m[1] + key : key;
+        if (img) box[name] = img;
+        else delete box[name];
+        for (const k of [key, ...Object.keys(SPARE).filter((x) => SPARE[x] === key)]) linkAsset(k);
+      }
+      function openImage(file) {
+        if (images[file]) return images[file].done;
+        const entry = images[file] = { ready: false };
+        entry.done = downloadFile(file).then((url) => new Promise((resolve) => {
+          if (images[file] !== entry) return resolve(false); // Sudah tidak dibutuhkan
           const img = new Image();
-          img.onload = () => readyImage(img).then(() => {
-            baseAssets[key] = img;
-            if (!stageAssets[state.stage + key]) assets[key] = img;
+          img.onload = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => {
+            if (images[file] === entry) { // Dibuka sejak awal supaya tidak tersendat saat pertama muncul
+              entry.ready = true;
+              storeImage(file, img);
+            }
             resolve(true);
           });
-          img.onerror = () => resolve(false);
-          img.src = `assets/game/${key}.webp`;
-        });
+          img.onerror = () => {
+            if (images[file] === entry) delete images[file]; // Dicoba lagi lain kali
+            resolve(false);
+          };
+          img.src = url;
+        }));
+        return entry.done;
       }
-
-      const stageLoading = {};
-      function loadStageAssets(n) {
-        if (!stageLoading[n]) {
-          stageLoading[n] = Promise.all(STAGES[n].assets.map((key) => trackLoad(new Promise((resolve) => {
-            const img = new Image();
-            img.onload = () => readyImage(img).then(() => { stageAssets[n + key] = img; resolve(); });
-            img.onerror = () => resolve(); // Tidak ada: memakai gambar Stage 1
-            img.src = `assets/game/s${n}_${key}.webp`;
-          }))));
+      function closeImages(unused) {
+        for (const file of Object.keys(images)) {
+          if (!unused(file)) continue;
+          delete images[file];
+          storeImage(file, null);
         }
-        return stageLoading[n];
       }
 
-      // Gambar dibuka (decode) sejak awal, supaya tidak tersendat saat pertama kali muncul di layar
-      function readyImage(img) {
-        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-      }
-      const loadCount = { done: 0, total: 0 };
-      function trackLoad(p) {
-        loadCount.total++;
-        showLoad();
-        return p.finally(() => { loadCount.done++; showLoad(); });
-      }
-      function showLoad() {
-        const fill = document.getElementById('loadFill');
-        if (!fill) return;
-        fill.style.width = (100 * loadCount.done / Math.max(1, loadCount.total)).toFixed(1) + '%';
-        document.getElementById('loadText').textContent = `Memuat gambar ${loadCount.done} dari ${loadCount.total}`;
+      // Muat daftar gambar sambil menampilkan layar muat. Selesai juga bila pemain menekan LANJUT SAJA.
+      const loadScreen = document.getElementById('loadScreen'), loadSkip = document.getElementById('loadSkip');
+      async function loadWithScreen(files) {
+        let done = 0;
+        const show = () => {
+          document.getElementById('loadFill').style.width = (100 * done / files.length).toFixed(1) + '%';
+          document.getElementById('loadText').textContent = `Memuat gambar ${done} dari ${files.length}`;
+        };
+        show();
+        loadSkip.classList.add('hidden');
+        loadScreen.classList.remove('done');
+        const slow = setTimeout(() => loadSkip.classList.remove('hidden'), 20000); // Jaringan lambat: boleh mulai dulu, sisanya menyusul
+        const skipped = new Promise((resolve) => loadSkip.addEventListener('click', resolve, { once: true }));
+        const all = Promise.all(files.map((f) => openImage(f).then((ok) => { done++; show(); return ok; })));
+        const result = await Promise.race([all, skipped]);
+        clearTimeout(slow);
+        loadScreen.classList.add('done');
+        return Array.isArray(result) ? result.filter(Boolean).length : done;
       }
 
-      // Semua gambar, termasuk semua stage, dimuat sebelum layar judul atau layar tonton dibuka
-      async function loadAllAssets() {
-        const keysToLoad = [...SPRITE_SHEETS, ...LAYERS];
-        const stages = [];
-        for (let n = 2; n <= LAST_STAGE; n++) stages.push(loadStageAssets(n));
-        const [results] = await Promise.all([Promise.all(keysToLoad.map((key) => trackLoad(loadAsset(key)))), ...stages]);
-        const loaded = results.filter(Boolean).length;
-        const complete = loaded === keysToLoad.length;
+      // Siapkan satu stage dan satu hero, lalu lepaskan gambar yang tidak dipakai
+      async function prepareAssets(n, kind) {
+        const need = neededFiles(n, kind), keep = new Set(need);
+        closeImages((file) => !keep.has(file) && need.some((f) => !images[f] || !images[f].ready)); // Dilepas dulu bila masih harus memuat
+        const missing = need.filter((f) => !images[f] || !images[f].ready);
+        if (missing.length) await loadWithScreen(missing);
+        return () => {
+          closeImages((file) => !keep.has(file));
+          for (const key of n > 1 ? STAGES[n].assets : []) { // Gambar stage tidak ada: pakai gambar Stage 1
+            if (!stageAssets[n + key]) openImage(SPARE[key] || key);
+          }
+          if (!boss1Ready()) openImage('boss_form1');
+        };
+      }
+      // Di layar pilih: siapkan hero yang disorot, lepaskan hero lain
+      function previewHero(kind) {
+        const others = Object.keys(HERO_FILES).filter((k) => k !== kind && k !== state.heroKind).flatMap((k) => HERO_FILES[k]);
+        closeImages((file) => others.includes(file));
+        HERO_FILES[kind].forEach(openImage);
+      }
+      // Unduh sisanya satu per satu di latar belakang, supaya ganti hero dan pindah stage cepat
+      async function downloadRest() {
+        if (navigator.connection && navigator.connection.saveData) return;
+        for (let n = 1; n <= LAST_STAGE; n++) {
+          for (const file of [...Object.values(HERO_FILES).flat(), ...stageFiles(n)]) await downloadFile(file);
+        }
+      }
+
+      async function loadFirstAssets() {
+        const files = VIEW
+          ? [...ALL_BASE, ...Object.keys(STAGES).filter((n) => n > 1).flatMap((n) => stageFiles(Number(n)))]
+          : neededFiles(1, state.heroKind);
+        const loaded = await loadWithScreen(files);
+        if (!boss1Ready()) openImage('boss_form1');
+        const complete = loaded === files.length;
         assetStatus.className = complete ? 'asset-status' : 'asset-status warn';
         assetStatus.textContent = complete
           ? 'Semua aset siap. Selamat bertualang!'
-          : `${loaded}/${keysToLoad.length} aset dimuat dari assets/game/. Sisanya memakai grafis sementara.`;
+          : `${loaded}/${files.length} aset dimuat dari assets/game/. Sisanya memakai grafis sementara.`;
       }
 
       // ============================================================
@@ -1842,9 +1922,10 @@
       async function startStage(n, carry) {
         const buttons = [startBtn, stageBtn, continueBtn, restartBtn, heroBtn];
         buttons.forEach((btn) => { btn.disabled = true; });
-        await loadStageAssets(n);
+        const cleanUp = await prepareAssets(n, state.heroKind);
         buttons.forEach((btn) => { btn.disabled = false; });
         initGame(n, carry);
+        cleanUp();
         selectScreen.classList.add('hidden');
         titleScreen.classList.add('hidden');
         endScreen.classList.add('hidden');
@@ -3141,7 +3222,7 @@
           sfx.bossRoar();
           addShake(4, 0.25);
           showBanner(STAGE.boss.banner, 2.4);
-          if (state.stage < LAST_STAGE) loadStageAssets(state.stage + 1); // Siapkan gambar stage berikutnya
+          if (state.stage < LAST_STAGE) stageFiles(state.stage + 1).forEach(downloadFile); // Siapkan gambar stage berikutnya
         }
         if (!b.active || b.state === 'dead') return;
 
@@ -4965,8 +5046,11 @@
         csDetail.classList.toggle('hidden', !open);
         if (open) showSkill('wave');
       }
+      let previewTimer = 0;
       function highlightCard(i) {
         const before = selectedCard;
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(() => { if (!selectScreen.classList.contains('hidden')) previewHero(cardKinds[selectedCard]); }, 300);
         selectedCard = (i + cardKinds.length) % cardKinds.length;
         const k = cardKinds[selectedCard], hero = HEROES[k], info = CHAR_INFO[k];
         selectScreen.style.setProperty('--c', hero.rgb);
@@ -5005,6 +5089,7 @@
         pickedHero = null; // Ketukan ganda tidak memulai dua kali
         highlightCard(i);
         useHero(cardKinds[selectedCard]);
+        previewHero(state.heroKind); // Saat lomba, gambarnya sudah siap sebelum hitung mundur
         sfx.powerup();
         then();
       }
@@ -6072,7 +6157,6 @@
         window.addEventListener('resize', () => { view.painted = false; });
         let code = '';
         try { code = cleanCode(localStorage.getItem('stikom-tonton')); } catch { /* Tidak apa-apa */ }
-        loadStageAssets(2);
         startView(code.length >= 4 ? code : newRoomCode(), false).then(() => { dur.value = String(contest.duration / 60000); });
         requestAnimationFrame(viewLoop);
       }
@@ -6081,13 +6165,7 @@
       try { savedHero = localStorage.getItem(HERO_KEY); } catch { /* Penyimpanan diblokir */ }
       useHero(HEROES[savedHero] ? savedHero : 'knight');
       useStage(1);
-      let booted = false;
       function boot() { // Dijalankan sekali, setelah gambar siap atau tombol LANJUT SAJA ditekan
-        if (booted) return;
-        booted = true;
-        const screen = document.getElementById('loadScreen');
-        screen.classList.add('done');
-        setTimeout(() => screen.remove(), 500);
         if (VIEW) setupView();
         else {
           refreshStageButton();
@@ -6096,12 +6174,10 @@
           if (lomba.name && lomba.room && (!urlRoom || urlRoom === lomba.room)) joinLomba(lomba.name, lomba.room).catch(() => {});
           else if (urlRoom) document.getElementById('joinBtn').click();
           requestAnimationFrame(loop);
+          downloadRest();
         }
       }
-      loadAllAssets().then(boot);
-      const skip = document.getElementById('loadSkip'); // Jaringan lambat: boleh mulai dulu, gambar yang belum ada menyusul
-      skip.addEventListener('click', boot);
-      setTimeout(() => skip.classList.remove('hidden'), 20000);
+      loadFirstAssets().then(boot);
     })();
   </script>
 </body>
