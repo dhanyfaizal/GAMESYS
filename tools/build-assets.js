@@ -190,7 +190,31 @@ function buildSheet(name, outCell, { air = false, like = null, thinLines = false
 }
 
 // ---------- Sheet benda dan efek (isi sel disalin utuh) ----------
-function buildCells(name, outCell, mode = 'green') {
+// Isi yang tembus pandang (kaca ramuan) dibuat padat, lalu diberi garis tepi terang supaya jelas di latar apa pun
+function makeSolid(out, c) {
+  const W = c * 3, src = Buffer.from(out), RIM = 5;
+  const near = (x, y, r, fn) => {
+    const x0 = x - (x % c), y0 = y - (y % c);
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy > r * r) continue;
+      const u = x + dx, v = y + dy;
+      fn(u < x0 || v < y0 || u >= x0 + c || v >= y0 + c ? 0 : src[(v * W + u) * 4 + 3], Math.hypot(dx, dy));
+    }
+  };
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const o = (y * W + x) * 4, a = src[o + 3] / 255;
+    if (a === 1) continue;
+    let inside = true, rim = 0;
+    near(x, y, 3, (v) => { if (v < 40) inside = false; });
+    near(x, y, RIM + 1, (v, d) => { if (v > 128) rim = Math.max(rim, Math.min(1, RIM + 1 - d)); });
+    const back = inside ? [214, 236, 244] : [255, 250, 225], b = inside ? 1 : rim, all = a + b * (1 - a);
+    if (all <= 0) continue;
+    for (let k = 0; k < 3; k++) out[o + k] = Math.round((src[o + k] * a + back[k] * b * (1 - a)) / all);
+    out[o + 3] = Math.round(all * 255);
+  }
+}
+
+function buildCells(name, outCell, mode = 'green', solid = false) {
   if (!wanted(name)) return;
   const px = loadSheet(name);
   const out = Buffer.alloc(outCell * 3 * outCell * 3 * 4);
@@ -198,6 +222,7 @@ function buildCells(name, outCell, mode = 'green') {
     const cell = cutCell(px, f, { mode });
     blit(cell, out, outCell * 3, (f % 3) * outCell, ((f / 3) | 0) * outCell, outCell, 0, 0, cell.w / outCell, cell.h / outCell);
   }
+  if (solid) makeSolid(out, outCell);
   encode(name, out, outCell * 3, outCell * 3);
 }
 
@@ -326,7 +351,7 @@ buildSheet('boss_form3_walk', 680, { like: 'boss_form3', idle: 6 });
 buildSheet('npc_merchant', 360);
 buildSheet('props', 260);
 buildSheet('props_campus', 300);
-buildCells('items', 140);
+buildCells('items', 140, 'green', true);
 buildCells('fx_fire', 260);
 buildCells('fx_beam', 320);
 buildCells('decor_campus', 340, 'magenta');

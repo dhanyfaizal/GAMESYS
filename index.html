@@ -1206,13 +1206,31 @@
           },
           // Tiap nama punya file sendiri: assets/game/s2_<nama>.webp. Ganti file itu untuk mengganti gambarnya.
           assets: [
-            'sky', 'mid_a', 'mid_b', 'mid_c', 'ground', 'fg_top', 'fg_bottom', 'tree_divider', 'platforms', 'decor_campus', 'props', 'fx_beam',
+            'sky', 'mid_a', 'mid_b', 'mid_c', 'ground', 'fg_top', 'fg_bottom', 'tree_divider', 'platforms', 'decor_campus', 'props', 'fx_beam', 'fx_vent',
             'enemy_small', 'enemy_small_walk', 'enemy_medium', 'enemy_medium_walk', 'enemy_large', 'enemy_large_walk', 'enemy_flying', 'enemy_flying_fly',
             'boss_form2', 'boss_form2_walk', 'boss_form3', 'boss_form3_walk' // Form 1 memakai animasi b1_* yang sama di kedua stage
           ]
         }
       };
       const LAST_STAGE = 2;
+
+      // Bonus stage: hancurkan prasasti kuno. Terbuka bila semua koin tetap Stage 1 terkumpul.
+      const BONUS = 9;
+      STAGES[BONUS] = {
+        title: 'BONUS STAGE: PRASASTI KUNO', width: 2340, level: 1, mirrorGround: true,
+        areas: [{ x: 0, name: 'KUIL TERSEMBUNYI' }],
+        pits: [], checkpoints: [], enemies: [], zones: [], platforms: [], loot: [], vents: [], props: [], merchants: [], dividers: [], decor: [],
+        segments: [{ key: 'mid_a', x: 0, y: -22, w: W, h: H }, { key: 'mid_a', x: W, y: -22, w: W, h: H, flip: true }],
+        mood: { day: [255, 255, 255], deep: [255, 255, 255], dusk: [255, 255, 255], boss: [255, 255, 255], storm: [255, 255, 255], clear: [255, 255, 255] },
+        mote: '200, 140, 255', moteBase: 1, rune: '190, 110, 255', aura: '190, 110, 255',
+        enemyHp: 1, enemyAtk: 1,
+        boss: { hp: 600, specials: false, hud: {} },
+        assets: ['sky', 'mid_a', 'ground', 'fg_top', 'fg_bottom', 'pras_diam', 'pras_bawah', 'pras_tengah', 'pras_atas', 'pras_runtuh']
+      };
+      const stageName = (n) => (n === BONUS ? 'BONUS STAGE' : 'STAGE ' + n);
+      // Koin tetap (melayang dan di dalam benda). Koin acak dari monster tidak dihitung.
+      const COIN_TOTAL = [...STAGES[1].loot, ...STAGES[1].props].filter((c) => c[2] === 'coin').length;
+      const worldWidth = () => STAGE.width || WORLD_W;
 
       // Stage yang sedang dimainkan; semuanya diisi oleh useStage()
       let STAGE, AREAS, PITS, CHECKPOINTS, STAGE_ENEMIES, ZONES, PLATFORMS, SURFACES, MOVERS, PLATFORM_LOOT;
@@ -1235,7 +1253,7 @@
         MID_SEGMENTS = STAGE.segments;
         PIT_EDGES = buildPitEdges(PITS);
         BOSS_HUD = STAGE.boss.hud;
-        for (const key of STAGES[LAST_STAGE].assets) linkAsset(key);
+        for (const key of new Set([...STAGES[LAST_STAGE].assets, ...STAGES[BONUS].assets])) linkAsset(key);
       }
       // Gambar mana yang dipakai untuk satu nama di stage sekarang
       const SPARE = { mid_a: 'mid_forest', mid_b: 'mid_forest', mid_c: 'mid_temple' }; // Bila gambar stage tidak ada
@@ -1803,6 +1821,8 @@
         props: [],
         merchants: [],
         stage: 1,
+        coins: 0,            // Koin tetap yang sudah diambil di stage ini
+        bonus: null,         // Keadaan prasasti selama bonus stage
         heroKind: 'knight',
         carry: { score: 0, maxHp: 100, potions: 0 }, // Bekal saat masuk stage ini
         marks: [],           // Tempat api akan jatuh
@@ -2128,6 +2148,8 @@
         useStage(stage);
         state.carry = carry;
         state.marks = [];
+        state.coins = 0;
+        state.bonus = stage === BONUS ? newBonus() : null;
         state.mode = 'playing';
         state.paused = false;
         state.time = 0;
@@ -2165,7 +2187,7 @@
           facing: 1,
           hp: carry.maxHp,
           maxHp: carry.maxHp,
-          atk: 22 + stage * 2, // Sedikit lebih kuat di tiap stage
+          atk: 22 + (STAGE.level || stage) * 2, // Sedikit lebih kuat di tiap stage
           energy: 50,
           potions: Math.max(POTION_START, carry.potions),
           potionCooldown: 0,
@@ -2203,7 +2225,7 @@
 
         // Hadiah di atas platform: diam di tempat sampai diambil
         for (const [x, top, type] of PLATFORM_LOOT) {
-          state.pickups.push({ x, y: GROUND_Y - top - 36, vx: 0, vy: 0, type, life: Infinity, fixed: true });
+          state.pickups.push({ x, y: GROUND_Y - top - 36, vx: 0, vy: 0, type, life: Infinity, fixed: true, counted: type === 'coin' });
         }
 
         closeDialog();
@@ -2293,7 +2315,8 @@
         if (p.hp <= 0) {
           spawnDust(p.x, p.y, 8, 0, 110, 20);
           state.score += 50;
-          spawnPickup(p.x, p.y - 20, p.drop);
+          const gift = spawnPickup(p.x, p.y - 20, p.drop);
+          if (p.drop === 'coin') Object.assign(gift, { counted: true, life: Infinity }); // Dihitung untuk bonus stage, jadi tidak hilang sendiri
         }
       }
 
@@ -2537,6 +2560,10 @@
           for (const e of state.enemies) {
             if (e.state !== 'dead' && near(e.x, e.w) && e.y - e.h < h.y + 10 && e.y > h.y - 130) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, level, sk.hits < k.hits ? 9 : null);
           }
+          if (state.bonus) {
+            const back = k.front ? k.front[1] : k.radius, ahead = k.front ? k.front[0] : k.radius;
+            strikeMonument(h.facing > 0 ? h.x - back : h.x - ahead, back + ahead, GROUND_Y - h.y, dmg, level);
+          }
           if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, h.y - 70, level);
           if (h.onGround) spawnDust(h.x, h.y, 4, 0, 170, 16);
         }
@@ -2548,6 +2575,7 @@
           sfx.rune();
           const dmg = heroDamage(k.dmg), level = sk.hits < k.hits ? 2 : 3;
           const targets = enemiesOnScreen();
+          if (state.bonus) shakeMonument(dmg, level);
           for (const e of targets) {
             spawnRunePillar(e.x, e.flying ? e.y - 30 : GROUND_Y);
             hitEnemy(e, dmg, h.facing, level, level < 3 ? 0 : 60);
@@ -2585,6 +2613,7 @@
         }
         const near = (x, w) => Math.abs(x - h.x) - w / 2 < reach;
         const dmg = heroDamage(k.dmg * power);
+        if (state.bonus && near(MONUMENT_X, 280)) shakeMonument(dmg, last ? 3 : 2);
         for (const p of state.props) if (p.hp > 0 && near(p.x, 60) && Math.abs(p.y - h.y) < 110) hitProp(p, 1, Math.sign(p.x - h.x) || 1);
         for (const e of state.enemies) if (e.state !== 'dead' && near(e.x, e.w)) hitEnemy(e, dmg, Math.sign(e.x - h.x) || 1, last ? 3 : 2, last ? 130 : 0);
         if (bossVulnerable() && near(b.x, b.w)) hitBoss(b, dmg, Math.sign(b.x - h.x) || 1, b.y - b.h * 0.5, last ? 3 : 2);
@@ -2611,6 +2640,7 @@
             w.hitIds.add(e.id);
             hitEnemy(e, w.dmg, w.dir, 3);
           }
+          if (state.bonus) strikeMonument(box[0], box[2], GROUND_Y - 75 - w.y, w.dmg, 3, w.hitIds);
           const b = state.boss;
           if (bossVulnerable() && !w.hitIds.has('boss') && rectOverlap(...box, b.x - b.w / 2, b.y - b.h, b.w, b.h)) {
             w.hitIds.add('boss');
@@ -2628,13 +2658,15 @@
       }
 
       function spawnPickup(x, y, type) {
-        state.pickups.push({
+        const pk = {
           x, y: y - 40,
           vx: (Math.random() - 0.5) * 140,
           vy: -320,
           type,
           life: 16
-        });
+        };
+        state.pickups.push(pk);
+        return pk;
       }
 
       function update(dt) {
@@ -2670,6 +2702,7 @@
         updateMerchants(dt);
         updateEnemies(dt);
         updateBoss(dt);
+        if (state.bonus) updateBonus(dt);
         updateMarks(dt);
         updateVents();
         updateProjectiles(dt);
@@ -2869,8 +2902,8 @@
         }
 
         const lock = state.zone ? state.zone.def.left : null;
-        const minX = state.bossLocked ? WORLD_W - W + 45 : lock !== null ? lock + 45 : 45;
-        const maxX = lock !== null ? lock + W - 45 : WORLD_W - 55;
+        const minX = state.bonus && state.bonus.phase !== 'walk' ? worldWidth() - W + 45 : state.bossLocked ? WORLD_W - W + 45 : lock !== null ? lock + 45 : 45;
+        const maxX = lock !== null ? lock + W - 45 : worldWidth() - 55;
         h.x = Math.max(minX, Math.min(maxX, h.x));
 
         // Hitbox tebasan pedang
@@ -2904,6 +2937,8 @@
               gainEnergy(energy);
             }
           }
+
+          if (state.bonus && strikeMonument(ax, reach, GROUND_Y - h.y, dmg, h.attackLevel, h.attackHitIds)) gainEnergy(energy);
 
           const b = state.boss;
           if (bossVulnerable() && !h.attackHitIds.has(b.id)) {
@@ -3186,7 +3221,8 @@
         AREAS.forEach((a, i) => { if (h.x >= a.x) area = i; });
         if (area > state.area) {
           state.area = area;
-          showBanner(AREAS[area].name, 1.7);
+          const coins = state.stage === 1 && area === AREAS.length - 1 ? ` \u2022 KOIN ${state.coins}/${COIN_TOTAL}` : ''; // Pengingat sebelum arena boss terkunci
+          showBanner(AREAS[area].name + coins, coins ? 2.6 : 1.7);
         }
         CHECKPOINTS.forEach((x, i) => {
           if (i <= state.checkpoint || !h.onGround || Math.abs(h.x - x) > 60) return;
@@ -3290,7 +3326,12 @@
         if (n < LAST_STAGE) {
           const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions };
           saveProgress(n + 1, carry);
-          endSubtitle.textContent = `Skor: ${state.score} — ${STAGES[n + 1].title} terbuka!`;
+          if (n === 1 && state.coins >= COIN_TOTAL) {
+            endSubtitle.textContent = `Skor: ${state.score} — ${COIN_TOTAL} koin lengkap, BONUS STAGE terbuka!`;
+            showEndButtons('MASUK BONUS STAGE', () => startStage(BONUS, carry), `ULANGI STAGE ${n}`);
+            return;
+          }
+          endSubtitle.textContent = `Skor: ${state.score} — ${STAGES[n + 1].title} terbuka!${n === 1 ? ` Koin ${state.coins}/${COIN_TOTAL}, kumpulkan semua untuk bonus stage.` : ''}`;
           showEndButtons(`LANJUT KE STAGE ${n + 1}`, () => startStage(n + 1, carry), `ULANGI STAGE ${n}`);
         } else {
           endSubtitle.textContent = `Semua stage tamat! Skor akhir: ${state.score}`;
@@ -3400,11 +3441,13 @@
 
       // Semburan api: menyala bergantian, dengan bara di tanah sebagai peringatan
       const VENT_PERIOD = 3.4, VENT_WARN = 1.0, VENT_ON = 1.1, VENT_HEIGHT = 150;
+      // Semburan api dari video. Ditulis otomatis oleh: node tools/build-api-tanah.js. parts = jumlah gambar peringatan, menyembur, menyala, padam
+      const VENT_SHEET = /*VENT*/{"cols":18,"w":216,"h":312,"x":0.4972,"y":0.9471,"parts":[12,4,13,10]}/*END_VENT*/;
       function ventState([, shift]) {
         const t = (state.time + shift * VENT_PERIOD) % VENT_PERIOD;
-        if (t < VENT_WARN) return { warn: t / VENT_WARN, fire: 0 };
+        if (t < VENT_WARN) return { t, warn: t / VENT_WARN, fire: 0 };
         const on = t - VENT_WARN;
-        return { warn: 0, fire: on < VENT_ON ? Math.min(1, on * 8, (VENT_ON - on) * 6) : 0 };
+        return { t, warn: 0, fire: on < VENT_ON ? Math.min(1, on * 8, (VENT_ON - on) * 6) : 0 };
       }
       function updateVents() {
         const h = state.hero;
@@ -3429,7 +3472,7 @@
           sfx.bossRoar();
           addShake(4, 0.25);
           showBanner(STAGE.boss.banner, 2.4);
-          if (state.stage < LAST_STAGE) stageFiles(state.stage + 1).forEach(downloadFile); // Siapkan gambar stage berikutnya
+          if (state.stage < LAST_STAGE) (state.coins >= COIN_TOTAL ? [...stageFiles(BONUS), ...stageFiles(2)] : stageFiles(state.stage + 1)).forEach(downloadFile); // Siapkan gambar stage berikutnya
         }
         if (!b.active || b.state === 'dead') return;
 
@@ -3539,6 +3582,129 @@
         }
       }
 
+      // ------------------------------------------------------------
+      // Bonus stage: enam blok prasasti (kanan dan kiri, tiap sisi bawah, tengah, atas).
+      // Tinggi lompatan menentukan blok yang kena. Waktu disimpan dalam milidetik supaya utuh saat dikirim ke layar tonton.
+      // ------------------------------------------------------------
+      const MONUMENT_X = 1700, MONUMENT_Y = 594;
+      const BONUS_TIME = 30, BLOCK_HP = 110, BLOCK_SCORE = 200, FALL_SCORE = 1500, SECOND_SCORE = 20;
+      const BLOCK_ROWS = ['bawah', 'tengah', 'atas'];
+      const FALL_WAIT = 0.7, FALL_FPS = 10; // Jeda sebelum runtuh, dan kecepatan gambarnya
+      const bonusClock = () => Math.round(state.time * 1000);
+      const newBonus = () => ({
+        phase: 'walk', left: BONUS_TIME, at: 0, done: 0, boomed: false, gain: 0,
+        blocks: Array.from({ length: 6 }, () => ({ hp: BLOCK_HP, level: 0, levelAt: -9999, hitAt: -9999 })) // Nomor = sisi * 3 + baris; sisi 0 = kanan
+      });
+      const blockSide = (i) => (i < 3 ? 1 : -1);
+      const blockY = (i) => { const [a, b] = PRASASTI.rows[i % 3]; return MONUMENT_Y + (a + Math.min(b, -45)) / 2; };
+
+      function hitBlock(i, dmg, level) {
+        const b = state.bonus, bl = b.blocks[i], side = blockSide(i), x = MONUMENT_X + side * 92, y = blockY(i);
+        if (b.phase !== 'play' || bl.hp <= 0) return false;
+        bl.hp = Math.max(0, Math.round(bl.hp - dmg));
+        bl.hitAt = bonusClock();
+        hitFx(x, y, -side, level, '#e2b6ff', '200, 130, 255');
+        spawnFloatingText(x + (Math.random() - 0.5) * 30, y - 46, `-${dmg}`, '#e9c8ff', [0, 20, 24, 30][level]);
+        const stage = bl.hp <= 0 ? 3 : bl.hp <= BLOCK_HP * 0.4 ? 2 : bl.hp <= BLOCK_HP * 0.8 ? 1 : 0;
+        if (stage === bl.level) return true;
+        bl.level = stage;
+        bl.levelAt = bonusClock();
+        sfx.breakProp();
+        if (stage < 3) return true;
+        b.done++;
+        state.score += BLOCK_SCORE;
+        spawnFloatingText(x, y - 80, `+${BLOCK_SCORE}`, '#ffe066', 28);
+        sfx.bossRoar();
+        state.hitStop = Math.max(state.hitStop, 0.09);
+        addShake(9, 0.3, true);
+        spawnParticles(x, y, '#d9a0ff', 26, 420);
+        spawnDust(x + side * 60, GROUND_Y, 8, side, 140, 20);
+        if (b.done === 6) {
+          b.phase = 'fall';
+          b.at = bonusClock();
+          showBanner('PRASASTI RUNTUH!', 2.6);
+        }
+        return true;
+      }
+
+      // Serangan selebar [x, x + w] dari hero setinggi jump di atas tanah
+      function strikeMonument(x, w, jump, dmg, level, ids = null) {
+        const b = state.bonus;
+        if (b.phase !== 'play') return false;
+        const row = jump < 34 ? 0 : jump < 84 ? 1 : 2;
+        let hit = false;
+        for (const side of [0, 1]) {
+          const a = side ? MONUMENT_X - 150 : MONUMENT_X + 30;
+          if (x > a + 120 || x + w < a || (ids && ids.has('blok' + side))) continue;
+          // Blok di ketinggian itu sudah hancur: yang terdekat di sisi yang sama. Dari tanah hanya blok bawah.
+          const order = row === 0 ? [0] : row === 1 ? [1, 2, 0] : [2, 1, 0];
+          const r = order.find((k) => b.blocks[side * 3 + k].hp > 0);
+          if (r === undefined) {
+            if (row === 0 && b.blocks.some((bl, i) => bl.hp > 0 && i >= side * 3 && i < side * 3 + 3) && state.time - (b.hintAt || 0) > 1.2) {
+              b.hintAt = state.time;
+              spawnFloatingText(state.hero.x, state.hero.y - 130, 'LOMPAT!', '#9df1ff', 26);
+            }
+            continue;
+          }
+          if (ids) ids.add('blok' + side);
+          hit = hitBlock(side * 3 + r, dmg, level) || hit;
+        }
+        return hit;
+      }
+
+      // Jurus R mengenai semua blok, tetapi lebih lemah
+      function shakeMonument(dmg, level) {
+        state.bonus.blocks.forEach((bl, i) => hitBlock(i, Math.round(dmg * 0.35), level));
+      }
+
+      function updateBonus(dt) {
+        const b = state.bonus, h = state.hero, t = (bonusClock() - b.at) / 1000;
+        if (b.phase === 'walk') {
+          if (h.x < 1230) return;
+          b.phase = 'play';
+          b.at = bonusClock();
+          h.energy = ENERGY_MAX;
+          sfx.bossRoar();
+          showBanner('HANCURKAN PRASASTI!', 1.8);
+        } else if (b.phase === 'play') {
+          b.left = Math.max(0, b.left - dt);
+          if (b.left > 0) return;
+          b.phase = 'late';
+          b.at = bonusClock();
+          sfx.denied();
+          showBanner('WAKTU HABIS!', 2);
+        } else if (b.phase === 'late') {
+          if (t > 2) finishBonus();
+        } else if (b.phase === 'fall') {
+          if (!b.boomed && t > FALL_WAIT + PRASASTI.runtuh.boom / FALL_FPS) {
+            b.boomed = true;
+            b.gain = FALL_SCORE + Math.floor(b.left) * SECOND_SCORE;
+            state.score += b.gain;
+            state.boss.state = 'dead'; // Hero memakai pose menang
+            h.winAt = state.time;
+            sfx.victory();
+            addShake(14, 0.7, true);
+            spawnFloatingText(MONUMENT_X, MONUMENT_Y - 330, `+${b.gain}`, '#ffe066', 40);
+            for (const size of [260, 480, 700]) state.effects.push({ kind: 'wave', x: MONUMENT_X, y: GROUND_Y + 2, color: '#e2b6ff', size, life: 0.6, maxLife: 0.6 });
+            for (const side of [-1, 1]) spawnDust(MONUMENT_X + side * 130, GROUND_Y, 12, side, 220, 26);
+          }
+          if (t > FALL_WAIT + PRASASTI.runtuh.n / FALL_FPS + 1.1) finishBonus();
+        }
+      }
+
+      function finishBonus() {
+        const b = state.bonus, h = state.hero, won = b.phase === 'fall';
+        b.phase = 'end';
+        b.won = won;
+        state.mode = 'victory';
+        const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions };
+        saveProgress(2, carry);
+        endTitle.textContent = won ? 'PRASASTI RUNTUH!' : 'BONUS SELESAI!';
+        endSubtitle.textContent = `${b.done} dari 6 blok hancur${won ? `, sisa waktu ${Math.floor(b.left)} detik` : ''} — Skor: ${state.score}`;
+        showEndButtons('LANJUT KE STAGE 2', () => startStage(2, carry), 'ULANGI BONUS');
+        endScreen.classList.remove('hidden');
+      }
+
       function updateProjectiles(dt) {
         const h = state.hero;
         for (const p of state.projectiles) {
@@ -3597,6 +3763,14 @@
             } else {
               state.score += 100;
               spawnFloatingText(h.x, h.y - 125, '+100 PTS', '#ffe066');
+              if (pk.counted && state.stage === 1) {
+                state.coins++;
+                state.coinAt = state.time;
+                if (state.coins === COIN_TOTAL) {
+                  sfx.victory();
+                  showBanner('KOIN LENGKAP! BONUS STAGE TERBUKA', 3);
+                }
+              }
             }
           }
         }
@@ -3639,9 +3813,9 @@
         const targetLookAhead = h.facing * 95;
         state.lookAhead += (targetLookAhead - state.lookAhead) * Math.min(1, dt * 4);
 
-        const targetX = state.bossLocked
+        const targetX = state.bonus && state.bonus.phase !== 'walk' ? worldWidth() - W : state.bossLocked
           ? WORLD_W - W
-          : state.zone ? state.zone.def.left : Math.max(0, Math.min(WORLD_W - W, h.x - W * 0.42 + state.lookAhead));
+          : state.zone ? state.zone.def.left : Math.max(0, Math.min(worldWidth() - W, h.x - W * 0.42 + state.lookAhead));
         state.cameraX += (targetX - state.cameraX) * Math.min(1, dt * 6.5);
       }
 
@@ -3724,11 +3898,26 @@
         ctx.stroke();
       }
 
+      function drawVentFire(x, t) {
+        const { cols, w, h, x: px, y: py, parts } = VENT_SHEET, size = 138;
+        const ends = [VENT_WARN, VENT_WARN + 0.12, VENT_WARN + VENT_ON - 0.15, VENT_WARN + VENT_ON + 0.35];
+        let from = 0, first = 0;
+        for (let i = 0; i < parts.length; i++) {
+          if (t < ends[i]) {
+            const f = first + Math.floor((t - from) / (ends[i] - from) * parts[i]);
+            ctx.drawImage(assets.fx_vent, (f % cols) * w, Math.floor(f / cols) * h, w, h, x - size * px, GROUND_Y + 6 - size * h / w * py, size, size * h / w);
+            return;
+          }
+          from = ends[i];
+          first += parts[i];
+        }
+      }
+
       function drawVents() {
         for (const v of STAGE.vents) {
           const x = v[0];
           if (x < state.cameraX - 120 || x > state.cameraX + W + 120) continue;
-          const { warn, fire } = ventState(v);
+          const { t, warn, fire } = ventState(v);
           ctx.save();
           ctx.fillStyle = '#2a1512'; // Lubang di tanah
           ctx.beginPath();
@@ -3742,7 +3931,9 @@
           drawGlow(x, GROUND_Y, 50 + warn * 25, '255, 120, 30', 0.25 + warn * 0.5 + fire * 0.4);
           ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = 1;
-          if (fire > 0) {
+          if (assets.fx_vent && VENT_SHEET) {
+            drawVentFire(x, t);
+          } else if (fire > 0) {
             for (const [w, color, k] of [[36, '#e2451c', 1], [25, '#ff8a2a', 0.88], [13, '#ffe08a', 0.7]]) {
               const height = VENT_HEIGHT * fire * k;
               const edge = (side, i) => {
@@ -3831,7 +4022,7 @@
         const cam = Math.floor(state.cameraX);
         const top = 760 * LAYER_SCALE;
         const pits = PIT_EDGES.filter((e, i) => PITS[i][1] + 40 > cam && PITS[i][0] - 40 < cam + W);
-        if (!pits.length) return drawTiledLayer(ctx, assets.ground, 1.0, top);
+        if (!pits.length) return drawTiledLayer(ctx, assets.ground, 1.0, top, STAGE.mirrorGround);
 
         // Kegelapan di dasar jurang
         const depth = ctx.createLinearGradient(0, 525, 0, H);
@@ -3937,7 +4128,13 @@
         for (const seg of MID_SEGMENTS) {
           const x = Math.floor(seg.x - midScroll);
           if (!assets[seg.key] || x >= W || x + seg.w <= 0) continue;
-          ctx.drawImage(assets[seg.key], x, seg.y, seg.w + 1, seg.h);
+          if (seg.flip) {
+            ctx.save();
+            ctx.translate(x + seg.w, seg.y);
+            ctx.scale(-1, 1);
+            ctx.drawImage(assets[seg.key], -1, 0, seg.w + 1, seg.h);
+            ctx.restore();
+          } else ctx.drawImage(assets[seg.key], x, seg.y, seg.w + 1, seg.h);
         }
 
         // Pohon tua menutup sambungan antara dua daerah
@@ -4011,8 +4208,10 @@
           g.fillRect(0, 0, 128, 128);
           glowCache[rgb] = c;
         }
+        const before = ctx.globalAlpha; // Dikembalikan, supaya gambar berikutnya tidak ikut transparan
         ctx.globalAlpha = Math.min(1, alpha);
         ctx.drawImage(glowCache[rgb], x - r, y - r, r * 2, r * 2);
+        ctx.globalAlpha = before;
       }
 
       // Posisi rune di gambar kuil, dalam pecahan lebar dan tinggi gambar, lalu radius cahaya
@@ -4093,7 +4292,7 @@
           }
           for (const m of state.merchants) fadeForegroundAround(m.x, m.y - 30, 100, 0.75);
           for (const p of state.props) if (p.hp > 0) fadeForegroundAround(p.x, p.y - 25, 80, 0.7);
-          for (const pk of state.pickups) fadeForegroundAround(pk.x, pk.y, 50, 0.85);
+          for (const pk of state.pickups) fadeForegroundAround(pk.x, pk.y, 80, 1);
           if (state.boss && state.boss.active) {
             fadeForegroundAround(state.boss.x, state.boss.y - 30, state.boss.drawW * 0.6, 0.75);
           }
@@ -4164,6 +4363,78 @@
       }
 
       const PROP_SIZE = [108, 108, 108, 150, 118, 112]; // Tong, peti, guci, papan pengumuman, buku, komputer
+
+      // Ukuran gambar prasasti. Ditulis otomatis oleh: node tools/build-bonus.js
+      const PRASASTI = /*PRASASTI*/{"rows":[[-130.2,5],[-215.1,-130.2],[-347.2,-215.1]],"edge":38.4,"bawah":{"cols":11,"w":359,"h":347,"x":-49,"y":-405.5,"k":1.24,"n":[6,6,11]},"tengah":{"cols":11,"w":359,"h":340,"x":-49,"y":-396.8,"k":1.24,"n":[6,6,11]},"atas":{"cols":11,"w":359,"h":360,"x":-49,"y":-421.6,"k":1.24,"n":[6,6,11]},"diam":{"w":329,"h":404,"x":-164.3,"y":-399.3},"runtuh":{"cols":6,"w":633,"h":359,"x":-391.2,"y":-420.4,"k":1.24,"n":23,"boom":6}}/*END_PRASASTI*/;
+
+      function drawMonument() {
+        const b = state.bonus;
+        if (!b || !assets.pras_diam) return;
+        const now = bonusClock(), D = PRASASTI.diam;
+        const t = b.boomed || b.phase === 'fall' || b.won ? (now - b.at) / 1000 - FALL_WAIT : -1;
+        ctx.save();
+        ctx.translate(MONUMENT_X, MONUMENT_Y);
+        ctx.fillStyle = 'rgba(10, 6, 24, 0.4)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 190, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (t >= 0 && assets.pras_runtuh) { // Kristal meledak, lalu tiang runtuh
+          const S = PRASASTI.runtuh, f = Math.min(S.n - 1, Math.floor(t * FALL_FPS));
+          ctx.drawImage(assets.pras_runtuh, (f % S.cols) * S.w, Math.floor(f / S.cols) * S.h, S.w, S.h, S.x, S.y, S.w * S.k, S.h * S.k);
+          const flash = t - S.boom / FALL_FPS;
+          if (flash > 0 && flash < 0.5) drawGlow(0, -215, 620, '225, 170, 255', (0.5 - flash) * 1.8);
+          ctx.restore();
+          return;
+        }
+
+        const recent = Math.max(...b.blocks.map((bl) => bl.hitAt));
+        if (now - recent < 130) ctx.translate(Math.sin(now * 0.09) * 2.5, 0);
+        // Potongan gambar diam: 0 rusak, 1 utuh, 2 retak, 3 retak menyala. Koordinat terhadap titik tengah alas
+        const part = (n, x0, y0, x1, y1) => ctx.drawImage(assets.pras_diam, n * D.w + x0 - D.x, y0 - D.y, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+        const E = PRASASTI.edge, top = D.y, low = D.y + D.h, right = D.x + D.w - 1;
+        part(0, D.x, top, right, low);
+        ctx.globalAlpha = 1 - b.done / 6; // Tiang makin retak tiap satu blok hancur
+        part(1, -E, top + 50, E, low);
+        part(1, -50, top, 50, top + 50);
+        ctx.globalAlpha = 1;
+        b.blocks.forEach((bl, i) => {
+          if (bl.level > 2) return;
+          const [y0, y1] = PRASASTI.rows[i % 3];
+          ctx.save();
+          ctx.scale(blockSide(i), 1); // Sisi kiri adalah cermin sisi kanan
+          part(bl.level + 1, E, Math.max(top, y0), right, Math.min(low, y1));
+          const flash = 1 - (now - bl.hitAt) / 110;
+          if (flash > 0 && flash <= 1) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = flash * 0.6;
+            part(bl.level + 1, E, Math.max(top, y0), right, Math.min(low, y1));
+          }
+          ctx.restore();
+        });
+        const pulse = 0.5 + Math.sin(state.time * (3 + b.done)) * 0.5;
+        ctx.globalCompositeOperation = 'lighter';
+        drawGlow(0, -246, 70 + b.done * 14 + pulse * 14, '190, 100, 255', 0.25 + pulse * 0.2 + b.done * 0.05);
+        ctx.restore();
+      }
+
+      // Serpihan dan kilat tiap kali satu blok naik tingkat rusaknya
+      function drawMonumentBursts() {
+        const b = state.bonus;
+        if (!b) return;
+        b.blocks.forEach((bl, i) => {
+          const name = BLOCK_ROWS[i % 3], S = PRASASTI[name], img = assets['pras_' + name];
+          if (!img || !bl.level) return;
+          const n = S.n[bl.level - 1], k = Math.floor((bonusClock() - bl.levelAt) / 1000 * (bl.level > 2 ? 15 : 14));
+          if (k < 0 || k >= n) return;
+          const f = S.n.slice(0, bl.level - 1).reduce((a, v) => a + v, 0) + k;
+          ctx.save();
+          ctx.translate(MONUMENT_X, MONUMENT_Y);
+          ctx.scale(blockSide(i), 1);
+          ctx.drawImage(img, (f % S.cols) * S.w, Math.floor(f / S.cols) * S.h, S.w, S.h, S.x, S.y, S.w * S.k, S.h * S.k);
+          ctx.restore();
+        });
+      }
 
       function drawProps() {
         for (const p of state.props) {
@@ -4770,7 +5041,7 @@
           const bob = Math.sin(state.time * 6 + pk.x) * 5;
           const row = pk.type === 'heal' ? 0 : pk.type === 'atk' ? 1 : 2;
           const spin = Math.floor(state.time * (row === 2 ? 9 : 4) + pk.x * 0.05) % 4;
-          const size = row === 2 ? 42 : 54;
+          const size = row === 2 ? 48 : 58;
           drawGlow(pk.x, pk.y + bob, size * 0.95, ['255, 90, 110', '255, 214, 80', '255, 224, 120'][row], 0.45);
           if (!drawCell('items', row * 3 + [0, 1, 2, 1][spin], pk.x, pk.y + bob - size / 2, size, spin === 3)) {
             ctx.fillStyle = ['#ff4d6d', '#ffd447', '#ffe066'][row];
@@ -4895,6 +5166,7 @@
             // Enam frame: kilat, ledakan, bola api, pecah, asap, sisa asap
             const frame = 3 + Math.min(5, Math.floor((1 - k) * 6));
             drawGlow(0, 0, fx.size * 0.6, '255, 140, 40', k * 0.7);
+            ctx.globalAlpha = Math.min(1, k * 2.5);
             drawCell('fx_fire', frame, 0, -fx.size / 2, fx.size, fx.flip < 0);
           } else if (fx.kind === 'streak') {
             // Garis-garis hentakan yang menyembur ke arah pukulan
@@ -5147,14 +5419,44 @@
       function drawStagePanel(h) {
         const x = W - 238, w = 200;
         ctx.drawImage(panelSprite(236, 56), W - 256, 20);
-        outlinedText('STAGE ' + state.stage, x, 45, 12, '#ffe9b8');
+        outlinedText(state.bonus ? 'BONUS' : 'STAGE ' + state.stage, x, 45, 12, '#ffe9b8');
         outlinedText(AREAS[state.area].name, x + w, 45, 12, '#9beeff', 'right');
-        const progress = Math.max(0, Math.min(1, h.x / (WORLD_W - 250)));
+        const progress = state.bonus ? state.bonus.done / 6 : Math.max(0, Math.min(1, h.x / (WORLD_W - 250)));
         hudBar(x, 54, w, 8, progress, 0, '#ffe07a', '#e08219');
         CHECKPOINTS.forEach((cx, i) => hudDisc(x + w * cx / (WORLD_W - 250), 58, 3.5, i <= state.checkpoint ? '#8df3ff' : '#5d6b7a'));
         hudDisc(x + w * progress, 58, 8, '#221a12');
         hudDisc(x + w * progress, 58, 5.5, '#fff3cf');
+        if (state.stage === 1) drawCoinCount();
       }
+
+      // Penghitung koin Stage 1, syarat masuk bonus stage
+      function drawCoinCount() {
+        const full = state.coins >= COIN_TOTAL, since = state.time - (state.coinAt || -9);
+        const pop = since >= 0 && since < 0.3 ? 1 + Math.sin(since / 0.3 * Math.PI) * 0.25 : 1;
+        ctx.drawImage(panelSprite(124, 46), W - 144, 80);
+        drawCell('items', 6, W - 116, 103 - 14 * pop, 28 * pop);
+        outlinedText(`${state.coins}/${COIN_TOTAL}`, W - 32, 109, 17 * pop, full ? '#9dff8a' : '#ffe07a', 'right');
+      }
+
+      // Sisa waktu dan jumlah blok di bonus stage
+      function drawBonusPanel() {
+        const b = state.bonus;
+        if (b.phase === 'walk') return;
+        const low = b.phase === 'play' && b.left <= 10, w = 250, y = 44;
+        const contest = !document.getElementById('lombaTimer').classList.contains('hidden');
+        const x = contest ? 758 : (W - w) / 2; // Beri tempat untuk waktu lomba di tengah atas
+        ctx.drawImage(panelSprite(w, 66, true), x, y);
+        const pulse = low ? 1 + Math.max(0, Math.sin(b.left * Math.PI * 2)) * 0.12 : 1;
+        outlinedText(String(Math.ceil(b.left)), x + 62, y + 45, 34 * pulse, low ? '#ff8c78' : '#ffffff', 'center');
+        for (let i = 0; i < 6; i++) { // Susunan kotaknya sama dengan susunan blok
+          const bl = b.blocks[i], bx = x + 150 + (i < 3 ? 34 : 0), by = y + 42 - (i % 3) * 14;
+          ctx.fillStyle = '#0c111b';
+          ctx.fillRect(bx - 1.5, by - 1.5, 31, 14);
+          ctx.fillStyle = bl.hp <= 0 ? '#39304d' : ['#d8cfb8', '#c9a6e8', '#b45cff'][bl.level];
+          ctx.fillRect(bx, by, 28 * Math.max(0.08, bl.hp / BLOCK_HP), 11);
+        }
+      }
+
 
       function drawBossPanel(b) {
         const info = BOSS_HUD[b.phase];
@@ -5207,6 +5509,7 @@
         drawStagePanel(h);
         const b = state.boss;
         if (b && b.active && b.state !== 'dead') drawBossPanel(b);
+        if (state.bonus) drawBonusPanel();
         const elite = state.enemies.find((e) => e.elite && e.state !== 'dead');
         if (elite) drawElitePanel(elite);
         if (state.bannerTimer > 0) drawBanner();
@@ -5259,6 +5562,7 @@
         // 2. World Space Entities
         ctx.save();
         ctx.translate(-Math.floor(state.cameraX) + sx, sy);
+        drawMonument();
         drawPlatforms();
         if (state.hero) drawSkyLayer(state.hero, 'back');
         drawMarks();
@@ -5279,6 +5583,7 @@
           drawHeroSpin(state.hero);
           drawHeroGlow(state.hero);
         }
+        drawMonumentBursts();
         drawVents();
         drawZoneWalls();
         drawHeroShots();
@@ -5572,6 +5877,7 @@
           enemies: state.enemies.filter(near), props: state.props.filter(near), merchants: state.merchants.filter(near),
           pickups: state.pickups.filter(near), projectiles: state.projectiles.filter(near), heroShots: state.heroShots,
           marks: state.marks, effects: state.effects.filter(near).slice(-40), floatingTexts: state.floatingTexts.filter(near).slice(-12),
+          coins: state.coins, coinAt: state.coinAt || -9, bonus: state.bonus,
           boss: state.boss, zone: state.zone ? { ...state.zone, defIndex: ZONES.indexOf(state.zone.def) } : null,
           plat: PLATFORMS.map((p) => (p.crumble ? [p.timer || 0, p.gone || 0] : 0))
         });
@@ -5835,7 +6141,7 @@
           mode: s.mode, paused: s.paused, time: s.time, score: s.score, cameraX: s.cameraX, area: s.area, checkpoint: s.checkpoint,
           mood: s.mood, hpTrail: s.hpTrail, bossTrail: s.bossTrail, bannerText: s.bannerText, bannerTimer: s.bannerTimer,
           hero: h, enemies: s.enemies, props: s.props, merchants: s.merchants, pickups: s.pickups, projectiles: s.projectiles,
-          heroShots: s.heroShots, marks: s.marks, effects: s.effects, floatingTexts: s.floatingTexts, boss: s.boss,
+          coins: s.coins || 0, coinAt: s.coinAt, bonus: s.bonus || null, heroShots: s.heroShots, marks: s.marks, effects: s.effects, floatingTexts: s.floatingTexts, boss: s.boss,
           particles: [], dialog: null, shakeTime: 0, hitStop: 0, lookAhead: 0
         });
         state.talkTo = state.merchants[s.talkTo] || null;
@@ -5939,9 +6245,13 @@
         }
         // Kejadian seru untuk pengumuman
         const boss = !!(last.boss && last.boss.active && last.boss.state !== 'dead');
-        if (p.stage && last.stage > p.stage) addEvent(`${p.name} masuk Stage ${last.stage}!`);
+        const order = (n) => (n === BONUS ? 1.5 : n); // Bonus stage berada di antara Stage 1 dan 2
+        if (p.stage && order(last.stage) > order(p.stage)) addEvent(last.stage === BONUS ? `${p.name} masuk BONUS STAGE!` : `${p.name} masuk Stage ${last.stage}!`);
+        const fell = !!(last.bonus && last.bonus.boomed);
+        if (fell && !p.fell) addEvent(`${p.name} merobohkan prasasti kuno!`);
+        p.fell = fell;
         if (boss && !p.bossFight) addEvent(`${p.name} mulai melawan Boss!`);
-        if (last.mode === 'victory' && p.mode !== 'victory') addEvent(`${p.name} mengalahkan Boss Stage ${last.stage}!`);
+        if (last.mode === 'victory' && p.mode !== 'victory' && last.stage !== BONUS) addEvent(`${p.name} mengalahkan Boss Stage ${last.stage}!`);
         if (last.mode === 'gameover' && p.mode === 'playing') addEvent(`${p.name} tumbang!`);
         Object.assign(p, { score: last.score, stage: last.stage, mode: msg.fin ? 'done' : last.mode, hp: last.hero.hp, maxHp: last.hero.maxHp, bossFight: boss });
       }
@@ -6050,7 +6360,7 @@
         const at = new Date().toISOString();
         const saved = rows.map((p, i) => ({
           ruang: view.room, babak: contest.round, peringkat: i + 1, nama: p.name, karakter: HEROES[p.kind] ? HEROES[p.kind].name : '',
-          skor: p.runBest, stage: p.stage || 1, ditandai: !!p.flag, waktu: at
+          skor: p.runBest, stage: p.stage === BONUS ? 1 : p.stage || 1, ditandai: !!p.flag, waktu: at
         }));
         const all = loadResults().filter((r) => !(r.ruang === view.room && r.babak === contest.round)).concat(saved);
         try { localStorage.setItem(RESULTS_KEY, JSON.stringify(all)); } catch { /* Tidak apa-apa */ }
@@ -6246,7 +6556,7 @@
           row.classList.toggle('lost', p.lost);
           row.classList.toggle('top', i < 3 && !p.lost);
           row.classList.toggle('flag', !!p.flag);
-          const status = p.lost ? 'TERPUTUS' : STATUS_TEXT[p.mode] || `STAGE ${p.stage || 1} \u2022 HP ${p.hp ?? '-'}`;
+          const status = p.lost ? 'TERPUTUS' : STATUS_TEXT[p.mode] || `${stageName(p.stage || 1)} \u2022 HP ${p.hp ?? '-'}`;
           const arrow = p.flag ? '\u26A0' : now < p.dirUntil ? (p.dir > 0 ? '\u25B2' : '\u25BC') : '';
           const cells = row.children;
           cells[0].textContent = i + 1;
