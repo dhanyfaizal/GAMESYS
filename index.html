@@ -230,11 +230,43 @@
       position: absolute;
       left: 0;
       bottom: 0;
-      width: 40%;
-      height: max(46%, calc(var(--u) * 2));
+      width: 42%;
+      height: max(58%, calc(var(--u) * 2.6));
       pointer-events: auto;
       touch-action: none;
     }
+    /* Joystick muncul di tempat jempol menyentuh; saat dilepas kembali ke pojok */
+    #stick {
+      position: absolute;
+      left: calc(var(--edge-l) + var(--u) * 1.15);
+      bottom: calc(var(--edge-b) + var(--u) * 1.05);
+      width: calc(var(--u) * 1.7);
+      height: calc(var(--u) * 1.7);
+      transform: translate(-50%, 50%);
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 34, 0.4);
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    #stick.on { opacity: 1; border-color: rgba(245, 197, 66, 0.8); }
+    #stick::before, #stick::after { content: '\2039'; position: absolute; top: 50%; left: 7%; transform: translateY(-58%); color: rgba(255, 255, 255, 0.7); font: 700 calc(var(--u) * 0.5)/1 'Segoe UI', system-ui, sans-serif; }
+    #stick::after { content: '\203A'; left: auto; right: 7%; }
+    #stickKnob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 46%;
+      height: 46%;
+      margin: -23% 0 0 -23%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      background: rgba(120, 150, 180, 0.75);
+      z-index: 1;
+    }
+    #stick.on #stickKnob { background: rgba(245, 197, 66, 0.85); }
+    .arrows #stick { display: none; }
+    html:not(.arrows) #moveArrows { display: none; }
     #moveArrows {
       position: absolute;
       left: var(--edge-l);
@@ -247,12 +279,26 @@
       position: absolute;
       right: var(--edge-r);
       bottom: var(--edge-b);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 12px;
+      width: calc(var(--u) * 3.46);
+      height: calc(var(--u) * 2.45);
     }
-    #touchButtons { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; touch-action: none; }
+    #touchButtons { display: contents; }
+    /* Tombol kanan melingkari Serang. --x dan --y = jarak titik tengah dari pojok kanan bawah, dalam ukuran tombol */
+    .touch-right .t-btn, .touch-right .act {
+      position: absolute;
+      right: calc(var(--u) * (var(--x) - var(--d) / 2));
+      bottom: calc(var(--u) * (var(--y) - var(--d) / 2));
+      width: calc(var(--u) * var(--d));
+      height: calc(var(--u) * var(--d));
+      pointer-events: auto;
+    }
+    .touch-right [data-key="attack"] { --x: 0.72; --y: 0.72; --d: 1.35; font-size: calc(var(--u) * 0.22); }
+    .touch-right [data-key="jump"] { --x: 2.09; --y: 0.58; --d: 1; }
+    .touch-right [data-key="slide"] { --x: 3.06; --y: 0.48; --d: 0.8; }
+    .touch-right [data-act="wave"] { --x: 1.88; --y: 1.47; --d: 0.76; }
+    .touch-right [data-act="spin"] { --x: 1.24; --y: 2; --d: 0.76; }
+    .touch-right [data-act="rune"] { --x: 0.41; --y: 2.06; --d: 0.76; }
+    .touch-right [data-act="potion"] { --x: 2.76; --y: 1.42; --d: 0.74; }
 
     .t-btn {
       width: var(--u);
@@ -268,8 +314,7 @@
       touch-action: none;
     }
     .t-btn.arrow { font-size: calc(var(--u) * 0.42); }
-    .t-btn.big { width: calc(var(--u) * 1.15); height: calc(var(--u) * 1.15); border-color: #f5c542; }
-    .t-btn.small { width: calc(var(--u) * 0.85); height: calc(var(--u) * 0.85); }
+    .t-btn.big { border-color: #f5c542; }
     .t-btn.down { background: rgba(245, 197, 66, 0.65); transform: scale(0.94); }
 
     /* Jeda dan layar penuh */
@@ -295,6 +340,7 @@
     }
     .sys-btn svg { width: 22px; height: 22px; fill: currentColor; }
     .sys-btn[hidden] { display: none; }
+    #ctrlBtn { width: auto; padding: 0 14px; font: 800 13px 'Segoe UI', system-ui, sans-serif; }
 
     #rotateHint { display: none; }
     .touch-help { display: none; }
@@ -363,12 +409,14 @@
 
 
     .touch #hud-watermark { display: none; }
-    .touch #actionBar { --size: calc(var(--u) * 0.76); position: static; gap: 9px; pointer-events: auto; }
+    .touch #actionBar { display: contents; }
+    .touch #actionBar.hidden .act { opacity: 0; pointer-events: none; }
+    .touch .act:hover { transform: none; }
+    .touch .act:active { transform: scale(0.93); }
     .touch .act b { display: none; }
 
     @media (orientation: portrait) {
-      .touch { --u: min(14.5vw, 84px); }
-      .touch #actionBar { --size: calc(var(--u) * 0.95); }
+      .touch { --u: min(16.2vw, 92px); }
       .touch #sysButtons { top: max(14px, env(safe-area-inset-top)); }
       .touch #rotateHint {
         display: block;
@@ -758,7 +806,7 @@
         <kbd>P</kbd> Pause &nbsp;|&nbsp;
         <kbd>V</kbd> Toggle Shake
       </div>
-      <div class="touch-help">Jempol kiri: jalan &nbsp;&bull;&nbsp; Jempol kanan: tebas, lompat, slide, skill, ramuan</div>
+      <div class="touch-help">Jempol kiri: jalan &nbsp;&bull;&nbsp; Jempol kanan: serang, lompat, slide, skill, ramuan<br>Ingin tombol panah? Tekan jeda, lalu ganti kontrolnya</div>
       <div id="assetStatus" class="asset-status">Memuat aset...</div>
     </div>
 
@@ -868,6 +916,7 @@
   <!-- Kontrol sentuh -->
   <div id="touch-controls" class="off">
     <div id="movePad">
+      <div id="stick"><div id="stickKnob"></div></div>
       <div id="moveArrows">
         <div class="t-btn arrow" data-key="left">&larr;</div>
         <div class="t-btn arrow" data-key="right">&rarr;</div>
@@ -877,11 +926,12 @@
       <div id="touchButtons">
         <div class="t-btn small" data-key="slide">SLIDE</div>
         <div class="t-btn" data-key="jump">LOMPAT</div>
-        <div class="t-btn big" data-key="attack">TEBAS</div>
+        <div class="t-btn big" data-key="attack">SERANG</div>
       </div>
     </div>
   </div>
   <div id="sysButtons" class="off">
+    <button id="ctrlBtn" class="sys-btn" tabindex="-1" hidden></button>
     <button id="fullBtn" class="sys-btn" tabindex="-1" aria-label="Layar penuh"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zM15 4h5v5h-2V6h-3zM6 15v3h3v2H4v-5zM18 15h2v5h-5v-2h3z"/></svg></button>
     <button id="pauseBtn" class="sys-btn" tabindex="-1" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
   </div>
@@ -1578,7 +1628,51 @@
           keys[k] = down;
         }
       }
-      const releaseTouch = () => holdKeys(new Set());
+      const releaseTouch = () => {
+        holdKeys(new Set());
+        restStick();
+      };
+
+      // Joystick: hanya kiri-kanan, kecepatan selalu penuh. Alasnya ikut terseret jempol,
+      // jadi berbalik arah cukup dengan geseran pendek.
+      const stick = document.getElementById('stick'), stickKnob = document.getElementById('stickKnob');
+      let thumb = null; // { id, x, y } = jari yang memegang joystick dan titik tengah alasnya
+      function restStick() {
+        thumb = null;
+        stick.classList.remove('on');
+        stick.style.left = stick.style.bottom = stickKnob.style.transform = '';
+      }
+      function moveStick(t) { // Mengembalikan arah: 'left', 'right', atau null
+        const unit = stick.offsetWidth / 1.7, reach = unit * 0.42, box = movePad.getBoundingClientRect();
+        if (!thumb || thumb.id !== t.identifier) {
+          const half = unit * 0.85;
+          thumb = { id: t.identifier, x: t.clientX, y: Math.min(t.clientY, box.bottom - half - 4) };
+          stick.classList.add('on');
+        }
+        thumb.x = Math.max(t.clientX - reach, Math.min(t.clientX + reach, thumb.x));
+        const dx = t.clientX - thumb.x, dy = Math.max(-reach, Math.min(reach, t.clientY - thumb.y)) * 0.5;
+        stick.style.left = thumb.x - box.left + 'px';
+        stick.style.bottom = box.bottom - thumb.y + 'px';
+        stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        return Math.abs(dx) < unit * 0.13 ? null : dx < 0 ? 'left' : 'right';
+      }
+
+      // Pilihan kontrol: joystick (bawaan) atau panah, diganti lewat tombol saat jeda
+      const CONTROL_KEY = 'stikom-kontrol';
+      const ctrlBtn = document.getElementById('ctrlBtn');
+      let useArrows = false;
+      try { useArrows = localStorage.getItem(CONTROL_KEY) === 'panah'; } catch { /* Penyimpanan diblokir */ }
+      function showControl() {
+        document.documentElement.classList.toggle('arrows', useArrows);
+        ctrlBtn.textContent = useArrows ? 'Kontrol: Panah' : 'Kontrol: Joystick';
+      }
+      showControl();
+      ctrlBtn.addEventListener('click', () => {
+        useArrows = !useArrows;
+        releaseTouch();
+        showControl();
+        try { localStorage.setItem(CONTROL_KEY, useArrows ? 'panah' : 'joystick'); } catch { /* Tetap berlaku sampai halaman ditutup */ }
+      });
 
       // Dihitung ulang dari semua jari yang menempel, jadi beberapa tombol bisa ditahan bersamaan
       // dan jempol boleh bergeser dari satu tombol ke tombol lain.
@@ -1586,9 +1680,15 @@
         e.preventDefault();
         ensureAudio();
         const held = new Set();
+        let steering = false;
         if (state.mode === 'playing' && !state.paused && !state.dialog) {
           for (const t of e.touches) {
-            if (movePad.contains(t.target)) {
+            if (movePad.contains(t.target) && !useArrows) {
+              if (steering || (thumb && thumb.id !== t.identifier && [...e.touches].some((o) => o.identifier === thumb.id))) continue; // Satu jari saja
+              steering = true;
+              const dir = moveStick(t);
+              if (dir) held.add(dir);
+            } else if (movePad.contains(t.target)) {
               const box = moveArrows.getBoundingClientRect();
               held.add(t.clientX < box.left + box.width / 2 ? 'left' : 'right');
             } else if (t.target.closest && t.target.closest('#touchButtons')) {
@@ -1599,6 +1699,7 @@
           }
         }
         holdKeys(held);
+        if (!steering && thumb) restStick();
       }
       for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
         touchUI.addEventListener(type, readTouches, { passive: false });
@@ -4867,6 +4968,7 @@
           set('talkY', Math.round(((t.y - 132) / H) * 1000) / 10, (v) => { talkBtn.style.top = v + '%'; });
         }
         set('sys', !h || state.mode !== 'playing' || !!state.dialog, (v) => sysButtons.classList.toggle('off', v));
+        set('ctrl', state.paused, (v) => { ctrlBtn.hidden = !v; });
         set('paused', state.paused, (v) => {
           pauseBtn.querySelector('path').setAttribute('d', v ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6zM14 4h4v16h-4z');
         });
