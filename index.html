@@ -557,7 +557,13 @@
     }
     .bust.on { height: 67%; filter: none; }
     #bustHero { left: -1%; }
-    #bustNpc { right: -1%; transform: scaleX(-1); }
+    #bustNpc, #bustBoss { right: -1%; transform: scaleX(-1); }
+    .bust.gone { display: none; }
+    /* Gambar adegan memenuhi layar, teksnya pindah ke bawah */
+    #sceneArt { position: absolute; inset: 0; background: #0a0d16 center / cover no-repeat; animation: sceneZoom 14s ease-out both; }
+    #sceneArt.gone { display: none; }
+    @keyframes sceneZoom { from { transform: scale(1); } to { transform: scale(1.07); } }
+    #dialog.art #bubble.story { bottom: 5%; background: rgba(12, 16, 30, 0.82); }
 
     #bubble {
       position: absolute;
@@ -585,7 +591,13 @@
       border-width: 0 0 max(2px, 0.35cqw) max(2px, 0.35cqw);
     }
     #bubble.hero::after { left: -1.45cqw; transform: rotate(45deg); }
-    #bubble.npc::after { right: -1.45cqw; transform: rotate(225deg); }
+    #bubble.npc::after, #bubble.boss::after { right: -1.45cqw; transform: rotate(225deg); }
+    #bubble.boss, #bubble.boss::after { background: #2a1220; border-color: #ff8c5a; }
+    #bubble.boss { color: #ffe3d2; }
+    #bubble.boss #talkName { color: #ffae6b; }
+    #bubble.story { left: 18%; right: 18%; bottom: 36%; min-height: 0; padding: 2.4cqw 3cqw 4cqw; background: rgba(12, 16, 30, 0.94); border-color: #d9a441; color: #f4ead2; text-align: center; }
+    #bubble.story::after, #bubble.story #talkName { display: none; }
+    #bubble.boss #talkNext, #bubble.story #talkNext { color: #d9b98a; }
     #talkName { display: block; margin-bottom: 0.3cqw; color: #a4481f; font-size: max(12px, 1.7cqw); }
     #talkNext { position: absolute; right: 1.5cqw; bottom: 0.7cqw; color: #8a6a4a; font-size: max(10px, 1.35cqw); }
 
@@ -628,7 +640,8 @@
 
     /* HP tegak: bingkai game kecil, jadi balon obrolan memakai hampir seluruh lebarnya */
     @media (orientation: portrait) and (max-width: 600px) {
-      .touch #bubble { left: 3%; right: 3%; top: 4%; bottom: auto; min-height: 0; padding: 8px 12px 22px; line-height: 1.3; }
+      .touch #bubble, .touch #bubble.story { left: 3%; right: 3%; top: 4%; bottom: auto; min-height: 0; padding: 8px 12px 22px; line-height: 1.3; }
+      .touch #dialog.art #bubble.story { bottom: auto; }
       .touch #bubble::after { display: none; }
       .touch .gift i, .touch .gift svg { width: 26px; height: 26px; margin-bottom: 2px; }
       .touch #talkNext { right: 10px; bottom: 4px; }
@@ -786,7 +799,7 @@
     <div id="titleScreen" class="overlay">
       <img id="titleLogoImg" class="title-logo" src="assets/game/logo.webp" alt="Logo SYS" onerror="this.style.display='none'" />
       <h1 class="game-title">Chronicles of STIKOM</h1>
-      <div class="game-subtitle">Forest Ruins &bull; Lembah Bara</div>
+      <div class="game-subtitle">Segel yang Retak</div>
       <div class="btn-row">
         <button id="startBtn" class="btn btn-primary">MULAI PETUALANGAN</button>
         <button id="stageBtn" class="btn btn-primary btn-second hidden">LANJUT STAGE 2</button>
@@ -900,8 +913,10 @@
     <!-- Obrolan dengan merchant -->
     <button id="talkBtn" class="hidden" tabindex="-1"><b>T</b>Bicara</button>
     <div id="dialog" class="hidden" aria-live="polite">
+      <div id="sceneArt" class="gone"></div>
       <img id="bustHero" class="bust" alt="Hero" />
       <img id="bustNpc" class="bust" alt="Pedagang" />
+      <img id="bustBoss" class="bust gone" alt="Boss" />
       <div id="bubble">
         <strong id="talkName"></strong>
         <span id="talkText"></span>
@@ -1048,10 +1063,12 @@
             { id: 'gate', left: 6100, trigger: 6820, title: 'PENJAGA GERBANG!', done: 'GERBANG KUIL TERBUKA!', reward: 'heal',
               waves: [[['elite', 1]]] }
           ],
+          // Tangga gambar baru punya enam anak tangga: [kiri, kanan, permukaan] dan alasnya
+          cells: { 8: { spans: [[0.08, 0.395, 0.276], [0.395, 0.494, 0.363], [0.494, 0.593, 0.451], [0.593, 0.699, 0.538], [0.699, 0.809, 0.622], [0.809, 0.912, 0.706]], bottom: 0.86 } },
           platforms: [
             { cell: 6, x: 1590, size: 120 },
             // Tepi hutan
-            { cell: 8, x: 2030, size: 145, flip: true },
+            { cell: 8, x: 2018, size: 175, flip: true },
             { cell: 2, x: 2220, size: 250, top: 175 },
             { cell: 1, x: 2465, size: 200, top: 230 },
             { cell: 6, x: 2710, size: 130 },
@@ -1109,7 +1126,7 @@
           enemyHp: 1, enemyAtk: 1,
           boss: {
             hp: 600, specials: false,
-            banner: 'BOSS STAGE 1: ANCIENT TEMPLE GUARDIAN', phase2: 'BOSS PHASE 2: AWAKENED GOLEM!', phase3: 'FINAL FORM: COLOSSAL TITAN!',
+            name: 'Penjaga Kuil', banner: 'BOSS STAGE 1: ANCIENT TEMPLE GUARDIAN', phase2: 'BOSS PHASE 2: AWAKENED GOLEM!', phase3: 'FINAL FORM: COLOSSAL TITAN!',
             hud: {
               1: { name: 'FORM 1: TEMPLE GUARDIAN', bar: ['#6fd0ff', '#2277c9'], face: [0, 0.53, 0.3, 0.14] },
               2: { name: 'FORM 2: AWAKENED GOLEM', bar: ['#ffc14d', '#d9701a'], face: [0, 0.53, 0.32, 0.14] },
@@ -1197,7 +1214,7 @@
           enemyHp: 1.2, enemyAtk: 1.1,
           boss: {
             hp: 780, specials: true, // Hujan api di semua fase, memanggil anak buah mulai fase 2
-            banner: 'BOSS STAGE 2: RAJA BARA', phase2: 'BOSS PHASE 2: GOLEM BARA!', phase3: 'FINAL FORM: TITAN BARA!',
+            name: 'Raja Bara', hue: 'sepia(0.75) hue-rotate(-28deg) saturate(2.6) brightness(0.72)', banner: 'BOSS STAGE 2: RAJA BARA', phase2: 'BOSS PHASE 2: GOLEM BARA!', phase3: 'FINAL FORM: TITAN BARA!',
             hud: {
               1: { name: 'FORM 1: RAJA BARA', bar: ['#ffb36f', '#c94a22'], face: [0, 0.53, 0.3, 0.14] },
               2: { name: 'FORM 2: GOLEM BARA', bar: ['#ffc14d', '#d9701a'], face: [0, 0.53, 0.32, 0.14] },
@@ -2118,6 +2135,8 @@
         selectScreen.classList.add('hidden');
         titleScreen.classList.add('hidden');
         endScreen.classList.add('hidden');
+        if (!lomba.link) (STORY_ART[n] || []).forEach(storyArt);
+        if (n === 1) playScene('pembuka');
       }
 
       // Tombol utama di layar akhir: lanjut dari titik simpan atau ke stage berikutnya
@@ -2736,9 +2755,10 @@
       const PLATFORM_BOTTOM = { 6: 0.865, 7: 0.93, 8: 0.86 }; // Sel yang berdiri di tanah
       // top = tinggi permukaan di atas tanah; benda yang berdiri di tanah tidak memerlukannya
       const buildPlatforms = (list) => list.map((p) => {
-        const spans = PLATFORM_CELLS[p.cell];
+        const own = STAGE.cells && STAGE.cells[p.cell];
+        const spans = own ? own.spans : PLATFORM_CELLS[p.cell];
         const y = p.top === undefined
-          ? GROUND_Y + 4 - PLATFORM_BOTTOM[p.cell] * p.size
+          ? GROUND_Y + 4 - (own ? own.bottom : PLATFORM_BOTTOM[p.cell]) * p.size
           : GROUND_Y - p.top - spans[0][2] * p.size;
         return { ...p, left: p.x - p.size / 2, y, timer: 0, gone: 0,
           tops: spans.map(([a, b, t]) => ({
@@ -2955,32 +2975,36 @@
       // Obrolan dengan merchant: ubah kalimatnya di TALKS, isi hadiahnya di GIFTS
       // Tiap baris: [pembicara, ekspresi hero, ekspresi merchant, kalimat]
       // ------------------------------------------------------------
+      // Kalimat boleh berupa fungsi bila isinya bergantung pada keadaan, atau { hero_, f_, a_ } bila berbeda tiap karakter
+      const sealBroken = () => !!state.carry.seal; // Prasasti sudah dirobohkan di bonus stage
       const TALKS = {
         kampus: {
           gifts: ['potion', 'star', 'energy'],
           lines: [
-            ['npc', 'serious', 'worry', 'Tunggu, petualang! Hutan di depan dipenuhi iblis. Penjaga kuilnya sudah terbangun...'],
-            ['hero', 'smile', 'smile', 'Justru itu tujuanku. Kampus ini harus kembali aman!'],
-            ['npc', 'smile', 'give', 'Kalau begitu, bawalah satu. Gratis untuk pahlawan!']
+            ['npc', 'serious', 'worry', 'Tunggu! Monster-monster itu keluar dari kuil di balik hutan. Penjaganya pun sudah berubah...'],
+            ['hero', 'serious', 'worry', 'Penjaga kuil? Bukankah tugasnya melindungi segel?'],
+            ['npc', 'smile', 'give', `Dulu begitu. Bawalah satu, gratis! Dan kumpulkan koin kuno di jalan, jumlahnya ${COIN_TOTAL}.`]
           ],
           bye: 'Hati-hati di jalan!'
         },
         kuil: {
           gifts: ['potion', 'star', 'charm'],
           lines: [
-            ['npc', 'serious', 'laugh', 'Kamu selamat sampai sini? Hebat! Tapi penjaga kuil itu punya tiga wujud, dan makin lama makin kuat.'],
-            ['hero', 'serious', 'smile', 'Ada cara mengalahkannya?'],
-            ['npc', 'serious', 'worry', 'Saat ia mengangkat senjata, pakai Putaran Badai. Ia tidak akan bisa melukaimu!'],
-            ['npc', 'smile', 'give', 'Ini persediaan terakhirku. Pilih satu untuk pertarungan nanti!']
+            ['npc', 'serious', 'laugh', 'Kamu selamat sampai sini? Hebat! Penjaga kuil punya tiga wujud, makin lama makin kuat.'],
+            ['hero', 'serious', 'smile', 'Kenapa kamu tahu banyak soal kuil ini?'],
+            ['npc', 'serious', 'worry', 'Ah... pedagang banyak mendengar cerita. Saat ia mengangkat senjata, pakai Putaran Badai!'],
+            ['npc', 'smile', 'give', 'Koin kuno itu kunci kuil tersembunyi. Pastikan lengkap! Sekarang, pilih satu bekal.']
           ],
           bye: 'Semoga berhasil!'
         },
         bara: {
           gifts: ['potion', 'star', 'energy'],
           lines: [
-            ['npc', 'serious', 'worry', 'Kamu lagi? Syukurlah! Di balik kuil ternyata sarang para iblis: Lembah Bara.'],
-            ['hero', 'serious', 'smile', 'Panas sekali di sini. Ada yang harus kuwaspadai?'],
-            ['npc', 'serious', 'worry', 'Tanah yang menyala akan menyemburkan api. Batu yang retak runtuh begitu diinjak, jadi jangan berhenti!'],
+            ['npc', 'serious', 'worry', () => (sealBroken()
+              ? 'Kamu merobohkan prasasti itu! Pintunya tertutup. Tapi monster yang terlanjur keluar berkumpul di lembah ini.'
+              : 'Kamu lagi? Syukurlah! Di balik kuil ternyata sarang mereka: Lembah Bara.')],
+            ['hero', 'serious', 'worry', 'Kamu sampai di sini lebih dulu? Sendirian?'],
+            ['npc', 'serious', 'worry', 'Nanti kuceritakan. Tanah yang menyala menyemburkan api, dan batu retak runtuh begitu diinjak!'],
             ['npc', 'smile', 'give', 'Pilih satu bekal. Untukmu, selalu gratis!']
           ],
           bye: 'Jangan sampai gosong!'
@@ -2988,13 +3012,65 @@
         takhta: {
           gifts: ['potion', 'star', 'charm'],
           lines: [
-            ['npc', 'serious', 'worry', 'Raja Bara ada di depan. Ia menjatuhkan api dari langit dan memanggil anak buahnya.'],
-            ['hero', 'smile', 'smile', 'Lihat tanda di tanah, lalu menyingkir. Begitu, kan?'],
-            ['npc', 'smile', 'laugh', 'Tepat! Hujan Rune bisa membereskan anak buahnya sekaligus.'],
-            ['npc', 'smile', 'give', 'Ini barang terbaikku. Pilih satu!']
+            ['npc', 'serious', 'worry', 'Aku harus jujur. Leluhurku yang dulu mengurung Raja Bara. Akulah penjaga segel terakhir.'],
+            ['hero', 'smile', 'smile', 'Pantas barangmu selalu gratis. Jadi, bagaimana cara mengalahkannya?'],
+            ['npc', 'smile', 'laugh', 'Ada tanda di tanah sebelum apinya jatuh, menyingkirlah! Hujan Rune membereskan anak buahnya.'],
+            ['npc', 'smile', 'give', 'Kali ini jangan dikurung lagi. Kalahkan dia untuk selamanya! Pilih satu.']
           ],
           bye: 'Kalahkan dia!'
         }
+      };
+
+      // Adegan cerita "Segel yang Retak". Pembicara: story (pencerita), hero, npc, boss.
+      // Bagian kelima (boleh kosong) adalah gambar adegan, dibuat oleh tools/build-cerita.js
+      const SCENES = {
+        pembuka: [
+          ['story', '', '', 'Ratusan tahun lalu, Raja Bara membakar negeri ini. Untuk mengurungnya, para penjaga mengikat ksatria terkuat mereka pada sebuah prasasti.', 'cerita_1'],
+          ['story', '', '', 'Kini kampus STIKOM berdiri di dekat kuil itu. Semalam, sebuah penggalian mengenai prasasti itu... dan segelnya retak.', 'cerita_2'],
+          ['hero', 'serious', '', {
+            hero_: 'Ordo Rune pernah ikut menjaga segel itu. Sekarang sumpah mereka ada di pundakku.',
+            f_: 'Teman-temanku masih terjebak di kampus. Monster-monster itu harus melewatiku dulu!',
+            a_: 'Saat segel itu retak, petir menyambarku. Sekarang petir itu ada di tanganku. Aku harus tahu alasannya.'
+          }, 'cerita_2']
+        ],
+        boss1: [
+          ['boss', 'serious', '', 'SIAPA PUN YANG MENDEKATI SEGEL... AKAN KUHANCURKAN!'],
+          ['hero', 'serious', '', 'Dia bukan dirinya lagi. Kekuatan Raja Bara merasukinya!']
+        ],
+        boss1Kalah: [
+          ['boss', 'serious', '', 'Suara di kepalaku... akhirnya hilang. Terima kasih, anak muda.'],
+          ['boss', 'serious', '', () => (state.coins >= COIN_TOTAL
+            ? 'Koin kuno itu membuka kuil tersembunyi. Prasastinya kini menjadi pintu para monster. Hancurkan!'
+            : `Prasasti yang retak kini menjadi pintu para monster. Hanya ${COIN_TOTAL} koin kuno yang bisa membuka jalan ke sana.`)],
+          ['boss', 'serious', '', 'Raja Bara sudah bangun di balik kuil ini. Hentikan dia sebelum kekuatannya pulih!']
+        ],
+        prasasti: [
+          ['story', '', '', 'Dari dalam batu terdengar banyak suara: "Kami terkurung bersamanya... Hancurkan prasasti ini!"'],
+          ['hero', 'serious', '', 'Bertahanlah. Akan kubebaskan kalian!']
+        ],
+        prasastiRuntuh: [
+          ['story', '', '', 'Roh-roh yang terkurung akhirnya bebas, dan pintu para monster tertutup. Tinggal satu yang tersisa: Raja Bara.']
+        ],
+        boss2: [
+          ['boss', 'serious', '', 'RATUSAN TAHUN AKU TERKURUNG... AKAN KUBAKAR LAGI DUNIA INI!'],
+          ['hero', 'serious', '', {
+            hero_: 'Ordo Rune hanya sempat mengurungmu. Hari ini aku yang menuntaskannya!',
+            f_: 'Kamu salah memilih kampus. Ayo maju!',
+            a_: 'Petir ini terbangun karena kamu. Sekarang rasakan sendiri!'
+          }]
+        ],
+        tamat: [
+          ['boss', 'serious', '', 'MUSTAHIL... APIKU... PADAM...'],
+          ['npc', 'smile', 'smile', 'Leluhurku hanya mampu mengurungnya. Kamu benar-benar mengalahkannya. Terima kasih!'],
+          ['hero', 'smile', 'laugh', {
+            hero_: 'Sumpah Ordo Rune akhirnya lunas. Sekarang aku bisa beristirahat.',
+            f_: 'Teman-temanku sudah aman. Eh, tunggu... besok ada ujian, ya?',
+            a_: 'Jadi petir ini sisa kekuatan segel yang lama. Akan kujaga baik-baik.'
+          }],
+          ['story', '', '', () => (sealBroken()
+            ? 'Matahari terbit di atas kampus STIKOM, dan kuil itu akhirnya tenang. TAMAT.'
+            : 'Matahari terbit di atas kampus STIKOM. Namun jauh di bawah kuil, prasasti itu masih berdenyut...'), () => (sealBroken() ? 'cerita_3' : 'cerita_4')]
+        ]
       };
       const itemIcon = (pos) => `<i style="background-image:url(assets/game/items.webp);background-position:${pos}"></i>`;
       const svgIcon = (color, d) => `<svg viewBox="0 0 24 24"><path d="${d}" fill="${color}" stroke="#2b1d10" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -3039,6 +3115,45 @@
         showLine(0);
       }
 
+      // Memutar adegan cerita, lalu menjalankan then. Tiap adegan sekali saja per permainan, dan tidak diputar saat lomba
+      const seenScenes = new Set();
+      const SCENE_GUARD = 600; // Milidetik awal yang mengabaikan tombol, karena pemain biasanya masih menekan serang
+      function playScene(name, then = () => {}) {
+        const inContest = lomba.starting || (lomba.link && lomba.contest && ['countdown', 'running'].includes(lomba.contest.phase));
+        if (inContest || seenScenes.has(name) || state.mode !== 'playing' || state.dialog) return then();
+        seenScenes.add(name);
+        for (const k in keys) keys[k] = false;
+        state.paused = false;
+        state.dialog = { m: { talk: { lines: SCENES[name], gifts: [] } }, scene: name, then, readyAt: performance.now() + SCENE_GUARD, line: -1, shown: 0, choice: 0, done: false };
+        dialogBox.classList.remove('hidden');
+        showLine(0);
+      }
+
+      function endScene() {
+        const { then } = state.dialog;
+        closeDialog();
+        state.hero.invulnTimer = Math.max(state.hero.invulnTimer, 0.6);
+        then();
+      }
+
+      // Gambar cerita diunduh saat dibutuhkan saja, supaya awal game tetap ringan
+      const storyArt = (name) => {
+        if (!PORTRAITS[name]) {
+          PORTRAITS[name] = new Image();
+          PORTRAITS[name].src = `assets/game/${name}.webp`;
+        }
+        return PORTRAITS[name].src;
+      };
+      const STORY_ART = { // Disiapkan saat stage dimulai
+        1: ['cerita_1', 'cerita_2', 'talk_penjaga_marah', 'talk_penjaga_sadar'], 2: ['talk_raja_bara', 'cerita_3', 'cerita_4']
+      };
+      const BOSS_BUST = { boss1: 'talk_penjaga_marah', boss1Kalah: 'talk_penjaga_sadar', boss2: 'talk_raja_bara', tamat: 'talk_raja_bara' };
+
+      function lineText(line) {
+        const t = typeof line[3] === 'function' ? line[3]() : line[3];
+        return (typeof t === 'object' ? t[HERO.talk] : t).replace('Putaran Badai', SKILLS.spin.title).replace('Hujan Rune', SKILLS.rune.title);
+      }
+
       function closeDialog() {
         state.dialog = null;
         dialogBox.classList.add('hidden');
@@ -3050,28 +3165,40 @@
         d.line = i;
         d.shown = 0;
         d.done = false;
-        $('bustHero').src = PORTRAITS[HERO.talk + hero].src;
-        $('bustNpc').src = PORTRAITS['npc_' + npc].src;
+        d.text = lineText(d.m.talk.lines[i]);
+        const boss = who === 'boss' || (d.scene && !npc && who === 'hero' && d.m.talk.lines.some((l) => l[0] === 'boss'));
+        $('bustHero').classList.toggle('gone', !hero);
+        $('bustNpc').classList.toggle('gone', !npc);
+        $('bustBoss').classList.toggle('gone', !boss);
+        $('bustBoss').classList.toggle('on', who === 'boss');
+        if (hero) $('bustHero').src = PORTRAITS[HERO.talk + hero].src;
+        if (npc) $('bustNpc').src = PORTRAITS['npc_' + npc].src;
+        if (boss) $('bustBoss').src = storyArt(BOSS_BUST[d.scene]);
+        const art = typeof d.m.talk.lines[i][4] === 'function' ? d.m.talk.lines[i][4]() : d.m.talk.lines[i][4];
+        $('sceneArt').classList.toggle('gone', !art);
+        dialogBox.classList.toggle('art', !!art);
+        if (art) $('sceneArt').style.backgroundImage = `url(${storyArt(art)})`;
         $('bustHero').classList.toggle('on', who === 'hero');
         $('bustNpc').classList.toggle('on', who === 'npc');
         bubble.className = who;
-        $('talkName').textContent = who === 'hero' ? 'Hero' : 'Pedagang';
+        $('talkName').textContent = who === 'hero' ? HERO.name : who === 'boss' ? STAGE.boss.name : 'Pedagang';
         $('talkText').textContent = '';
         $('talkNext').textContent = '';
         giftBox.className = '';
-        talkSkip.style.display = i === d.m.talk.lines.length - 1 ? 'none' : '';
-        playTone(who === 'hero' ? 330 : 460, who === 'hero' ? 300 : 520, 0.07, 'triangle', 0.05);
+        talkSkip.style.display = i === d.m.talk.lines.length - 1 && !d.scene ? 'none' : '';
+        const [from, to] = { hero: [330, 300], npc: [460, 520], boss: [110, 70], story: [250, 250] }[who];
+        playTone(from, to, who === 'boss' ? 0.2 : 0.07, 'triangle', who === 'boss' ? 0.12 : 0.05);
       }
 
       function updateDialog(dt) {
         const d = state.dialog;
         if (d.done) return;
-        const text = d.m.talk.lines[d.line][3].replace('Putaran Badai', SKILLS.spin.title).replace('Hujan Rune', SKILLS.rune.title);
+        const text = d.text;
         d.shown = Math.min(text.length, d.shown + dt * TALK_SPEED);
         $('talkText').textContent = text.slice(0, Math.floor(d.shown));
         if (d.shown < text.length) return;
         d.done = true;
-        if (d.line < d.m.talk.lines.length - 1) {
+        if (d.scene || d.line < d.m.talk.lines.length - 1) {
           $('talkNext').textContent = 'Ketuk / Spasi \u25B6';
           return;
         }
@@ -3096,13 +3223,14 @@
 
       function choosing() {
         const d = state.dialog;
-        return d.done && d.line === d.m.talk.lines.length - 1;
+        return !d.scene && d.done && d.line === d.m.talk.lines.length - 1;
       }
 
       function advanceDialog() {
         const d = state.dialog;
-        if (!d || choosing()) return;
+        if (!d || choosing() || performance.now() < d.readyAt) return;
         if (!d.done) d.shown = 1e6; // Ketukan pertama menyelesaikan kalimat
+        else if (d.scene && d.line === d.m.talk.lines.length - 1) endScene();
         else showLine(d.line + 1);
       }
 
@@ -3137,6 +3265,7 @@
       function skipDialog() { // Langsung ke pilihan hadiah
         const d = state.dialog;
         if (!d || choosing()) return;
+        if (d.scene) return endScene(); // Adegan cerita tidak punya pilihan hadiah
         showLine(d.m.talk.lines.length - 1);
         d.shown = 1e6;
       }
@@ -3334,8 +3463,8 @@
           endSubtitle.textContent = `Skor: ${state.score} — ${STAGES[n + 1].title} terbuka!${n === 1 ? ` Koin ${state.coins}/${COIN_TOTAL}, kumpulkan semua untuk bonus stage.` : ''}`;
           showEndButtons(`LANJUT KE STAGE ${n + 1}`, () => startStage(n + 1, carry), `ULANGI STAGE ${n}`);
         } else {
-          endSubtitle.textContent = `Semua stage tamat! Skor akhir: ${state.score}`;
-          showEndButtons('MAIN DARI STAGE 1', () => openSelect(() => startStage(1, NEW_GAME)), `ULANGI STAGE ${n}`);
+          endSubtitle.textContent = `${sealBroken() ? 'Cerita tamat!' : 'Tamat... atau belum? Hancurkan prasasti untuk akhir yang lain.'} Skor akhir: ${state.score}`;
+          showEndButtons('MAIN DARI STAGE 1', () => openSelect(() => { seenScenes.clear(); startStage(1, NEW_GAME); }), `ULANGI STAGE ${n}`);
         }
       }
 
@@ -3351,10 +3480,13 @@
           addShake(5, 0.35);
           spawnParticles(b.x, b.y - 120, '#5ce1ff', 45, 360);
           showBanner('BOSS DIKALAHKAN!', 2.6);
-          setTimeout(() => {
+          const end = () => {
             state.mode = 'victory';
             finishStage();
             endScreen.classList.remove('hidden');
+          };
+          setTimeout(() => {
+            if (state.boss === b) playScene(state.stage === 1 ? 'boss1Kalah' : 'tamat', end); // Boss lain berarti stage sudah diulang
           }, 2300);
           return;
         }
@@ -3472,6 +3604,7 @@
           sfx.bossRoar();
           addShake(4, 0.25);
           showBanner(STAGE.boss.banner, 2.4);
+          playScene('boss' + state.stage);
           if (state.stage < LAST_STAGE) (state.coins >= COIN_TOTAL ? [...stageFiles(BONUS), ...stageFiles(2)] : stageFiles(state.stage + 1)).forEach(downloadFile); // Siapkan gambar stage berikutnya
         }
         if (!b.active || b.state === 'dead') return;
@@ -3666,6 +3799,7 @@
           h.energy = ENERGY_MAX;
           sfx.bossRoar();
           showBanner('HANCURKAN PRASASTI!', 1.8);
+          playScene('prasasti');
         } else if (b.phase === 'play') {
           b.left = Math.max(0, b.left - dt);
           if (b.left > 0) return;
@@ -3696,13 +3830,17 @@
         const b = state.bonus, h = state.hero, won = b.phase === 'fall';
         b.phase = 'end';
         b.won = won;
-        state.mode = 'victory';
-        const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions };
+        const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions, seal: won };
         saveProgress(2, carry);
         endTitle.textContent = won ? 'PRASASTI RUNTUH!' : 'BONUS SELESAI!';
         endSubtitle.textContent = `${b.done} dari 6 blok hancur${won ? `, sisa waktu ${Math.floor(b.left)} detik` : ''} — Skor: ${state.score}`;
         showEndButtons('LANJUT KE STAGE 2', () => startStage(2, carry), 'ULANGI BONUS');
-        endScreen.classList.remove('hidden');
+        const end = () => {
+          state.mode = 'victory';
+          endScreen.classList.remove('hidden');
+        };
+        if (won) playScene('prasastiRuntuh', end);
+        else end();
       }
 
       function updateProjectiles(dt) {
@@ -4609,7 +4747,9 @@
         }
 
         ctx.save();
+        const hue = b.phase === 1 && STAGE.boss.hue;
         if (b.hitFlash > 0 && F_MOVES[sheetKey]) ctx.filter = 'brightness(2.1) contrast(1.15)';
+        else if (hue) ctx.filter = hue;
         const ok = drawSpriteFrame(sheetKey, frame, b.x, b.y + 6, b.drawW, b.drawH, b.facing, b.hitFlash > 0);
         ctx.restore();
         if (!ok) {
@@ -5764,7 +5904,7 @@
       startBtn.addEventListener('click', () => {
         ensureAudio();
         if (coarsePointer) enterFullscreen();
-        openSelect(() => startStage(1, NEW_GAME));
+        openSelect(() => { seenScenes.clear(); startStage(1, NEW_GAME); });
       });
 
       continueBtn.addEventListener('click', () => {
