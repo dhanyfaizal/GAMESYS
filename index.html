@@ -1656,6 +1656,42 @@
         m1_imp_dead: [17, 17, 176, 161, -0.3667, -0.6512, 0.004167]
       }/*END_M*/;
       Object.assign(F_MOVES, M_MOVES);
+      // Monster Stage 2 dari gambar sheet. Ditulis otomatis oleh: node tools/sheet-stage2/pasang.js
+      const S2_MOVES = /*S2_MOVES*/{
+        m2_imp_diam: [9, 9, 106, 129, -0.2874, -0.676, 0.005323],
+        m2_imp_jalan: [8, 8, 112, 134, -0.314, -0.7026, 0.005323],
+        m2_imp_serang: [10, 10, 131, 131, -0.3034, -0.6866, 0.005323],
+        m2_imp_terluka: [5, 5, 109, 130, -0.2981, -0.6866, 0.005323],
+        m2_imp_kalah: [14, 14, 186, 130, -0.4205, -0.6813, 0.005323],
+        m2_brute_diam: [9, 9, 126, 163, -0.2846, -0.66, 0.004125],
+        m2_brute_jalan: [10, 10, 125, 171, -0.2722, -0.6971, 0.004125],
+        m2_brute_serang: [12, 12, 154, 170, -0.264, -0.6889, 0.004125],
+        m2_brute_terluka: [6, 6, 158, 163, -0.2929, -0.66, 0.004125],
+        m2_brute_kalah: [15, 15, 192, 161, -0.3053, -0.6518, 0.004125],
+        m2_ogre_diam: [9, 9, 291, 245, -0.3856, -0.7148, 0.002966],
+        m2_ogre_jalan: [5, 5, 276, 237, -0.3737, -0.6941, 0.002966],
+        m2_ogre_serang: [10, 10, 322, 298, -0.4864, -0.8691, 0.002966],
+        m2_ogre_terluka: [6, 6, 293, 259, -0.3708, -0.7564, 0.002966],
+        m2_ogre_kalah: [10, 9, 419, 246, -0.3708, -0.7148, 0.002966],
+        m2_kelelawar_terbang: [14, 14, 141, 140, -0.4369, -0.7265, 0.005081],
+        m2_kelelawar_serang: [10, 10, 157, 149, -0.381, -0.7672, 0.005081],
+        m2_kelelawar_terluka: [6, 6, 130, 123, -0.3861, -0.7164, 0.005081],
+        m2_kelelawar_kalah: [9, 9, 138, 144, -0.376, -0.7215, 0.005081],
+        m2_golem_diam: [9, 9, 290, 292, -0.3513, -0.715, 0.002491],
+        m2_golem_jalan: [8, 8, 296, 306, -0.3637, -0.7499, 0.002491],
+        m2_golem_tebas: [9, 9, 439, 319, -0.5506, -0.7822, 0.002491],
+        m2_golem_hantam: [9, 9, 365, 327, -0.4385, -0.8022, 0.002491],
+        m2_golem_merapal: [9, 9, 318, 312, -0.3637, -0.7648, 0.002491],
+        m2_golem_berubah: [10, 10, 392, 304, -0.5655, -0.7449, 0.002491],
+        m2_titan_diam: [8, 8, 380, 350, -0.3597, -0.7475, 0.002167],
+        m2_titan_jalan: [11, 10, 389, 353, -0.3727, -0.7518, 0.002167],
+        m2_titan_tebas: [8, 8, 406, 361, -0.3878, -0.7692, 0.002167],
+        m2_titan_hantam: [9, 9, 435, 407, -0.4853, -0.8688, 0.002167],
+        m2_titan_sinar: [4, 4, 347, 363, -0.3878, -0.7735, 0.002167],
+        m2_titan_merapal: [8, 8, 403, 343, -0.3813, -0.7302, 0.002167],
+        m2_titan_kalah: [13, 7, 507, 345, -0.5092, -0.7345, 0.002167]
+      }/*END_S2*/;
+      Object.assign(F_MOVES, S2_MOVES);
       const SPRITE_SHEETS = [
         'enemy_small', 'enemy_medium', 'enemy_large', 'enemy_flying',
         'npc_merchant', 'props', 'boss_form2', 'boss_form3',
@@ -1688,11 +1724,12 @@
       };
       const ALL_BASE = [...SPRITE_SHEETS, ...LAYERS];
       const OLD_IMP = ['enemy_small', 'enemy_small_walk']; // Di Stage 1 hanya cadangan bila animasi m1_imp_* gagal dimuat
+      const OLD_S2 = /^(enemy_|boss_form)/; // Di Stage 2 hanya cadangan bila animasi m2_* gagal dimuat
       function stageFiles(n) {
-        if (n > 1) return STAGES[n].assets.map((key) => `s${STAGES[n].art || n}_${key}`);
+        if (n > 1) return [...STAGES[n].assets.filter((key) => !OLD_S2.test(key)).map((key) => `s${STAGES[n].art || n}_${key}`), ...(n === 2 ? Object.keys(S2_MOVES) : [])];
         return ALL_BASE.filter((key) => (STAGES[LAST_STAGE].assets.includes(key) && !OLD_IMP.includes(key)) || key.startsWith('mid_') || key.startsWith('m1_'));
       }
-      const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !OLD_IMP.includes(key) && !Object.values(HERO_FILES).flat().includes(key));
+      const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !S2_MOVES[key] && !OLD_IMP.includes(key) && !Object.values(HERO_FILES).flat().includes(key));
       const NOT_IN_DUEL = /^(b1_|boss|enemy|npc|props|items|decor|platforms|tree)/;
       // kind: satu karakter, atau dua karakter untuk duel
       const neededFiles = (n, kind) => [...new Set([...COMMON_FILES.filter((f) => n !== DUEL || !NOT_IN_DUEL.test(f)), ...stageFiles(n), ...[].concat(kind).flatMap((k) => HERO_FILES[k])])];
@@ -1775,6 +1812,10 @@
         return () => {
           closeImages((file) => !keep.has(file));
           for (const key of n > 1 ? STAGES[n].assets : []) { // Gambar stage tidak ada: pakai gambar Stage 1
+            if (n === 2 && OLD_S2.test(key)) { // Monster lama, hanya bila yang baru gagal dimuat
+              if (!s2Ready()) openImage('s2_' + key).then((ok) => { if (!ok) openImage(key); });
+              continue;
+            }
             if (!stageAssets[(STAGES[n].art || n) + key]) openImage(SPARE[key] || key);
           }
           if (n !== DUEL && !boss1Ready()) openImage('boss_form1');
@@ -4868,6 +4909,30 @@
 
       // Imp Stage 1 dari video (tools/build-musuh-video.js)
       const impReady = () => Object.keys(M_MOVES).every((k) => assets[k]);
+
+      // Monster Stage 2 dari gambar sheet (tools/sheet-stage2). pre = jumlah gambar ancang-ancang sebelum serangan sampai
+      const S2_FOE = {
+        small:  { name: 'imp', pre: 5, walk: 'jalan', walkFps: 13, idleFps: 8, after: 0.36 },
+        medium: { name: 'brute', pre: 6, walk: 'jalan', walkFps: 11, idleFps: 7, after: 0.42 },
+        large:  { name: 'ogre', pre: 6, walk: 'jalan', walkFps: 6.5, idleFps: 6, after: 0.45 },
+        flying: { name: 'kelelawar', pre: 5, walk: 'terbang', walkFps: 18, after: 0.4 }
+      };
+      const s2Ready = () => Object.keys(S2_MOVES).every((k) => baseAssets[k]);
+      // Gambar ke berapa untuk bagian k (0-1) dari gerakan, di antara gambar from dan to
+      function s2Frame(name, k, from = 0, to = F_MOVES[name][0]) {
+        return [name, Math.max(from, Math.min(to - 1, from + Math.floor(k * (to - from))))];
+      }
+      function s2Pose(e) {
+        const f = S2_FOE[e.kind], key = 'm2_' + f.name + '_';
+        if (e.state === 'dead') return s2Frame(key + 'kalah', (1.4 - e.deadTimer) / 0.95);
+        if (e.state === 'hurt') return s2Frame(key + 'terluka', (HIT_LEVELS[e.hitLevel || 1].stun - e.stateTimer) / 0.4);
+        const windup = (e.elite ? 0.75 : e.guard > 1 ? 0.6 : 0.45) - 0.22;
+        if (e.state === 'attack' && !e.didHit) return s2Frame(key + 'serang', 1 - (e.stateTimer - 0.22) / windup, 0, f.pre);
+        const since = state.time - e.strikeAt; // Ayunannya diputar sampai habis walau ia sudah mulai bergerak lagi
+        if (since >= 0 && since < f.after) return s2Frame(key + 'serang', since / f.after, f.pre);
+        if (e.state === 'chase' || !f.idleFps) return [key + f.walk, Math.floor(e.animTimer * f.walkFps) % F_MOVES[key + f.walk][0]];
+        return [key + 'diam', pingPong(Math.floor(e.animTimer * f.idleFps), F_MOVES[key + 'diam'][0])];
+      }
       function impPose(e) {
         const at = (name, k) => ['m1_imp_' + name, Math.max(0, Math.min(F_MOVES['m1_imp_' + name][0] - 1, Math.floor(k * F_MOVES['m1_imp_' + name][0])))];
         if (e.state === 'dead') return at('dead', (1.4 - e.deadTimer) / 1);
@@ -4881,6 +4946,7 @@
 
       function enemyPose(e) {
         if (e.kind === 'small' && state.stage === 1 && impReady()) return impPose(e);
+        if (state.stage === 2 && s2Ready()) return s2Pose(e);
         const f = ENEMY_FRAMES[e.kind];
         let pose;
         if (e.state === 'dead') pose = f.dead;
@@ -4945,8 +5011,29 @@
         return [m.key, Math.max(0, Math.min(F_MOVES[m.key][0] - 1, Math.floor(t * m.fps)))];
       }
 
+      // Golem Bara (Form 2) dan Titan Bara (Form 3) di Stage 2
+      const S2_BOSS = {
+        2: { key: 'm2_golem_', walkFps: 8, idleFps: 6, face: [0, 0.596, 0.18, 0.17], slash: 5, slam: 5 },
+        3: { key: 'm2_titan_', walkFps: 9, idleFps: 6, face: [0, 0.596, 0.3, 0.15], slash: 3, slam: 5, beam: 3 }
+      };
+      const s2Boss = (b) => state.stage === 2 && b.phase > 1 && s2Ready();
+      function s2BossPose(b) {
+        const s = S2_BOSS[b.phase], t = b.stateTimer;
+        if (b.state === 'dead') return s2Frame('m2_titan_kalah', (state.time - state.hero.winAt) / 1.7);
+        if (b.state === 'transform') return b.phase === 3 ? s2Frame('m2_golem_berubah', 1 - t / 1.65) : s2Frame('m2_golem_merapal', 1 - t / 1.45);
+        if (b.state === 'cast') return s2Frame(s.key + 'merapal', 1 - t / 1.1);
+        const move = { slash: 'tebas', slam: 'hantam', beam: 'sinar' }[b.state];
+        if (move && s[b.state]) {
+          const total = b.state === 'beam' ? 0.65 : 0.58, pre = s[b.state];
+          return b.didHit ? s2Frame(s.key + move, 1 - t / b.hitAt, pre) : s2Frame(s.key + move, 1 - (t - b.hitAt) / (total - b.hitAt), 0, pre);
+        }
+        if (b.state === 'walk') return [s.key + 'jalan', Math.floor(b.animTimer * s.walkFps) % F_MOVES[s.key + 'jalan'][0]];
+        return [s.key + 'diam', pingPong(Math.floor(b.animTimer * s.idleFps), F_MOVES[s.key + 'diam'][0])];
+      }
+
       // Mengembalikan [sheet, nomor frame]
       function bossPose(b) {
+        if (s2Boss(b)) return s2BossPose(b);
         const base = 'boss_form' + b.phase;
         const walk = base + '_walk';
         if (b.phase === 1 && boss1Ready()) {
@@ -4986,7 +5073,8 @@
         const hue = b.phase === 1 && STAGE.boss.hue;
         if (b.hitFlash > 0 && F_MOVES[sheetKey]) ctx.filter = 'brightness(2.1) contrast(1.15)';
         else if (hue) ctx.filter = hue;
-        const ok = drawSpriteFrame(sheetKey, frame, b.x, b.y + 6, b.drawW, b.drawH, b.facing, b.hitFlash > 0);
+        const grow = sheetKey === 'm2_golem_berubah' ? 1 - 0.18 * Math.min(1, b.stateTimer / 1.65) : 1; // Golem membesar menjadi Titan
+        const ok = drawSpriteFrame(sheetKey, frame, b.x, b.y + 6, b.drawW * grow, b.drawH * grow, b.facing, b.hitFlash > 0);
         ctx.restore();
         if (!ok) {
           ctx.fillStyle = b.phase === 1 ? '#5c7c99' : b.phase === 2 ? '#3e6b8a' : '#244b66';
@@ -5841,7 +5929,7 @@
         const info = BOSS_HUD[b.phase];
         const w = 560, x = (W - w) / 2 + (touchMode ? 82 : 24), y = touchMode ? 20 : H - 76; // Di layar sentuh, bawah dipakai tombol
         ctx.drawImage(panelSprite(w + 70, 60, true), x - 50, y);
-        const face = b.phase === 1 && boss1Ready() ? ['b1_idle', BOSS1.face] : ['boss_form' + b.phase, info.face];
+        const face = b.phase === 1 && boss1Ready() ? ['b1_idle', BOSS1.face] : s2Boss(b) ? [S2_BOSS[b.phase].key + 'diam', S2_BOSS[b.phase].face] : ['boss_form' + b.phase, info.face];
         hudPortrait(face[0], face[1], x - 48, y + 28, 36, '#27405c', '#59dcf5');
         outlinedText(info.name, x, y + 26, 15, '#c4f5ff');
         // Penanda fase
