@@ -1,0 +1,3 @@
+const L=require('./lib.js');const P={k:{S:[25,90,585,1010],W:[675,90,955,1010],E:[1060,90,1340,1010],N:[1455,90,1940,1010]},i:{S:[20,95,702,1085],N:[702,95,1318,1085],E:[1280,95,1622,1085],W:[1622,95,1985,1085]},l:{S:[140,228,455,1048],E:[700,228,912,1048],W:[1218,228,1422,1048],N:[1595,228,1895,1048]}};
+for(const c in P){const o=L.baca(c+'/lembar.jpg');for(const a in P[c]){const q=L.potong(o,...P[c][a]);L.terbesar(c==='l'?L.putih(q):L.hijau(q));const b=L.kotak(q);L.tulis(q,`${c}/asal_${a}.png`);console.log(c,a,q.w,q.h,b.join(' '))}}
+const s=L.baca('i/pedang.jpg');L.tulis(L.terbesar(L.hijau(L.potong(s,60,140,430,1042))),'i/pedang_datar.png');L.tulis(L.terbesar(L.hijau(L.potong(s,1118,140,1330,1042))),'i/pedang_tipis.png');

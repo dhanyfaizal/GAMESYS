@@ -1,0 +1,1 @@
+const L=require('./lib.js');for(const c of ['k','i']){const o=L.baca(`${c}/d_SW.png`),r=L.baru(o.w,o.h);for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++)o.d.copy(r.d,(y*o.w+x)*4,(y*o.w+o.w-1-x)*4,(y*o.w+o.w-x)*4);L.tulis(r,`${c}/d_SWm.png`)}

@@ -1,0 +1,8 @@
+. ./k.sh
+arah(){ case $1 in S) echo "facing the camera, front view";; N) echo "seen from behind, back view";; E) echo "in strict side profile facing the right side of the frame";; W) echo "in strict side profile facing the left side of the frame";; SE) echo "in three-quarter front view facing the lower right";; SW) echo "in three-quarter front view facing the lower left";; NE) echo "in three-quarter back view facing the upper right, seen from behind";; NW) echo "in three-quarter back view facing the upper left, seen from behind";; esac; }
+X_k="Heavy, powerful, steady continuous walk cycle: knees lift, each leg steps forward and pushes back in turn, the free arm swings opposite to the legs, the sword stays held low beside the body in the same hand, loincloth sways, the body bobs with each heavy step."
+X_i="$X_k Fire flickers on the head and the sword."
+X_l="A steady, energetic, continuous walk cycle: knees lift, each leg steps forward and pushes back in turn, arms swing clearly opposite to the legs, the headscarf end sways, the body bobs slightly with each step."
+j(){ local c=$1 d=$2 O=O_$1 X=X_$1; g $c jalan_$d $d 3 "The ${!O} walks in place like on a treadmill, $(arah $d), and never turns: the facing direction stays exactly the same the whole time. ${!X} Even rhythm, never stopping."; }
+d(){ local c=$1 d=$2 O=O_$1 E="chest and shoulders rise and sink gently, arms and clothes follow softly"; [ $c = i ] && E="$E, fire flickers on the head and the sword"; g $c diam_$d $d 2 "The ${!O} stands still and breathes calmly in a natural idle loop: $E. The feet never move and the facing direction never changes: $(arah $d)."; }
+c=$1; w=$2; shift 2; for a in "$@"; do $w $c $a & done; wait

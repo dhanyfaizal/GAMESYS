@@ -1,0 +1,4 @@
+// node lihat.js c keluaran tinggi gerakan... : semua frame dibungkus per baris, latar abu
+const L=require('./lib.js'),{execFileSync:X}=require('child_process');const [,,c,o,T,...G]=process.argv,W=2000,H=+T,rows=[];
+for(const g of G){const p=L.baca(`${c}/hasil/${g}.png`),j=require(`./${c}/hasil/${g}.json`),N=Math.max(...j.gambar)+1,s=H/j.h,w=Math.round(j.w*s);let r=null,x=0;for(let q=0;q<N;q++){if(!r||x+w>W){r=Buffer.alloc(W*H*3,78);rows.push(r);x=0}for(let y=0;y<H;y++)for(let e=0;e<w;e++){const i=(Math.min(j.h-1,y/s|0)*p.w+q*j.w+Math.min(j.w-1,e/s|0))*4,a=p.d[i+3]/255,z=(y*W+x+e)*3;for(let k=0;k<3;k++)r[z+k]=p.d[i+k]*a+78*(1-a)}x+=w}for(let e=0;e<W;e++)r[e*3+(H-1)*W*3]=200}
+X('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',W+'x'+H*rows.length,'-i','-','-frames:v','1',o],{input:Buffer.concat(rows)});

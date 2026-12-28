@@ -1,0 +1,11 @@
+BG_k="Completely flat solid magenta (#FF00FF) background, no floor, no shadow, no text."
+BG_i="$BG_k"
+BG_l="Completely flat solid green (#00FF00) background, no floor, no shadow, no text."
+K_k="Same size, whole body from horn tips to feet and the whole sword always inside the frame. Identical ancient stone knight as in the image: horned helmet, cracked grey stone armor with bronze trims, glowing cyan runes, dark red loincloth, one rune sword in the right hand. 2D cel-shaded cartoon drawing, thick dark outlines, exactly two arms, two legs, one sword. Static camera."
+K_i="Same size, whole body from horn tips to feet and the whole sword always inside the frame. Identical lava demon as in the image: black rock skin with glowing orange cracks, burning beard and hair, curved horns, spikes, iron belt, orange loincloth, one burning sword in the right hand. 2D cel-shaded cartoon drawing, thick dark outlines, exactly two arms, two legs, one sword. Static camera."
+K_l="Same size, whole body from headscarf to shoes always inside the frame. Identical young woman as in the image: dark grey hijab, open purple varsity jacket with cream sleeves, long cream shirt, loose black pants, cream and purple sneakers. 2D cel-shaded anime drawing, clean dark outlines, exactly two arms and two legs. Static camera."
+O_k="stone knight"; O_i="lava demon"; O_l="young woman"
+# g karakter nama gambar detik prompt  -> karakter/nama.mp4
+g(){ local c=$1 n=$2 im=$3 s=$4; local K=K_$c B=BG_$c; [ -s $c/$n.mp4 ] && return; for t in 1 2 3; do node gen.mjs $c/$n $c/f_$im.png $s "$5 ${!K} ${!B}" 2>$c/e_$n.txt; [ -s $c/$n.mp4 ] && return; grep -h "Error:" $c/e_$n.txt | head -1; [ -s $c/$n.json ] && return; sleep 6; done; }
+lembar(){ # keluaran lebar kolom klip... : tiap klip satu baris, tiap 4 frame
+ local o=$1 w=$2 k=$3; shift 3; local n=0 a=() f=""; for v in "$@"; do ffmpeg -v error -y -i $v.mp4 -vf "select=not(mod(n\,4)),scale=$w:-1,drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='%{n}':x=3:y=3:fontsize=15:fontcolor=white,tile=${k}x1" -fps_mode vfr -frames:v 1 $v.b.jpg & done; wait; for v in "$@"; do a+=(-i $v.b.jpg); n=$((n+1)); done; if [ $n = 1 ]; then cp $1.b.jpg $o; else ffmpeg -v error -y "${a[@]}" -filter_complex vstack=$n $o; fi; }
