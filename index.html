@@ -1488,9 +1488,10 @@
           ]
         }
       };
-      const LAST_STAGE = 2;
+      const LAST_STAGE = 3;
+      const finalStage = () => (lomba.link ? 2 : LAST_STAGE); // Lomba tetap sampai Stage 2, supaya layar besar tidak memuat gambar Stage 3
 
-      // Stage 3 masih tahap uji: belum masuk urutan main, dibuka lewat index.html?stage=3.
+      // Stage 3: pabrik baja lalu Benteng Badai. Jalan pintas untuk mencoba: index.html?stage=3.
       // Latarnya diolah oleh tools/stage3/olah.js, monster dan boss oleh tools/stage3/rakit-musuh.js. Gambar Stage 2 (borrow) hanya cadangan.
       const S3_W = TEMPLE_X / 5; // Lebar satu gambar bangunan; sambungannya ditutup tiang
       const S3_SPLIT = 4200;     // Pabrik di kiri, benteng di kanan; batasnya di tengah jurang
@@ -1559,7 +1560,7 @@
           [2, 1880, 'atk'], [0, 2660, 'heal'], [1, 3640, 'coin'],
           [0, 4540, 'coin'], [2, 5300, 'heal'], [0, 6420, 'coin'], [2, 7510, 'heal']
         ],
-        merchants: [[330, 'bara'], [7610, 'takhta']],
+        merchants: [[330, 'pabrik'], [7610, 'puncak']],
         segments: [
           ...['mid_a', 'mid_b', 'mid_c', 'mid_d', 'mid_e'].map((key, i) => ({ key, x: i * S3_W, y: -4, w: S3_W, h: 620 })),
           { key: 'mid_f', x: TEMPLE_X, y: -130, w: TEMPLE_W, h: 804 }
@@ -1638,7 +1639,7 @@
         MID_SEGMENTS = STAGE.segments;
         PIT_EDGES = buildPitEdges(PITS);
         BOSS_HUD = STAGE.boss.hud;
-        for (const key of new Set([...STAGES[LAST_STAGE].assets, ...STAGES[3].assets, ...STAGES[BONUS].assets])) linkAsset(key);
+        for (const key of new Set([...STAGES[2].assets, ...STAGES[3].assets, ...STAGES[BONUS].assets])) linkAsset(key);
       }
       // Gambar mana yang dipakai untuk satu nama di stage sekarang
       const SPARE = { mid_a: 'mid_forest', mid_b: 'mid_forest', mid_c: 'mid_temple' }; // Bila gambar stage tidak ada
@@ -1947,7 +1948,7 @@
       const MONSTER_MOVES = { 2: S2_MOVES, 3: S3_MOVES }; // STAGES[n].monsters menentukan set monster yang dipakai
       function stageFiles(n) {
         if (n > 1) return [...STAGES[n].assets.filter((key) => !OLD_S2.test(key)).map((key) => `s${artOf(STAGES[n], n, key)}_${key}`), ...Object.keys(MONSTER_MOVES[STAGES[n].monsters] || {})];
-        return ALL_BASE.filter((key) => (STAGES[LAST_STAGE].assets.includes(key) && !OLD_IMP.includes(key)) || key.startsWith('mid_') || key.startsWith('m1_'));
+        return ALL_BASE.filter((key) => (STAGES[2].assets.includes(key) && !OLD_IMP.includes(key)) || key.startsWith('mid_') || key.startsWith('m1_'));
       }
       const COMMON_FILES = ALL_BASE.filter((key) => !stageFiles(1).includes(key) && !S2_MOVES[key] && !S3_MOVES[key] && !OLD_IMP.includes(key) && !Object.values(HERO_FILES).flat().includes(key));
       const NOT_IN_DUEL = /^(b1_|boss|enemy|npc|props|items|decor|platforms|tree)/;
@@ -2593,7 +2594,7 @@
         refreshStageButton();
       }
       function loadProgress() {
-        // Jalan pintas untuk mencoba Stage 3 yang belum masuk urutan main: index.html?stage=3
+        // Jalan pintas untuk mencoba Stage 3: index.html?stage=3
         if (new URLSearchParams(location.search).get('stage') === '3') return { stage: 3, carry: { score: 0, maxHp: 140, potions: 3 } };
         try {
           const p = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -2620,6 +2621,7 @@
         endScreen.classList.add('hidden');
         if (!lomba.link) (STORY_ART[n] || []).forEach(storyArt);
         if (n === 1) playScene('pembuka');
+        if (n === 3) playScene('badai');
       }
 
       // Tombol utama di layar akhir: lanjut dari titik simpan atau ke stage berikutnya
@@ -3546,6 +3548,26 @@
             ['npc', 'smile', 'give', 'Kali ini jangan dikurung lagi. Kalahkan dia untuk selamanya! Pilih satu.']
           ],
           bye: 'Kalahkan dia!'
+        },
+        pabrik: {
+          gifts: ['potion', 'star', 'energy'],
+          lines: [
+            ['npc', 'serious', 'worry', 'Hati-hati, lantainya menyembur! Ini pabrik Panglima Besi. Dialah yang membayar penggalian di kuil itu.'],
+            ['hero', 'serious', 'worry', 'Kamu mengenalnya?'],
+            ['npc', 'serious', 'worry', 'Ia membeli peta kuil dariku. Katanya untuk museum... Semua ini juga salahku. Maafkan aku.'],
+            ['npc', 'smile', 'give', 'Biar kutebus sedikit demi sedikit. Peti dan drum di sini bisa dipecahkan. Sekarang, pilih satu bekal!']
+          ],
+          bye: 'Awas kepalamu!'
+        },
+        puncak: {
+          gifts: ['potion', 'star', 'charm'],
+          lines: [
+            ['npc', 'serious', 'worry', 'Mesin Badainya ada di atas sana. Kalau menyala penuh, petirnya akan menyambar sampai ke kampus!'],
+            ['hero', 'serious', 'worry', 'Berarti harus dihentikan sekarang. Ada yang perlu kutahu?'],
+            ['npc', 'serious', 'smile', 'Petir jatuh di tanda yang menyala di lantai, jadi menyingkirlah. Saat tinjunya terangkat, jangan berdiri di depannya!'],
+            ['npc', 'smile', 'give', 'Ini bukan sekadar bekal, ini permintaan maafku. Pilih satu, lalu pulanglah dengan selamat.']
+          ],
+          bye: 'Kampus menunggumu!'
         }
       };
 
@@ -3589,9 +3611,39 @@
             l_: 'Kampusku bukan tempat bermainmu. Cahaya ini yang akan memadamkanmu!'
           }]
         ],
-        tamat: [
+        boss2Kalah: [
           ['boss', 'serious', '', 'MUSTAHIL... APIKU... PADAM...'],
+          ['boss', 'serious', '', 'Kamu kira segelku retak sendiri? Tanyakan pada orang yang menggalinya... Sisa apiku sudah ada di tangannya...'],
           ['npc', 'smile', 'smile', 'Leluhurku hanya mampu mengurungnya. Kamu benar-benar mengalahkannya. Terima kasih!'],
+          ['hero', 'serious', 'worry', 'Belum selesai. Penggalian itu ternyata disengaja. Lihat, ke mana bara-bara itu terbang?'],
+          ['story', '', '', 'Di ujung Lembah Bara, sebuah pabrik baja menyala. Sisa api Raja Bara mengalir ke sana, dan langit mulai bergemuruh.', 'cerita_5']
+        ],
+        badai: [
+          ['story', '', '', 'Panglima Besi pernah kehilangan seluruh pasukannya. Sejak itu ia bersumpah membangun pasukan baja yang tidak bisa gugur.', 'cerita_6'],
+          ['story', '', '', 'Baja butuh api untuk hidup. Karena itu ia menggali prasasti, membangunkan Raja Bara, lalu mencuri apinya untuk Mesin Badai.', 'cerita_5'],
+          ['hero', 'serious', '', {
+            hero_: 'Ordo Rune menjaga segel itu ratusan tahun, dan dia merusaknya demi sebuah mesin. Dia harus menjawabnya.',
+            f_: 'Jadi dia yang membuat kampusku diserang? Bagus. Sekarang aku tahu siapa yang harus kuhadapi.',
+            a_: 'Petir di tanganku bergetar... Mesin itu memanggilnya. Aku harus sampai ke sana lebih dulu.',
+            l_: 'Dia membangunkan semua itu demi mesin? Kampusku hampir hilang karenanya. Ini harus dihentikan!'
+          }, 'cerita_5']
+        ],
+        boss3: [
+          ['boss', 'serious', '', 'Jadi kamu yang memadamkan Raja Bara. Terima kasih. Sisa apinya sekarang milikku.'],
+          ['hero', 'serious', '', {
+            hero_: 'Kamu memecahkan segel demi pasukan besi. Ordo Rune tidak akan tinggal diam!',
+            f_: 'Kampusku bukan tambangmu. Matikan mesin itu, atau aku yang mematikannya!',
+            a_: 'Petirmu lahir dari mesin. Petirku memilihku sendiri. Kita lihat mana yang lebih kuat!',
+            l_: 'Kamu kehilangan mereka, lalu membahayakan orang lain? Bukan begitu cara mengenang mereka!'
+          }],
+          ['boss', 'serious', '', 'Pasukanku gugur karena aku lemah. Itu tidak akan terulang. BANGUNLAH, MESIN BADAI!']
+        ],
+        tamat: [
+          ['boss', 'serious', '', 'Badainya... berhenti. Aku hanya ingin mereka hidup kembali...'],
+          ['hero', 'serious', '', 'Mereka tidak butuh tubuh baja. Mereka ingin dikenang.'],
+          ['boss', 'smile', '', 'Kamu benar. Mesin ini tidak akan menyala lagi. Biar tanganku dipakai untuk memperbaiki yang sudah kurusak.'],
+          ['story', '', '', 'Untuk pertama kalinya, benteng itu sunyi. Bukan oleh rasa takut, melainkan oleh doa untuk mereka yang telah gugur.', 'cerita_7'],
+          ['npc', 'smile', 'laugh', 'Kampus selamat! Dan aku berjanji, tidak ada lagi jual beli peta kuno!'],
           ['hero', 'smile', 'laugh', {
             hero_: 'Sumpah Ordo Rune akhirnya lunas. Sekarang aku bisa beristirahat.',
             f_: 'Teman-temanku sudah aman. Eh, tunggu... besok ada ujian, ya?',
@@ -3676,9 +3728,9 @@
         return PORTRAITS[name].src;
       };
       const STORY_ART = { // Disiapkan saat stage dimulai
-        1: ['cerita_1', 'cerita_2', 'talk_penjaga_marah', 'talk_penjaga_sadar'], 2: ['talk_raja_bara', 'cerita_3', 'cerita_4']
+        1: ['cerita_1', 'cerita_2', 'talk_penjaga_marah', 'talk_penjaga_sadar'], 2: ['talk_raja_bara', 'cerita_5'], 3: ['cerita_5', 'cerita_6', 'cerita_7', 'talk_panglima', 'talk_panglima_sadar', 'cerita_3', 'cerita_4']
       };
-      const BOSS_BUST = { boss1: 'talk_penjaga_marah', boss1Kalah: 'talk_penjaga_sadar', boss2: 'talk_raja_bara', tamat: 'talk_raja_bara' };
+      const BOSS_BUST = { boss1: 'talk_penjaga_marah', boss1Kalah: 'talk_penjaga_sadar', boss2: 'talk_raja_bara', boss2Kalah: 'talk_raja_bara', boss3: 'talk_panglima', tamat: 'talk_panglima_sadar' };
 
       function lineText(line) {
         const t = typeof line[3] === 'function' ? line[3]() : line[3];
@@ -4047,8 +4099,8 @@
       function finishStage() {
         const n = state.stage, h = state.hero;
         endTitle.textContent = `STAGE ${n} CLEAR!`;
-        if (n < LAST_STAGE) {
-          const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions };
+        if (n < finalStage()) {
+          const carry = { score: state.score, maxHp: h.maxHp, potions: h.potions, seal: sealBroken() };
           saveProgress(n + 1, carry);
           if (n === 1 && state.coins >= COIN_TOTAL) {
             endSubtitle.textContent = `Skor: ${state.score} — ${COIN_TOTAL} koin lengkap, BONUS STAGE terbuka!`;
@@ -4203,7 +4255,7 @@
           addShake(4, 0.25);
           showBanner(STAGE.boss.banner, 2.4);
           playScene('boss' + state.stage);
-          if (state.stage < LAST_STAGE) (state.coins >= COIN_TOTAL ? [...stageFiles(BONUS), ...stageFiles(2)] : stageFiles(state.stage + 1)).forEach(downloadFile); // Siapkan gambar stage berikutnya
+          if (state.stage < finalStage()) (state.stage === 1 && state.coins >= COIN_TOTAL ? [...stageFiles(BONUS), ...stageFiles(2)] : stageFiles(state.stage + 1)).forEach(downloadFile); // Siapkan gambar stage berikutnya
         }
         if (!b.active || b.state === 'dead') return;
 
@@ -7113,6 +7165,7 @@
       function applySnap(s) {
         if (view.cache.stage !== s.stage) {
           useStage(s.stage);
+          if (s.stage === 3) stageFiles(3).forEach(openImage); // Pemain di ruang lomba bermain bebas di Stage 3: gambarnya baru dimuat saat itu
           view.cache.stage = s.stage;
         }
         state.stage = s.stage;
