@@ -2795,20 +2795,25 @@
         const h = state.hero;
         if (h.invulnTimer > 0 || h.slideTimer > 0 || state.mode !== 'playing') return;
         if (h.skill && h.skill.type !== 'wave') return; // Kebal selama Putaran Badai dan Hujan Rune
-        h.skill = null;
         if (state.boss && state.boss.state === 'dead') return; // Sudah menang, tunggu layar akhir
+        const steady = h.skill && solo().steady;
+        if (steady) amount = Math.round(amount * steady);
+        else h.skill = null;
         h.hp = Math.max(0, h.hp - amount);
         h.invulnTimer = 0.9;
-        h.hurtTimer = 0.24;
-        h.hurtAt = state.time;
-        h.vx = knockDir * 260;
-        h.vy = -220;
-        h.onGround = false;
+        if (!steady) {
+          h.hurtTimer = 0.24;
+          h.hurtAt = state.time;
+          h.vx = knockDir * 260;
+          h.vy = -220;
+          h.onGround = false;
+        }
         sfx.hurt();
         spawnParticles(h.x, h.y - 60, '#ff4d4d', 12, 200);
         spawnFloatingText(h.x, h.y - 115, `-${amount}`, '#ff5c5c');
 
         if (h.hp <= 0) {
+          h.skill = null;
           gameOver();
         }
       }
@@ -2816,7 +2821,9 @@
       // ------------------------------------------------------------
       // Damage ke benda, musuh, dan boss; dipakai bersama oleh tebasan dan skill
       // ------------------------------------------------------------
-      const heroDamage = (base) => Math.round(base * (state.hero.atkBuffTimer > 0 ? 1.65 : 1));
+      // solo = penguat khusus petualangan: power kali damage; steady = Q tidak batal saat terpukul dan lukanya dikali angka ini
+      const solo = () => (!state.duel && HERO.solo) || {};
+      const heroDamage = (base) => Math.round(base * (state.hero.atkBuffTimer > 0 ? 1.65 : 1) * (solo().power || 1));
 
       function hitProp(p, amount, dir) {
         p.hp = Math.max(0, p.hp - amount);
@@ -2930,6 +2937,7 @@
         arka: {
           name: 'Arka', info: 'Kombo pukulan beruntun yang ditutup cakar listrik. Saat energi penuh, petir turun dari langit.',
           talk: 'a_', speed: 1.04, rgb: '70, 170, 255', defeatTime: 2.4,
+          solo: { power: 1.2, steady: 0.5 }, // Kombo dan Sinar Listriknya lambat. Tidak berlaku di duel, yang punya DUEL_BALANCE sendiri
           face: ['a_idle', [0, 0.6324, 0.0901, 0.1225], [0, 0.6324, 0.0901, 0.1225]],
           combo: ['right', 'left', 'back', 'flurry', 'claw'],
           // again = detik saat serangan yang sama mengenai lagi (energi dibagi rata ke semua kenanya)
