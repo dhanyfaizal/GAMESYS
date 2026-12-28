@@ -1595,6 +1595,7 @@
         f_wait: [64, 23, 171, 223, -0.2563, -0.69, 0.003125],
         f_dash: [15, 10, 374, 235, -0.5658, -0.7686, 0.003289],
         f_slide: [12, 12, 333, 184, -0.5455, -0.5536, 0.003286],
+        f_lunge: [17, 10, 390, 234, -0.5921, -0.7686, 0.003289],
         f_spin: [34, 18, 219, 224, -0.3414, -0.723, 0.003283],
         f_sweep: [28, 11, 354, 206, -0.5954, -0.6205, 0.003289],
         f_upper: [19, 11, 336, 262, -0.5428, -0.8047, 0.003289],
@@ -1641,7 +1642,6 @@
       // Rendy (f_) dan Lidia (l_) dari karakter_baru, angkanya dari: node tools/karakter/pasang-game.js
       const N_MOVES = /*N_MOVES*/{
         f_idle: [12, 12, 96, 218, -0.1496, -0.6741, 0.003129],
-        f_palm: [17, 17, 144, 208, -0.139, -0.6442, 0.003129],
         f_win: [17, 17, 113, 259, -0.213, -0.8078, 0.003129],
         f_run: [12, 12, 156, 229, -0.2042, -0.7163, 0.003129],
         f_block: [9, 9, 97, 221, -0.1267, -0.6829, 0.003129],
@@ -2713,7 +2713,7 @@
             air: { key: 'f_action', frames: [7, 8, 9, 9, 10, 11], time: 0.34, cooldown: 0.46, hit: 0, power: 1.6 } // Serang saat turun
           },
           skills: {
-            wave: { title: 'Telapak Api', cost: 25, time: 0.52, dmg: 42, at: 0.22, from: [80, 98] },
+            wave: { title: 'Tinju Api', cost: 25, time: 0.42, dmg: 42 },
             spin: { title: 'Tendangan Putar', cost: 35, time: 0.8, dmg: 19, hits: 4, radius: 145 },
             // Terjang, sapuan, pukulan ke atas, lalu hantaman tanah: beats = [detik, jangkauan, kekuatan]
             rune: { title: 'Finisher Ledakan', cost: 100, time: 2.1, dmg: 62, hits: 4, heal: 30, beats: [[0.12, 190, 0.5], [0.45, 190, 0.5], [0.84, 170, 0.5], [1.57, 480, 1.5]] }
@@ -5144,7 +5144,7 @@
       // Nomor frame di hero_action.webp, sesuai urutan HERO_ACTIONS di tools/build-assets.js
       const ACT = { windup: 0, slash: 1, follow: 2, airSlash: 3, jump: 4, fall: 5, land: 6, slide: 7, hurt: 8, defeat: 9, win: 10 };
 
-      // Pose petarung: [lembar, nomor frame, arah]. f_idle, f_run, f_jump, f_punch, f_palm, f_block, f_hurt, f_defeat, f_win dari tools/karakter, sisanya video lama
+      // Pose petarung: [lembar, nomor frame, arah]. f_idle, f_run, f_jump, f_punch, f_block, f_hurt, f_defeat, f_win dari tools/karakter, sisanya video lama
       const JUMP = { up: -620, down: 620 }; // Kecepatan naik dan turun yang dibagi rata ke gambar lompat
       const jumpFrame = (h, from, to) => from + Math.round(Math.max(0, Math.min(1, (h.vy - JUMP.up) / (JUMP.down - JUMP.up))) * (to - from));
       function blockFrame(h, key) { // Tangan naik sekali, lalu bertahan
@@ -5164,7 +5164,7 @@
         const count = (key) => F_MOVES[key][0];
         if (isDown(h)) return ['f_defeat', Math.min(count('f_defeat') - 1, Math.floor((state.time - h.defeatAt) * 14))];
         if (h.skill) {
-          const key = { wave: 'f_palm', spin: 'f_spin', rune: 'f_finisher' }[h.skill.type];
+          const key = { wave: 'f_lunge', spin: 'f_spin', rune: 'f_finisher' }[h.skill.type];
           return [key, Math.floor(Math.min(0.999, h.skill.t / SKILLS[h.skill.type].time) * count(key))];
         }
         const idle = h.onGround && Math.abs(h.vx) <= 20;
@@ -6189,7 +6189,7 @@
           epithet: 'Jagoan Kampus', role: 'Petarung<br>Tangan Kosong',
           lore: 'Mahasiswa STIKOM yang lebih percaya pada kepalan tangan daripada pedang. Gerakannya cepat dengan kombo lima serangan, dan bisa menyerang sambil lari, slide, atau melompat. Finisher Ledakan menutup pertarungan dengan hantaman ke tanah.',
           stats: [['Serangan', 4], ['Kecepatan', 5], ['Jangkauan', 2], ['Kemudahan', 3]],
-          skills: { wave: 'Dorongan telapak yang melepas api jauh ke depan.', spin: 'Tendangan berputar yang mengenai sekeliling, kebal sesaat.', rune: 'Terjang, sapuan, pukulan ke atas, lalu hantaman tanah.' }
+          skills: { wave: 'Pukulan api yang meluncur jauh ke depan.', spin: 'Tendangan berputar yang mengenai sekeliling, kebal sesaat.', rune: 'Terjang, sapuan, pukulan ke atas, lalu hantaman tanah.' }
         },
         arka: {
           epithet: 'Si Kilat Kampus', role: 'Petarung<br>Listrik',

@@ -35,4 +35,13 @@ exports.R.r={lari:{fps:18,ulang:1,f:putar12(34,30)}};
 exports.V.l.lari=[.72,310,1200];Object.assign(exports.D.l,{lari:'lari',putar:'jauh',udara:'lompat',seluncur:'jauh'});
 Object.assign(exports.R.l,{lari:{fps:18,ulang:1,f:putar12(33,29)},putar:{fps:24,f:u('putar',6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38)},
 udara:{fps:18,f:u('udara',16,18,20,22,24,26,28)},seluncur:{fps:18,f:u('seluncur',12,16,18,20,22,24,26,30,36)}});
-exports.B.r={};
+exports.B.r={hantam:[[0,1],[8,.92],[22,.9],[28,1],[60,1]],upper:[[0,1],[6,1],[8,.95],[14,.9],[60,.88]]};
+
+// sisa gerakan Rendy: serangan lari, seluncur, sapuan, pukulan atas, tendangan udara, jurus E dan R, bangun, pensil
+Object.assign(exports.V.r,{jauh:[.826,180,1200],atas:[.826,300,1200],rendah:[.826,225,1200],kaki:[.826,285,1200],kecil:[.716,260,1200],depan:[1.35,336,1180]});
+Object.assign(exports.D.r,{terjang:'jauh',putar:'jauh',bangun:'jauh',upper:'atas',udara:'atas',seluncur2:'rendah',sapu3:'kaki',hantam:'kecil',pensil:'depan'});
+Object.assign(exports.R.r,{terjang:{fps:20,f:u('terjang',8,10,11,12,14,18,22)},seluncur:{fps:20,f:u('seluncur2',11,13,15,17,20,24,28)},
+sapu:{fps:32,f:[...u('seluncur2',15,20,24),...u('sapu3',8,10,12,14,16,18,20,22,24,26,28,30,32,36)]},upper:{fps:18,f:u('upper',6,8,14,16,16,16)},udara:{fps:18,f:u('udara',18,20,22,24,26,30)},
+putar:{fps:32,f:u('putar',8,10,12,16,18,20,22,24,30,32,34,10,12,16,18,20,22,24,30,32,34,36,38)},bangun:{fps:17,f:u('bangun',40,38,36,34,32,30,28,26,24,22,20,18,16,14)},
+pensil:{fps:9,f:u('pensil',4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,68,64,60,56,52,48,44,40,36,32,28,24,20,16,12,8,4,0)},
+finisher:{fps:18,f:[...u('terjang',6,8,11,12,16),...u('putar',8,10,12,16,16,18,22,24),...u('upper',4,8,14,16,16,16),...u('hantam',10,12,14,16,18,20,22,24,26,28,30,32,34,38,38,38,38,38,38)]}});
